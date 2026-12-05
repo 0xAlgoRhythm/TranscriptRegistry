@@ -1,58 +1,53 @@
-# Compiler files
+# ── Foundry ──────────────────────────────────────────────────────────────────
 cache/
 out/
+forge-cache/
+cache_forge/
+broadcast/
+build-info/
 
-# Ignores development broadcast logs
-!/broadcast
-/broadcast/*/31337/
-/broadcast/**/dry-run/
+# ── Coverage ─────────────────────────────────────────────────────────────────
+coverage/
+coverage.json
+lcov.info
+*.lcov
+report/
 
-# Docs
-# (Docs are now tracked)
+# ── Node / TypeScript build output ───────────────────────────────────────────
+node_modules/
+backend/dist/
+backend/.e2e-dist/
+mcp/build/
+*.tsbuildinfo
 
-# Dotenv file
+# ── Environment files (templates are tracked) ────────────────────────────────
 .env
 .env.*
 !.env.example
 
-# Node modules
-node_modules/
+# ── Local databases ──────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+pgdata/
 
-# Coverage
-coverage/
-coverage.json
-lcov.info
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
 
-# IDE
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+
+# ── IDE / OS ─────────────────────────────────────────────────────────────────
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# OS
 .DS_Store
 Thumbs.db
 
-# Foundry
-forge-cache/
-broadcast/
-cache_forge/
-
-# Hardhat (if you switch)
+# ── Hardhat (unused; kept so a switch never commits artifacts) ───────────────
 artifacts/
 typechain/
 typechain-types/
-
-# Testing
-*.log
-
-# Build info
-build-info/
-# Coverage reports
-lcov.info
-coverage/
-*.lcov
-
-# end-to-end test build
-backend/.e2e-dist/
