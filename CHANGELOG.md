@@ -53,8 +53,17 @@ v2 is a new deployment (new storage layout); it is not an upgrade of the v1 cont
 ### MCP server
 - No longer returns student names or emails to AI clients.
 
+### Repository and tooling
+- CI runs on every pull request: forge fmt/build/test/coverage (Foundry pinned to v1.7.1), Slither, backend
+  type-check and unit tests, the end-to-end test against PostgreSQL and Anvil, frontend type-check/lint/build and
+  MCP type-check.
+- Backend refuses to start with an unsafe production configuration (`backend/lib/config.ts`).
+- Frontend lint errors fixed; public portfolio page no longer crashes when it renders a transcript.
+- `.env.example` for backend, frontend and MCP list every variable read.
+- Dependency updates within the current major versions; unused backend dependencies removed.
+- One-off v1 scripts, tracked build output and v1 broadcast runs removed; v1 documents moved to `docs/archive/v1/`.
+- Added `LICENSE` (MIT), `SECURITY.md`, `CONTRIBUTING.md`, `CITATION.cff`, `.editorconfig`, `.gitattributes`.
 
-## [Unreleased]
 
 ## [2026-06-11] — Privy Auth Edge Case Fix
 

@@ -29,19 +29,36 @@ itself is the lookup key.
 
 ## Quick start (local)
 
-Requirements: Foundry, Node.js 20+, pnpm, PostgreSQL.
+Requirements: Foundry (CI uses v1.7.1), Node.js 22, pnpm 10, PostgreSQL 16+.
 
 ```bash
-git submodule update --init
+git submodule update --init --recursive
 forge build && forge test                     # 56 tests
 anvil &                                        # local chain
 PRIVATE_KEY=<anvil key> PILOT_REGISTRAR=<addr> \
   forge script script/DeployBeacon.s.sol:DeployBeacon --rpc-url http://127.0.0.1:8545 --broadcast
 
 cd backend && cp .env.example .env            # fill in; CHAIN_ID=31337 and AUTH_DEV_MODE=true for local work
-pnpm install && npx drizzle-kit migrate && npx tsx index.ts
+pnpm install && npx drizzle-kit migrate && pnpm run build && pnpm start
 cd ../frontend && cp .env.example .env.local && pnpm install && pnpm dev
 ```
+
+Every variable each package reads is listed, with a comment, in `backend/.env.example`, `frontend/.env.example` and
+`mcp/.env.example`. With `NODE_ENV=production` the backend refuses to start on an unsafe configuration (missing
+keys, dev-mode auth, non-https CORS origins).
+
+## Tests
+
+```bash
+forge fmt --check && forge build --sizes && forge test         # 56 contract tests (unit, fuzz, invariant)
+slither .                                                       # settings in slither.config.json
+(cd backend && pnpm run typecheck && pnpm test)                 # backend type-check and unit tests
+(cd frontend && npx tsc --noEmit && pnpm run lint && pnpm run build)
+(cd mcp && npx tsc --noEmit)
+```
+
+The 40-check end-to-end test (contracts on Anvil, real API and indexer, PostgreSQL) is described under
+"Reproducing the evaluation". CI (`.github/workflows/ci.yml`) runs all of the above on every pull request.
 
 ## Deploy to Base Sepolia
 
@@ -52,6 +69,19 @@ python3 scripts/gen-frontend-abis.py           # keep frontend ABIs in sync with
 ```
 
 Pilot registries are named "Institution A/B/C (pilot)". Do not name a real university without its agreement.
+
+Then deploy the services (any Node 22 host; the current setup uses Render for the API and MCP server and Vercel
+for the frontend):
+
+1. **Database:** create an empty PostgreSQL database and apply `backend/drizzle/0000…0004*.sql` in order
+   (or `npx drizzle-kit migrate`).
+2. **Backend:** set the variables from `backend/.env.example` (`FACTORY_ADDRESS` and `START_BLOCK` from the deploy
+   output, fresh `METADATA_MASTER_KEY` and `OTP_PEPPER` from `openssl rand -hex 32`), then
+   `pnpm install --frozen-lockfile && pnpm run build && pnpm start`. It refuses to start on an unsafe production
+   configuration. Back up `METADATA_MASTER_KEY`: without it, pinned metadata cannot be decrypted.
+3. **Frontend:** set the variables from `frontend/.env.example` (same Privy app and factory address), then
+   `pnpm install --frozen-lockfile && pnpm run build`.
+4. **MCP server (optional):** `render.yaml`; it needs only `DATABASE_URL` (use a read-only database user).
 
 > The v1 contracts were deployed on **Ethereum Sepolia** (chain 11155111), factory
 > `0x3828Ddf3dC3bdB4f9F838e498e4B5536bb74230e`. v2 uses a new storage layout and must be deployed fresh; it is not
@@ -69,10 +99,16 @@ slither . --filter-paths "lib/|test/|script/"                    # 0 findings
 cd backend && npx tsc --outDir .e2e-dist && DATABASE_URL=<empty db> BACKEND_DIST=$PWD/.e2e-dist node test/e2e.mjs
 ```
 
+## Contributing, security and citation
+
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): setup, checks, and the rules for changing contracts.
+- [`SECURITY.md`](SECURITY.md): how to report a vulnerability. Threat model: [`docs/SECURITY.md`](docs/SECURITY.md).
+- [`CITATION.cff`](CITATION.cff): how to cite this software.
+
 ## Status
 
 Research prototype. No external audit. See `docs/SECURITY.md` before any production use.
 
 ## License
 
-MIT
+MIT, see [`LICENSE`](LICENSE).
