@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { TranscriptRecord } from "@/hooks/use-transcript-registry";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Navbar } from "@/components/landing/navbar";
@@ -15,7 +16,7 @@ export default function PublicProfilePage() {
   const t = useTranslations("Common");
   const params = useParams();
   const studentAddress = params.studentAddress as string;
-  const [transcripts, setTranscripts] = useState<any[]>([]);
+  const [transcripts, setTranscripts] = useState<TranscriptRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
   useEffect(() => {
@@ -47,34 +48,34 @@ export default function PublicProfilePage() {
               <p className="font-mono text-xs text-muted-foreground">{t("fetchingrecordsfromblockchain")}</p>
             </div>
           </div> : transcripts.length === 0 ? <EmptyState icon={<GraduationCap className="h-8 w-8 stroke-[1.5]" />} title="No records found" description="There are no verified transcripts associated with this public address." /> : <div className="grid gap-6 md:grid-cols-2">
-            {transcripts.map((t, index) => <GlowCard key={index} className="flex flex-col gap-6 p-6">
+            {transcripts.map((transcript, index) => <GlowCard key={index} className="flex flex-col gap-6 p-6">
                 <div className="flex items-start justify-between">
                   <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-ca-accent/15 text-ca-accent">
                     <FileText className="h-6 w-6" />
                   </div>
-                  <StatusBadge status={t.status} />
+                  <StatusBadge status={transcript.status} />
                 </div>
                 
                 <div className="space-y-4">
                   <div className="space-y-1.5">
                     <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("recordID")}</p>
-                    <HashDisplay hash={t.recordId} />
+                    <HashDisplay hash={transcript.recordId} />
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                       <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("registry")}</p>
-                      <HashDisplay hash={t.registryAddr} />
+                      <HashDisplay hash={transcript.registryAddr} />
                     </div>
                     <div className="space-y-1.5">
                       <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("issuer")}</p>
-                      <HashDisplay hash={t.issuer} />
+                      <HashDisplay hash={transcript.issuer} />
                     </div>
                   </div>
                   
                   <div className="space-y-1.5 pt-2 border-t border-border/40">
                     <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("issuedAt")}</p>
-                    <p className="font-mono text-sm">{formatTimestamp(BigInt(Math.floor(new Date(t.issuedAt).getTime() / 1000)))}</p>
+                    <p className="font-mono text-sm">{formatTimestamp(BigInt(Math.floor(new Date(transcript.issuedAt).getTime() / 1000)))}</p>
                   </div>
                 </div>
 
@@ -83,7 +84,7 @@ export default function PublicProfilePage() {
                     <CheckCircle2 className="h-4 w-4" />
                     <span>{t("blockchainVerified")}</span>
                   </div>
-                  {t.metadataCid && <a href={`https://ipfs.io/ipfs/${t.metadataCid}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs font-medium text-ca-accent hover:underline">{t("viewDocument")}<ExternalLink className="h-3 w-3" />
+                  {transcript.metadataCid && <a href={`https://ipfs.io/ipfs/${transcript.metadataCid}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-xs font-medium text-ca-accent hover:underline">{t("viewDocument")}<ExternalLink className="h-3 w-3" />
                     </a>}
                 </div>
               </GlowCard>)}
