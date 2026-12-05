@@ -21,13 +21,13 @@
     "hono": "^4.13.23",
     "jose": "^6.2.3",
     "nodemailer": "^8.0.10",
-    "pg": "^8.21.0",
+    "pg": "^8.23.1",
     "viem": "^2.58.10"
   },
   "devDependencies": {
     "@types/node": "^25.9.1",
-    "@types/nodemailer": "^8.0.0",
-    "@types/pg": "^8.20.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.10",
     "typescript": "^6.0.3"
   }
