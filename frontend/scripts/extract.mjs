@@ -1,9 +1,14 @@
-const fs = require('fs');
-const path = require('path');
-const parser = require('@babel/parser');
-const traverse = require('@babel/traverse').default;
-const generate = require('@babel/generator').default;
-const t = require('@babel/types');
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import parser from '@babel/parser';
+import traverseModule from '@babel/traverse';
+import generateModule from '@babel/generator';
+import t from '@babel/types';
+
+const traverse = traverseModule.default ?? traverseModule;
+const generate = generateModule.default ?? generateModule;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const directoryToScan = path.join(__dirname, '../app/[locale]');
 const enJsonPath = path.join(__dirname, '../messages/en.json');

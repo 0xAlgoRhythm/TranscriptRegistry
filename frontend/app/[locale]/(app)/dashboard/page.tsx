@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useEffect, useTransition, useSyncExternalStore } from "react";
 import { useAccount } from "wagmi";
 import { useRoleStore } from "@/lib/stores/role-store";
 import { useRBAC } from "@/components/providers/rbac-provider";
@@ -28,6 +28,53 @@ interface StudentRequest {
   email: string;
   createdAt: string;
 }
+interface TranscriptRequestItem {
+  id: number;
+  studentWallet: string;
+  studentName: string;
+  studentId: string;
+  email: string;
+  createdAt: string;
+}
+interface PendingInstitution {
+  id: number;
+  name: string;
+  email: string;
+  walletAddress: string;
+  createdAt: string;
+}
+interface ApiTokenItem {
+  id: number;
+  token: string;
+  institutionName: string;
+  isActive: boolean;
+  expiresAt: string | null;
+}
+interface IssuedTranscript {
+  recordId: string;
+  studentHash: string;
+  metadataCid: string;
+  registryAddr: string;
+  issuedAt: string;
+  createdAt: string;
+  status: string | null;
+}
+interface BulkStudentRow {
+  fullName: string;
+  studentId: string;
+  email: string;
+}
+interface PlatformDbStats {
+  totalTranscripts: number;
+  totalVerifications: number;
+}
+interface ActivityLogItem {
+  type: string;
+  description: string;
+  timestamp: string;
+  txHash: string | null;
+}
+const subscribeToNothing = () => () => {};
 function RegistrarDashboardView({
   registrarAddress
 }: {
@@ -47,23 +94,23 @@ function RegistrarDashboardView({
   const [activeTab, setActiveTab] = useState<"requests" | "bulk" | "trequests" | "winstitutions" | "issued" | "apikeys">("requests");
 
   // Transcript request states
-  const [tRequests, setTRequests] = useState<any[]>([]);
+  const [tRequests, setTRequests] = useState<TranscriptRequestItem[]>([]);
   const [tRequestsLoading, setTRequestsLoading] = useState(true);
 
   // Pending whitelist institutions states
-  const [pendingInsts, setPendingInsts] = useState<any[]>([]);
-  const [instsLoading, setInstsLoading] = useState(false);
+  const [pendingInsts, setPendingInsts] = useState<PendingInstitution[]>([]);
+  const [instsLoading, setInstsLoading] = useState(Boolean(registrarAddress));
 
   // API Tokens states
-  const [apiTokens, setApiTokens] = useState<any[]>([]);
-  const [tokensLoading, setTokensLoading] = useState(false);
+  const [apiTokens, setApiTokens] = useState<ApiTokenItem[]>([]);
+  const [tokensLoading, setTokensLoading] = useState(Boolean(registrarAddress));
   const [issueTokenName, setIssueTokenName] = useState("");
   const [issueTokenDays, setIssueTokenDays] = useState("365");
   const [tokenIssueLoading, setTokenIssueLoading] = useState(false);
 
   // Issued transcripts states
-  const [issuedTranscripts, setIssuedTranscripts] = useState<any[]>([]);
-  const [issuedLoading, setIssuedLoading] = useState(false);
+  const [issuedTranscripts, setIssuedTranscripts] = useState<IssuedTranscript[]>([]);
+  const [issuedLoading, setIssuedLoading] = useState(Boolean(registrarAddress));
 
   // Wallet Binding states
   const [selectedStudentForWallet, setSelectedStudentForWallet] = useState<StudentRequest | null>(null);
@@ -86,8 +133,11 @@ function RegistrarDashboardView({
   const [isPending, startTransition] = useTransition();
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
   const fetchStudents = async () => {
+    setLoading(true);
+    await loadStudents();
+  };
+  const loadStudents = async () => {
     try {
-      setLoading(true);
       const res = await fetch(`${API_URL}/api/registrar/students/${registrarAddress.toLowerCase()}`);
       if (res.ok) {
         const data = await res.json();
@@ -102,8 +152,11 @@ function RegistrarDashboardView({
     }
   };
   const fetchTranscriptRequests = async () => {
+    setTRequestsLoading(true);
+    await loadTranscriptRequests();
+  };
+  const loadTranscriptRequests = async () => {
     try {
-      setTRequestsLoading(true);
       const res = await fetch(`${API_URL}/api/registrar/requests/${registrarAddress.toLowerCase()}`);
       if (res.ok) {
         const data = await res.json();
@@ -116,8 +169,11 @@ function RegistrarDashboardView({
     }
   };
   const fetchPendingInsts = async () => {
+    setInstsLoading(true);
+    await loadPendingInsts();
+  };
+  const loadPendingInsts = async () => {
     try {
-      setInstsLoading(true);
       const res = await fetch(`${API_URL}/api/institutions/pending`);
       if (res.ok) {
         const data = await res.json();
@@ -130,8 +186,11 @@ function RegistrarDashboardView({
     }
   };
   const fetchIssuedTranscripts = async () => {
+    setIssuedLoading(true);
+    await loadIssuedTranscripts();
+  };
+  const loadIssuedTranscripts = async () => {
     try {
-      setIssuedLoading(true);
       const res = await fetch(`${API_URL}/api/transcripts/by-registrar/${registrarAddress.toLowerCase()}`);
       if (res.ok) {
         const data = await res.json();
@@ -144,8 +203,11 @@ function RegistrarDashboardView({
     }
   };
   const fetchApiTokens = async () => {
+    setTokensLoading(true);
+    await loadApiTokens();
+  };
+  const loadApiTokens = async () => {
     try {
-      setTokensLoading(true);
       const res = await fetch(`${API_URL}/api/tokens?issuerAddress=${registrarAddress.toLowerCase()}`, {
         headers: {
           "Authorization": "Bearer credaxis-registrar"
@@ -249,13 +311,23 @@ function RegistrarDashboardView({
       alert("Error during rejection");
     }
   };
+  const [loadedRegistrarAddress, setLoadedRegistrarAddress] = useState(registrarAddress);
+  if (registrarAddress !== loadedRegistrarAddress) {
+    setLoadedRegistrarAddress(registrarAddress);
+    if (registrarAddress) {
+      setLoading(true);
+      setTRequestsLoading(true);
+      setInstsLoading(true);
+      setIssuedLoading(true);
+      setTokensLoading(true);
+    }
+  }
   useEffect(() => {
     if (registrarAddress) {
-      fetchStudents();
-      fetchTranscriptRequests();
-      fetchPendingInsts();
-      fetchIssuedTranscripts();
-      fetchApiTokens();
+      const loadRegistrarData = async () => {
+        await Promise.all([loadStudents(), loadTranscriptRequests(), loadPendingInsts(), loadIssuedTranscripts(), loadApiTokens()]);
+      };
+      loadRegistrarData();
     }
   }, [registrarAddress]);
 
@@ -352,22 +424,18 @@ function RegistrarDashboardView({
     setBulkLoading(true);
     setBulkError("");
     setBulkStatus("");
-    let payload: Array<{
-      fullName: string;
-      studentId: string;
-      email: string;
-    }> = [];
+    let payload: BulkStudentRow[] = [];
     if (csvFile) {
       try {
         const text = await csvFile.text();
-        payload = await parseCSVChunked(text) as any;
+        payload = await parseCSVChunked(text);
       } catch (err) {
         setBulkError("Failed to read CSV file.");
         setBulkLoading(false);
         return;
       }
     } else if (csvText.trim()) {
-      payload = await parseCSVChunked(csvText) as any;
+      payload = await parseCSVChunked(csvText);
     } else {
       setBulkError("Please upload a CSV file or paste student records.");
       setBulkLoading(false);
@@ -406,13 +474,9 @@ function RegistrarDashboardView({
     }
   };
   const parseCSVChunked = async (text: string) => {
-    return new Promise((resolve) => {
+    return new Promise<BulkStudentRow[]>((resolve) => {
       const lines = text.split(/\r?\n/);
-      const parsed: Array<{
-        fullName: string;
-        studentId: string;
-        email: string;
-      }> = [];
+      const parsed: BulkStudentRow[] = [];
       let startIndex = 0;
       if (lines[0] && (lines[0].toLowerCase().includes("name") || lines[0].toLowerCase().includes("id") || lines[0].toLowerCase().includes("email"))) {
         startIndex = 1;
@@ -891,16 +955,13 @@ export default function DashboardPage() {
   const {
     data: adminAddress
   } = usePlatformAdmin();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(subscribeToNothing, () => true, () => false);
 
   // State for live DB stats
-  const [dbStats, setDbStats] = useState<any>(null);
+  const [dbStats, setDbStats] = useState<PlatformDbStats | null>(null);
 
   // State for live logs
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<ActivityLogItem[]>([]);
   const [logsLoading, setLogsLoading] = useState(false);
 
   // Student request states

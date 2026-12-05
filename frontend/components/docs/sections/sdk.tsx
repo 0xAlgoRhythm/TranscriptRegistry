@@ -7,13 +7,13 @@ export function DocsSDK() {
       <h2 className="section-title">SDK & Integration Guide</h2>
       <p className="section-lead">
         Step-by-step guides for integrating CredAxis verification into your
-        existing systems — whether it's a school management system, HR
+        existing systems — whether it&apos;s a school management system, HR
         platform, or government portal.
       </p>
 
       <h3>1. School Management System (LMS) Integration</h3>
       <p>
-        If you're a school or university that wants to integrate CredAxis into
+        If you&apos;re a school or university that wants to integrate CredAxis into
         your existing LMS (Moodle, Canvas, etc.), follow these steps:
       </p>
 
@@ -25,7 +25,7 @@ export function DocsSDK() {
           </div>
           <p>
             Email <a href="mailto:support@credaxis.app">support@credaxis.app</a>{" "}
-            to request a university registry deployment. We'll deploy a smart
+            to request a university registry deployment. We&apos;ll deploy a smart
             contract specifically for your institution.
           </p>
         </div>

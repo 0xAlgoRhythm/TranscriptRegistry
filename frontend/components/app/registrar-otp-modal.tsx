@@ -36,8 +36,8 @@ export function OtpApprovalModal({
         throw new Error(data.error || "Failed to request OTP");
       }
       setStep(2);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -59,8 +59,8 @@ export function OtpApprovalModal({
       }
       onSuccess();
       onClose();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }

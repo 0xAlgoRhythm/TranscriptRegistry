@@ -5,7 +5,7 @@
  * The backend verifies the token's signature and takes the user's wallet and email from it, so no page has to
  * pass identities in request bodies. Requires "identity tokens" to be enabled for the app in the Privy dashboard.
  */
-import { useEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { getIdentityToken, usePrivy } from "@privy-io/react-auth"
 import { useAccount } from "wagmi"
 import { isBackendUrl } from "@/lib/api"
@@ -17,8 +17,10 @@ export function AuthFetchBridge() {
   const { address } = useAccount()
   const wallet = useRef<string | undefined>(undefined)
   const authed = useRef(false)
-  wallet.current = address
-  authed.current = authenticated
+  useLayoutEffect(() => {
+    wallet.current = address
+    authed.current = authenticated
+  }, [address, authenticated])
 
   useEffect(() => {
     if (installed || typeof window === "undefined") return

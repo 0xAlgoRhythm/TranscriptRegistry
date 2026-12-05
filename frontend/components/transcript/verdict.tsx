@@ -52,7 +52,7 @@ export function DocumentCheck({ registry, expectedRecordId }: { registry: Addres
         <FileSearch className="h-4 w-4 text-ca-accent" />
         <h4 className="text-xs font-mono font-bold uppercase tracking-wider">Check the PDF you received</h4>
       </div>
-      <p className="text-[10px] text-muted-foreground">Your browser computes the file's SHA-256 fingerprint and asks the blockchain directly. The file never leaves your device.</p>
+      <p className="text-[10px] text-muted-foreground">Your browser computes the file&apos;s SHA-256 fingerprint and asks the blockchain directly. The file never leaves your device.</p>
       <input type="file" accept="application/pdf" onChange={(e) => { const f = e.target.files?.[0]; if (f) { setName(f.name); calculateHash(f) } }} className="text-xs" />
       {(isCalculating || isLoading) && <p className="text-xs font-mono text-ca-accent animate-pulse">Checking {name}…</p>}
       {result && <p className={`text-xs font-mono ${result.ok ? "text-ca-success" : "text-ca-danger"}`}>{result.text}</p>}

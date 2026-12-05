@@ -6,15 +6,20 @@ import { Logo } from "@/components/ui/logo"
 import { Button } from "@/components/ui/button"
 import { useUIStore } from "@/lib/stores/ui-store"
 import { Sun, Moon } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useSyncExternalStore } from "react"
 import { useTranslations } from "next-intl"
 import { LanguageSwitcher } from "./language-switcher"
 
+const subscribeToNothing = () => () => {}
 
+/** False during SSR and hydration, true afterwards, so client-only UI never causes a hydration mismatch. */
+function useIsClient() {
+  return useSyncExternalStore(subscribeToNothing, () => true, () => false)
+}
 
 export function Navbar() {
   const { theme, toggleTheme } = useUIStore()
-  const [mounted, setMounted] = useState(false)
+  const mounted = useIsClient()
   const t = useTranslations("Navbar")
 
   const NAV_LINKS = [
@@ -23,10 +28,6 @@ export function Navbar() {
     { label: t("docs"), href: "/docs" },
     { label: t("verify"), href: "/verify" },
   ]
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   return (
     <motion.nav

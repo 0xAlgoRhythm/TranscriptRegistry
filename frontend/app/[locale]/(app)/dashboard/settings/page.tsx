@@ -10,6 +10,28 @@ import { Input } from "@/components/ui/input";
 import { RefreshCw, Save, ShieldAlert, History, Key, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VerifierTokenManager } from "@/components/app/verifier-token-manager";
+interface RegistrarUniversity {
+  universityId: number;
+  contractAddr: string;
+  registrar: string;
+  registrarEmail?: string | null;
+  logoUrl?: string | null;
+  stampUrl?: string | null;
+}
+interface RegistrarAuditLog {
+  id: number;
+  action: string;
+  details?: string | null;
+  timestamp: string;
+}
+interface GovernanceRequest {
+  id: number;
+  type: string;
+  universityId: number;
+  currentValue: string;
+  newValue: string;
+  status: string;
+}
 export default function RegistrarSettingsPage() {
   const t = useTranslations("Common");
   const {
@@ -17,29 +39,33 @@ export default function RegistrarSettingsPage() {
   } = useAccount();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uni, setUni] = useState<any>(null);
-  const [logs, setLogs] = useState<any[]>([]);
+  const [uni, setUni] = useState<RegistrarUniversity | null>(null);
+  const [logs, setLogs] = useState<RegistrarAuditLog[]>([]);
   const [logoUrl, setLogoUrl] = useState("");
   const [stampUrl, setStampUrl] = useState("");
   const [message, setMessage] = useState({
     text: "",
     type: ""
   });
-  const [govRequests, setGovRequests] = useState<any[]>([]);
+  const [govRequests, setGovRequests] = useState<GovernanceRequest[]>([]);
   const [newEmail, setNewEmail] = useState("");
   const [newWallet, setNewWallet] = useState("");
   const [submittingEmail, setSubmittingEmail] = useState(false);
   const [submittingWallet, setSubmittingWallet] = useState(false);
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-  const fetchData = async () => {
+  const [loadedAddress, setLoadedAddress] = useState(address);
+  if (address !== loadedAddress) {
+    setLoadedAddress(address);
+    if (address) setLoading(true);
+  }
+  const loadData = async () => {
     if (!address) return;
     try {
-      setLoading(true);
       // Fetch Uni Settings
       const res = await fetch(`${API_URL}/api/registrar/settings/${address.toLowerCase()}`);
-      let fetchedUni = null;
+      let fetchedUni: RegistrarUniversity | null = null;
       if (res.ok) {
-        const data = await res.json();
+        const data: RegistrarUniversity = await res.json();
         setUni(data);
         setLogoUrl(data.logoUrl || "");
         setStampUrl(data.stampUrl || "");
@@ -57,7 +83,7 @@ export default function RegistrarSettingsPage() {
         const govRes = await fetch(`${API_URL}/api/governance/requests`);
         if (govRes.ok) {
           const govData = await govRes.json();
-          setGovRequests(govData.filter((r: any) => r.universityId === fetchedUni.universityId));
+          setGovRequests(govData.filter((r: GovernanceRequest) => r.universityId === fetchedUni.universityId));
         }
       }
     } catch (err) {
@@ -66,8 +92,16 @@ export default function RegistrarSettingsPage() {
       setLoading(false);
     }
   };
+  const fetchData = async () => {
+    if (!address) return;
+    setLoading(true);
+    await loadData();
+  };
   useEffect(() => {
-    fetchData();
+    const loadForAddress = async () => {
+      await loadData();
+    };
+    loadForAddress();
   }, [address]);
   const handleSave = async () => {
     if (!address) return;
@@ -254,7 +288,7 @@ export default function RegistrarSettingsPage() {
 
               {/* Pending Requests Banner */}
               {govRequests.some(r => r.status === "pending") && <div className="space-y-2">
-                  {govRequests.filter(r => r.status === "pending").map((r: any) => <div key={r.id} className="p-3 bg-ca-warning/10 border border-ca-warning/30 rounded text-xs font-mono text-ca-warning flex items-center justify-between">
+                  {govRequests.filter(r => r.status === "pending").map((r: GovernanceRequest) => <div key={r.id} className="p-3 bg-ca-warning/10 border border-ca-warning/30 rounded text-xs font-mono text-ca-warning flex items-center justify-between">
                       <div>
                         <span className="font-bold uppercase mr-1">[{r.type === "wallet" ? "Wallet" : "Email"}{t("requestPending")}</span>
                         <span>{t("changefrom")}<span className="underline">{r.currentValue.slice(0, 10)}{t("text198")}</span>{t("to")}<span className="underline font-semibold">{r.newValue}</span></span>
@@ -303,7 +337,7 @@ export default function RegistrarSettingsPage() {
             </div>
             
             <div className="space-y-2 max-h-80 overflow-y-auto pr-2 custom-scrollbar">
-              {logs.length === 0 ? <p className="text-xs font-mono text-muted-foreground text-center py-4">{t("noauditlogsfound")}</p> : logs.map((log: any) => <div key={log.id} className="flex flex-col md:flex-row md:items-center justify-between p-3 rounded bg-muted/20 border border-border/40 gap-2">
+              {logs.length === 0 ? <p className="text-xs font-mono text-muted-foreground text-center py-4">{t("noauditlogsfound")}</p> : logs.map((log: RegistrarAuditLog) => <div key={log.id} className="flex flex-col md:flex-row md:items-center justify-between p-3 rounded bg-muted/20 border border-border/40 gap-2">
                     <div className="space-y-1">
                       <span className="text-xs font-mono font-bold text-ca-accent">{log.action}</span>
                       <p className="text-[10px] text-muted-foreground">{log.details || "No additional details"}</p>

@@ -15,6 +15,35 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { HashDisplay } from "@/components/ui/hash-display";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Search, FileText, CheckCircle2, AlertTriangle, HelpCircle } from "lucide-react";
+interface UniversityOption {
+  universityId: number;
+  name: string;
+  contractAddr: string;
+}
+interface StudentSuggestion {
+  id: number;
+  fullName: string;
+  studentId: string;
+  email: string;
+  universityId: number;
+  walletAddress: string | null;
+}
+interface StudentTranscriptRow {
+  id: number;
+  recordId: string;
+  universityId?: number | null;
+  status?: string | null;
+  issuedAt?: string | null;
+}
+interface BatchResult {
+  id: string;
+  status: string | undefined;
+  valid: boolean;
+}
+/** A query ending in "(studentId)" is a picked suggestion, so it is not searched again. */
+function shouldSearchStudents(query: string): boolean {
+  return query.trim().length >= 2 && !query.match(/\(([^)]+)\)$/);
+}
 export default function VerifyPage() {
   const t = useTranslations("Common");
   const {
@@ -32,18 +61,18 @@ export default function VerifyPage() {
     calculateHash,
     reset: resetHash
   } = useFileHash();
-  const [universities, setUniversities] = useState<any[]>([]);
+  const [universities, setUniversities] = useState<UniversityOption[]>([]);
   const [showUniSuggestions, setShowUniSuggestions] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [inputValue, setInputValue] = useState("");
-  const [studentSuggestions, setStudentSuggestions] = useState<any[]>([]);
+  const [studentSuggestions, setStudentSuggestions] = useState<StudentSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
-  const [studentTranscripts, setStudentTranscripts] = useState<any[]>([]);
+  const [studentTranscripts, setStudentTranscripts] = useState<StudentTranscriptRow[]>([]);
   const [transcriptsLoading, setTranscriptsLoading] = useState(false);
   const [verifyMode, setVerifyMode] = useState<"single" | "batch">("single");
   const [batchInput, setBatchInput] = useState("");
-  const [batchResults, setBatchResults] = useState<any[]>([]);
+  const [batchResults, setBatchResults] = useState<BatchResult[]>([]);
   const [isBatchVerifying, setIsBatchVerifying] = useState(false);
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
@@ -65,23 +94,23 @@ export default function VerifyPage() {
   }, [inputValue]);
 
   // Search students when searchQuery changes
-  useEffect(() => {
-    if (searchQuery.trim().length >= 2) {
-      const match = searchQuery.match(/\(([^)]+)\)$/);
-      if (match) {
-        setSearchLoading(false);
-        return;
-      }
+  const [prevSearchQuery, setPrevSearchQuery] = useState(searchQuery);
+  if (searchQuery !== prevSearchQuery) {
+    setPrevSearchQuery(searchQuery);
+    if (shouldSearchStudents(searchQuery)) {
       setSearchLoading(true);
-      fetch(`${API_URL}/api/students/search?q=${encodeURIComponent(searchQuery)}`).then(res => res.json()).then(data => {
-        if (Array.isArray(data)) {
-          setStudentSuggestions(data);
-        }
-      }).catch(err => console.error("Error searching students:", err)).finally(() => setSearchLoading(false));
     } else {
-      setStudentSuggestions([]);
+      if (searchQuery.trim().length < 2) setStudentSuggestions([]);
       setSearchLoading(false);
     }
+  }
+  useEffect(() => {
+    if (!shouldSearchStudents(searchQuery)) return;
+    fetch(`${API_URL}/api/students/search?q=${encodeURIComponent(searchQuery)}`).then(res => res.json()).then(data => {
+      if (Array.isArray(data)) {
+        setStudentSuggestions(data);
+      }
+    }).catch(err => console.error("Error searching students:", err)).finally(() => setSearchLoading(false));
   }, [searchQuery, API_URL]);
   const {
     data: transcript,
@@ -123,7 +152,7 @@ export default function VerifyPage() {
     const ids = batchInput.split("\n").map(id => id.trim()).filter(id => id.length === 66 && id.startsWith("0x"));
     
     const BATCH_SIZE = 20;
-    let allResults: any[] = [];
+    let allResults: BatchResult[] = [];
     
     try {
       for (let i = 0; i < ids.length; i += BATCH_SIZE) {

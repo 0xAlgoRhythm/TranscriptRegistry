@@ -40,8 +40,8 @@ export function CohortCodeModal({
       }
       const data = await res.json();
       setGeneratedCode(data.code.code);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }

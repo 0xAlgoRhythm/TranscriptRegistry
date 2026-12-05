@@ -68,7 +68,7 @@ export function DocsInstitutionAPI() {
 
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/institutions/profile/:wallet" />
-        <p>Look up an institution's profile and approval status by wallet address.</p>
+        <p>Look up an institution&apos;s profile and approval status by wallet address.</p>
         <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/institutions/profile/0xYourEthAddress`} />
         <CodeBlock lang="json" label="Response" code={`{
   "id": 12,
@@ -83,7 +83,7 @@ export function DocsInstitutionAPI() {
       <div className="api-endpoint-block">
         <EndpointBadge method="POST" path="/api/institutions/requests" />
         <p>
-          An approved institution requests access to a student's transcript. The
+          An approved institution requests access to a student&apos;s transcript. The
           student receives an email notification and must consent before the
           institution can view full transcript details.
         </p>
@@ -174,7 +174,7 @@ export function DocsInstitutionAPI() {
 
       <div className="api-endpoint-block">
         <EndpointBadge method="POST" path="/api/registrar/otp/request" />
-        <p>Requests a time-locked, 6-digit OTP to be sent to the registrar's pegged email address. Used for fast-track batch approvals without a Web3 wallet.</p>
+        <p>Requests a time-locked, 6-digit OTP to be sent to the registrar&apos;s pegged email address. Used for fast-track batch approvals without a Web3 wallet.</p>
         <ParamTable params={[
           { name: "email", type: "string", required: true, desc: "The authenticated registrar email." }
         ]} />

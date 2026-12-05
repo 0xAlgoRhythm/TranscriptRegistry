@@ -13,7 +13,7 @@ export function DocsStudentAPI() {
       <div className="api-endpoint-block">
         <EndpointBadge method="POST" path="/api/students" />
         <p>
-          Register a new student profile. If the student's email or ID matches
+          Register a new student profile. If the student&apos;s email or ID matches
           a registrar-whitelisted record, they are <strong>automatically approved</strong>.
           Otherwise, the application is queued for registrar review.
         </p>
@@ -45,7 +45,7 @@ export function DocsStudentAPI() {
 
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/students/profile/:walletAddress" />
-        <p>Get a student's full profile by their wallet address.</p>
+        <p>Get a student&apos;s full profile by their wallet address.</p>
         <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/students/profile/0xC52A761304DE7DFEea1570361bf190803fF55b6c`} />
         <CodeBlock lang="json" label="Response" code={`{
   "id": 5,
@@ -119,7 +119,7 @@ export function DocsStudentAPI() {
 
       <div className="api-endpoint-block">
         <EndpointBadge method="PUT" path="/api/student/institution-requests/:id/approve" />
-        <p>Student approves an institution's access request. Requires the record ID.</p>
+        <p>Student approves an institution&apos;s access request. Requires the record ID.</p>
         <ParamTable params={[
           { name: "recordId", type: "string", required: true, desc: "The on-chain record ID the institution is requesting access to." },
         ]} />
@@ -127,7 +127,7 @@ export function DocsStudentAPI() {
 
       <div className="api-endpoint-block">
         <EndpointBadge method="PUT" path="/api/student/institution-requests/:id/reject" />
-        <p>Student rejects an institution's access request.</p>
+        <p>Student rejects an institution&apos;s access request.</p>
       </div>
     </div>
   )

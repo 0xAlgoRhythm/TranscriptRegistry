@@ -20,6 +20,24 @@ import { useWallets } from "@privy-io/react-auth";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, ArrowRight, ShieldCheck, CloudUpload, Loader2, ExternalLink, CheckCircle2, AlertTriangle, FileSignature, Download, Eye, X } from "lucide-react";
+interface RegistryUniversity {
+  universityId: number;
+  name: string;
+  contractAddr: string;
+  registrar: string;
+  deployedAt: string | null;
+  blockNumber: string | number | null;
+}
+interface StudentProfile {
+  id: number;
+  studentId: string;
+  fullName: string;
+  email: string;
+  walletAddress: string | null;
+  status: "pending" | "approved" | "rejected";
+  faculty: string | null;
+  department: string | null;
+}
 export default function IssuePage() {
   const t = useTranslations("Common");
   const {
@@ -83,7 +101,6 @@ export default function IssuePage() {
     credits: 4,
     grade: "A"
   }]);
-  const [gpa, setGpa] = useState("");
   const [major, setMajor] = useState("");
   const [level, setLevel] = useState("Undergraduate");
   const [gradYear, setGradYear] = useState("");
@@ -97,7 +114,9 @@ export default function IssuePage() {
   // Track if this issuance completes a pending request
   const searchParams = useSearchParams();
   const [requestIdToComplete, setRequestIdToComplete] = useState<string | null>(null);
-  useEffect(() => {
+  const [appliedSearchParams, setAppliedSearchParams] = useState<typeof searchParams | null>(null);
+  if (searchParams !== appliedSearchParams) {
+    setAppliedSearchParams(searchParams);
     const paramStudentId = searchParams.get("studentId");
     const paramRequestId = searchParams.get("requestId");
     if (paramStudentId) {
@@ -106,7 +125,7 @@ export default function IssuePage() {
     if (paramRequestId) {
       setRequestIdToComplete(paramRequestId);
     }
-  }, [searchParams]);
+  }
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const {
@@ -145,10 +164,7 @@ export default function IssuePage() {
     });
     return totalCredits > 0 ? weightedPoints / totalCredits : 0;
   };
-  useEffect(() => {
-    const computed = calculateGPA(courses);
-    setGpa(computed.toFixed(2));
-  }, [courses]);
+  const gpa = calculateGPA(courses).toFixed(2);
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
   const {
     register,
@@ -215,11 +231,11 @@ export default function IssuePage() {
   }, [API_URL]);
 
   // Auto-suggestion / Auto-complete states
-  const [universities, setUniversities] = useState<any[]>([]);
+  const [universities, setUniversities] = useState<RegistryUniversity[]>([]);
   const [showUniSuggestions, setShowUniSuggestions] = useState(false);
-  const [studentSuggestions, setStudentSuggestions] = useState<any[]>([]);
+  const [studentSuggestions, setStudentSuggestions] = useState<StudentProfile[]>([]);
   const [showStudentSuggestions, setShowStudentSuggestions] = useState(false);
-  const [allStudents, setAllStudents] = useState<any[]>([]);
+  const [allStudents, setAllStudents] = useState<StudentProfile[]>([]);
   const [facultyFilter, setFacultyFilter] = useState("All");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [studentSearchQuery, setStudentSearchQuery] = useState("");
@@ -243,16 +259,28 @@ export default function IssuePage() {
   }, [API_URL]);
 
   // Auto-populate registry address for logged-in registrar
-  useEffect(() => {
-    if (address && universities.length > 0) {
-      const myUni = universities.find(u => u.registrar.toLowerCase() === address.toLowerCase());
-      if (myUni && !registryAddress) {
-        setRegistryAddress(myUni.contractAddr);
-      }
+  if (address && universities.length > 0 && !registryAddress) {
+    const myUni = universities.find(u => u.registrar.toLowerCase() === address.toLowerCase());
+    if (myUni?.contractAddr) {
+      setRegistryAddress(myUni.contractAddr);
     }
-  }, [address, universities, registryAddress]);
+  }
 
   // ─── Auto-check student profile & suggestions ──────────────────────────────
+  const [checkedStudentId, setCheckedStudentId] = useState(studentId);
+  if (studentId !== checkedStudentId) {
+    setCheckedStudentId(studentId);
+    if (studentId.length >= 3) {
+      setStudentStatus("checking");
+      setStudentStatusMsg("Verifying student profile status...");
+    } else if (studentId.length < 2) {
+      setStudentStatus("idle");
+      setStudentStatusMsg("");
+      setStudentName("");
+      setStudentAddress("");
+      setStudentSuggestions([]);
+    }
+  }
   useEffect(() => {
     if (studentId && studentId.length >= 2) {
       // 1. Fetch matching search suggestions
@@ -266,8 +294,6 @@ export default function IssuePage() {
 
       // 2. Perform direct verify lookup
       if (studentId.length >= 3) {
-        setStudentStatus("checking");
-        setStudentStatusMsg("Verifying student profile status...");
         fetch(`${API_URL}/api/students/profile-by-id/${encodeURIComponent(studentId)}`).then(async res => {
           if (res.ok) {
             const profile = await res.json();
@@ -299,15 +325,9 @@ export default function IssuePage() {
           setStudentStatusMsg("Error connecting to backend server.");
         });
       }
-    } else {
-      setStudentStatus("idle");
-      setStudentStatusMsg("");
-      setStudentName("");
-      setStudentAddress("");
-      setStudentSuggestions([]);
     }
   }, [studentId, API_URL, checkExistingTranscript]);
-  const handleSelectStudent = (s: any) => {
+  const handleSelectStudent = (s: StudentProfile) => {
     if (!s.walletAddress) {
       setStudentStatus("pending");
       setStudentStatusMsg("Student found but has no bound wallet address. Please bind a wallet in the dashboard first.");
@@ -337,7 +357,7 @@ export default function IssuePage() {
     setStudentSuggestions([]);
     setShowStudentSuggestions(false);
   };
-  const handleCourseChange = (index: number, field: keyof Course, value: any) => {
+  const handleCourseChange = (index: number, field: keyof Course, value: string) => {
     const newCourses = [...courses];
     newCourses[index] = {
       ...newCourses[index],
@@ -467,8 +487,8 @@ export default function IssuePage() {
       setMetadataCID(data.cid);
       setIpfsGatewayUrl(`https://gateway.pinata.cloud/ipfs/${data.cid}`);
       setIpfsStatus("success");
-    } catch (err: any) {
-      setIpfsError(err.message || "Failed to upload to IPFS");
+    } catch (err: unknown) {
+      setIpfsError((err instanceof Error ? err.message : "") || "Failed to upload to IPFS");
       setIpfsStatus("error");
     }
   }, [gpa, major, level, gradYear, calculatedFileHash, studentAddress, studentName, studentId, registryAddress, uniName, logoUrl, API_URL, tempRecordId]);

@@ -68,6 +68,20 @@ export function useVerifyDocument(registryAddress: Address, fileHash?: Hex) {
   })
 }
 
+/** A transcript row as returned by the backend `/api/transcripts` endpoints. */
+export interface TranscriptRecord {
+  recordId: string
+  studentHash: string
+  metadataCid: string
+  fileHash: string
+  issuer: string
+  registryAddr: string
+  issuedAt: string
+  status: string
+  supersededBy?: string | null
+  txHash?: string
+}
+
 /** Index row for a record (CID, file hash, issuer, tx) from the backend. Public, contains no personal data. */
 export function useTranscript(_registryAddress: Address, recordId: Hex) {
   return useQuery({
@@ -76,7 +90,7 @@ export function useTranscript(_registryAddress: Address, recordId: Hex) {
     queryFn: async () => {
       const r = await fetch(`${API_URL}/api/transcripts/${recordId}`)
       if (!r.ok) throw new Error("Transcript not found")
-      return r.json() as Promise<{ recordId: string; studentHash: string; metadataCid: string; fileHash: string; issuer: string; registryAddr: string; issuedAt: string; status: string; supersededBy?: string | null; txHash?: string }>
+      return r.json() as Promise<TranscriptRecord>
     },
   })
 }
@@ -89,7 +103,7 @@ export function useStudentTranscripts(wallet?: Address) {
     queryFn: async () => {
       const r = await fetch(`${API_URL}/api/transcripts/by-student/${wallet}`)
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Failed to load transcripts")
-      return r.json() as Promise<any[]>
+      return r.json() as Promise<TranscriptRecord[]>
     },
   })
 }

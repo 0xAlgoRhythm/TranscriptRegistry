@@ -192,8 +192,8 @@ export default function DocsPage() {
             <div className="docs-footer-inner">
               <p>{t("2025CredAxisBuilton")}</p>
               <div className="docs-footer-links">
-                <a href="/">{t("home")}</a>
-                <a href="/verify">{t("verify")}</a>
+                <Link href="/">{t("home")}</Link>
+                <Link href="/verify">{t("verify")}</Link>
                 <a href="mailto:support@credaxis.app">{t("support")}</a>
                 <a href="mailto:info@credaxis.app">{t("contact")}</a>
               </div>

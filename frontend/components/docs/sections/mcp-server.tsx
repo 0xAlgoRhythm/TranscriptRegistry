@@ -26,11 +26,11 @@ export function DocsMCPServer() {
         </li>
         <li>
           <strong><code className="docs-code-inline text-ca-accent">lookup_student</code></strong>
-          <p className="text-sm mt-1 mb-2">Look up a student's verification status, email, and associated university ID by passing an <code className="docs-code-inline">identifier</code> (wallet address or email).</p>
+          <p className="text-sm mt-1 mb-2">Look up a student&apos;s verification status, email, and associated university ID by passing an <code className="docs-code-inline">identifier</code> (wallet address or email).</p>
         </li>
         <li>
           <strong><code className="docs-code-inline text-ca-accent">check_transcript</code></strong>
-          <p className="text-sm mt-1">Check a transcript's on-chain status (Active/Revoked/Amended) by passing its <code className="docs-code-inline">recordId</code> hash.</p>
+          <p className="text-sm mt-1">Check a transcript&apos;s on-chain status (Active/Revoked/Amended) by passing its <code className="docs-code-inline">recordId</code> hash.</p>
         </li>
       </ul>
 

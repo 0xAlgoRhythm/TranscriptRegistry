@@ -26,7 +26,11 @@ function VerifyDetailPageContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [errorCode, setErrorCode] = useState("");
+  // The verification payload is the backend's v2 verdict document. Its shape is
+  // owned by the backend and consumed field-by-field below, so it stays untyped here.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [result, setResult] = useState<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [metaDetails, setMetaDetails] = useState<any>(null);
 
   // Access Request Form
@@ -88,7 +92,11 @@ function VerifyDetailPageContent() {
     }
   };
   useEffect(() => {
+    // Fetch-on-mount: verifyRecord sets loading/result state as the lookup progresses.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     verifyRecord();
+    // verifyRecord is recreated each render and depends only on recordId and token.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recordId, token]);
   const handleRequestAccess = async (e: React.FormEvent) => {
     e.preventDefault();

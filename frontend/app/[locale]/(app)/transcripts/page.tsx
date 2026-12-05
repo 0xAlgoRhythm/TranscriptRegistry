@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import React, { useState, useEffect } from "react";
 import { useAccount } from "wagmi";
 import { type Address } from "viem";
-import { useStudentTranscripts, useTranscript, useRecord, STATUS_NAMES } from "@/hooks/use-transcript-registry";
+import { useStudentTranscripts, useTranscript, useRecord, STATUS_NAMES, type TranscriptRecord } from "@/hooks/use-transcript-registry";
 import { truncateAddress, cn } from "@/lib/utils";
 import { StatCard } from "@/components/ui/stat-card";
 import { GlowCard } from "@/components/ui/glow-card";
@@ -61,13 +61,28 @@ const TranscriptCard = React.memo(function TranscriptCard({
       </div>
     </GlowCard>;
 });
+interface UniversityOption {
+  universityId: number;
+  name: string;
+  contractAddr: string;
+  deployedAt?: string | null;
+  blockNumber?: string | number | null;
+}
+interface InstitutionReleaseRequest {
+  id: number;
+  institutionName: string;
+  institutionEmail: string;
+  status: string;
+  createdAt: string;
+  recordId: string | null;
+}
 export default function TranscriptsPage() {
   const t = useTranslations("Common");
   const {
     address
   } = useAccount();
   const [registryAddress, setRegistryAddress] = useState("");
-  const [universities, setUniversities] = useState<any[]>([]);
+  const [universities, setUniversities] = useState<UniversityOption[]>([]);
   const [showUniSuggestions, setShowUniSuggestions] = useState(false);
   const {
     data: myTranscripts,
@@ -81,10 +96,10 @@ export default function TranscriptsPage() {
     type: "success" | "info" | "error";
   } | null>(null);
   const [studentEmail, setStudentEmail] = useState("");
-  const [instRequests, setInstRequests] = useState<any[]>([]);
+  const [instRequests, setInstRequests] = useState<InstitutionReleaseRequest[]>([]);
   const [instRequestsLoading, setInstRequestsLoading] = useState(false);
-  const [activeReleaseRequest, setActiveReleaseRequest] = useState<any | null>(null);
-  const [studentTranscripts, setStudentTranscripts] = useState<any[]>([]);
+  const [activeReleaseRequest, setActiveReleaseRequest] = useState<InstitutionReleaseRequest | null>(null);
+  const [studentTranscripts, setStudentTranscripts] = useState<TranscriptRecord[]>([]);
   const [transcriptsLoading, setTranscriptsLoading] = useState(false);
   const [selectedTranscriptId, setSelectedTranscriptId] = useState("");
   const [releaseLoading, setReleaseLoading] = useState(false);
@@ -99,6 +114,20 @@ export default function TranscriptsPage() {
     }).catch(err => console.error("Failed to load universities:", err));
   }, [API_URL]);
 
+  const fetchInstitutionRequests = async (email: string) => {
+    try {
+      setInstRequestsLoading(true);
+      const res = await fetch(`${API_URL}/api/student/institution-requests/${email.toLowerCase()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setInstRequests(data);
+      }
+    } catch (e) {
+      console.error("Failed to load institution requests", e);
+    } finally {
+      setInstRequestsLoading(false);
+    }
+  };
   // Fetch student profile and auto-populate registry address
   useEffect(() => {
     if (!address) return;
@@ -126,21 +155,7 @@ export default function TranscriptsPage() {
     };
     loadProfileAndRequests();
   }, [address, universities, registryAddress, API_URL]);
-  const fetchInstitutionRequests = async (email: string) => {
-    try {
-      setInstRequestsLoading(true);
-      const res = await fetch(`${API_URL}/api/student/institution-requests/${email.toLowerCase()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setInstRequests(data);
-      }
-    } catch (e) {
-      console.error("Failed to load institution requests", e);
-    } finally {
-      setInstRequestsLoading(false);
-    }
-  };
-  const handleOpenReleaseModal = async (req: any) => {
+  const handleOpenReleaseModal = async (req: InstitutionReleaseRequest) => {
     setActiveReleaseRequest(req);
     setSelectedTranscriptId("");
     try {

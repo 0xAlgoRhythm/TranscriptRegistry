@@ -13,6 +13,11 @@ import { Link2, Trash2, Copy, Check } from "lucide-react"
 
 interface ShareRow { id: number; requesterName: string; requesterOrg: string; status: string; expiresAt: string | null; createdAt: string }
 
+async function fetchShareRows(recordId: string): Promise<ShareRow[] | null> {
+  const r = await fetch(`${API_URL}/api/access/share/${recordId}`)
+  return r.ok ? r.json() : null
+}
+
 export function ShareLinks({ recordId }: { recordId: string }) {
   const [rows, setRows] = useState<ShareRow[]>([])
   const [name, setName] = useState("")
@@ -24,10 +29,16 @@ export function ShareLinks({ recordId }: { recordId: string }) {
   const [copied, setCopied] = useState(false)
 
   const load = useCallback(async () => {
-    const r = await fetch(`${API_URL}/api/access/share/${recordId}`)
-    if (r.ok) setRows(await r.json())
+    const data = await fetchShareRows(recordId)
+    if (data) setRows(data)
   }, [recordId])
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    const loadInitial = async () => {
+      const data = await fetchShareRows(recordId)
+      if (data) setRows(data)
+    }
+    loadInitial()
+  }, [recordId])
 
   async function create() {
     setBusy(true); setError(""); setLink("")
@@ -40,7 +51,7 @@ export function ShareLinks({ recordId }: { recordId: string }) {
       const d = await r.json()
       if (!r.ok) throw new Error(d.error || "Could not create link")
       setLink(d.url); setName(""); setOrg(""); load()
-    } catch (e: any) { setError(e.message) } finally { setBusy(false) }
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not create link") } finally { setBusy(false) }
   }
 
   async function revoke(id: number) {

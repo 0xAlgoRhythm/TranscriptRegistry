@@ -12,7 +12,12 @@ interface RBACContextType {
   isLoading: boolean
 }
 
-const RBACContext = createContext<RBACContextType>({ resolvedRole: null, isLoading: true })
+interface RegistrarLookup {
+  registrar: string
+  registrarEmail?: string | null
+}
+
+const RBACContext =createContext<RBACContextType>({ resolvedRole: null, isLoading: true })
 
 export function RBACProvider({ children }: { children: React.ReactNode }) {
   const { address } = useAccount()
@@ -27,8 +32,11 @@ export function RBACProvider({ children }: { children: React.ReactNode }) {
     if (userEmail) {
       const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL || "johnokyere282@icloud.com"
       if (userEmail === ADMIN_EMAIL.toLowerCase() || userEmail === "johnotchere282@gmail.com") {
+        // Synchronous local check that avoids a flash of the wrong role.
+        /* eslint-disable react-hooks/set-state-in-effect */
         setRole("admin")
         setResolving(false)
+        /* eslint-enable react-hooks/set-state-in-effect */
         return
       }
     }
@@ -38,7 +46,7 @@ export function RBACProvider({ children }: { children: React.ReactNode }) {
     const localAddresses: string[] = []
     if (address) localAddresses.push(address.toLowerCase())
     if (user?.linkedAccounts) {
-      user.linkedAccounts.forEach((acc: any) => {
+      user.linkedAccounts.forEach((acc) => {
         if (acc.type === "wallet" && acc.address) {
           localAddresses.push(acc.address.toLowerCase())
         }
@@ -100,10 +108,10 @@ export function RBACProvider({ children }: { children: React.ReactNode }) {
           const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"
           const res = await fetch(`${API_URL}/api/universities`)
           if (res.ok) {
-            const universities = await res.json()
+            const universities: RegistrarLookup[] = await res.json()
             const userEmail = getPrivyEmail(user)
             const isRegistrar = universities.some(
-              (u: any) => {
+              (u) => {
                 const matchesWallet = userAddresses.includes(u.registrar.toLowerCase())
                 const matchesEmail = userEmail && u.registrarEmail && u.registrarEmail.toLowerCase() === userEmail
                 return matchesWallet || matchesEmail

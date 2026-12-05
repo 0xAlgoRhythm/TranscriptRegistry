@@ -14,6 +14,18 @@ import { HashDisplay } from "@/components/ui/hash-display";
 import { TxPanel } from "@/components/ui/tx-panel";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Edit3, ShieldAlert, Sparkles, UserX, UserCheck, Download, Loader2, FileText, Search, Printer, Eye, X } from "lucide-react";
+interface TranscriptMetadata {
+  studentName?: string;
+  studentId?: string;
+  major?: string;
+  gradYear?: string;
+  gpa?: string;
+  level?: string;
+  universityName?: string;
+  courses?: Parameters<typeof import("@/lib/pdf-generator").generateTranscriptPDF>[0]["courses"];
+}
+type ResolvedTranscript = [recordId: string, metadataCid: string, fileHash: string, issuer: string, issuedAt: bigint, status: number];
+const EMPTY_RESOLVED_TRANSCRIPT: Partial<ResolvedTranscript> = [];
 export default function IssuedDetailPage() {
   const t = useTranslations("Common");
   const params = useParams();
@@ -45,24 +57,32 @@ export default function IssuedDetailPage() {
   const [updateReason, setUpdateReason] = useState<string>("");
 
   // IPFS metadata state
-  const [metadata, setMetadata] = useState<any>(null);
+  const [metadata, setMetadata] = useState<TranscriptMetadata | null>(null);
   const [metadataLoading, setMetadataLoading] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const dbLoading = false;
   // Index row (CID, file hash, issuer) + authoritative on-chain status (1 Active, 2 Revoked, 3 Superseded).
   const statusIndexFromDb = (s?: string) => s === "Active" ? 1 : s === "Revoked" ? 2 : s === "Superseded" ? 3 : 0;
-  const resolvedTranscript = transcript ? [transcript.recordId, transcript.metadataCid, transcript.fileHash, transcript.issuer, onChain ? onChain.issuedAt : BigInt(Math.floor(new Date(transcript.issuedAt).getTime() / 1000)), onChain ? onChain.status : statusIndexFromDb(transcript.status)] : null;
-  const [, metadataCID = "", fileHash = "", issuer = "", timestamp = BigInt(0), status = 0] = resolvedTranscript as any || [];
+  const resolvedTranscript: ResolvedTranscript | null = transcript ? [transcript.recordId, transcript.metadataCid, transcript.fileHash, transcript.issuer, onChain ? onChain.issuedAt : BigInt(Math.floor(new Date(transcript.issuedAt).getTime() / 1000)), onChain ? onChain.status : statusIndexFromDb(transcript.status)] : null;
+  const [, metadataCID = "", fileHash = "", issuer = "", timestamp = BigInt(0), status = 0] = resolvedTranscript || EMPTY_RESOLVED_TRANSCRIPT;
   const statusStr = resolvedTranscript ? TRANSCRIPT_STATUS[status as TranscriptStatus] : "Unknown";
-  useEffect(() => {
+  const [prevStatus, setPrevStatus] = useState<number | null>(null);
+  if (status !== prevStatus) {
+    setPrevStatus(status);
     if (resolvedTranscript) {
       setSelectedStatus(status.toString());
     }
-  }, [status]);
-  useEffect(() => {
+  }
+  const [prevMetadataCID, setPrevMetadataCID] = useState<string | null>(null);
+  if (metadataCID !== prevMetadataCID) {
+    setPrevMetadataCID(metadataCID);
     if (metadataCID) {
       setMetadataLoading(true);
+    }
+  }
+  useEffect(() => {
+    if (metadataCID) {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
       // The pinned IPFS object is ciphertext; readable metadata comes from the access-controlled API.

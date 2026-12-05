@@ -33,9 +33,8 @@ function ActivityLogs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-  const fetchLogs = async () => {
+  const loadLogs = async () => {
     try {
-      setLoading(true);
       const res = await fetch(`${API_URL}/api/logs`);
       if (res.ok) {
         const data = await res.json();
@@ -49,8 +48,15 @@ function ActivityLogs() {
       setLoading(false);
     }
   };
+  const fetchLogs = () => {
+    setLoading(true);
+    return loadLogs();
+  };
   React.useEffect(() => {
-    fetchLogs();
+    const loadInitialLogs = async () => {
+      await loadLogs();
+    };
+    loadInitialLogs();
   }, []);
   return <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -312,13 +318,12 @@ function PendingGovernanceApprovals() {
     writeContractAsync
   } = useWriteContract();
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-  const fetchRequests = async () => {
+  const loadRequests = async () => {
     try {
-      setLoading(true);
       const res = await fetch(`${API_URL}/api/governance/requests`);
       if (res.ok) {
         const data = await res.json();
-        setRequests(data.filter((r: any) => r.status === "pending"));
+        setRequests(data.filter((r: GovernanceRequest) => r.status === "pending"));
       } else {
         setError("Failed to fetch pending requests.");
       }
@@ -328,8 +333,15 @@ function PendingGovernanceApprovals() {
       setLoading(false);
     }
   };
+  const fetchRequests = () => {
+    setLoading(true);
+    return loadRequests();
+  };
   React.useEffect(() => {
-    fetchRequests();
+    const loadInitialRequests = async () => {
+      await loadRequests();
+    };
+    loadInitialRequests();
   }, []);
   const handleApprove = async (req: GovernanceRequest) => {
     try {
@@ -358,9 +370,9 @@ function PendingGovernanceApprovals() {
       } else {
         alert("Failed to approve request in database.");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert(err.message || "Action failed.");
+      alert((err instanceof Error ? err.message : "") || "Action failed.");
     } finally {
       setProcessingId(null);
     }
@@ -376,9 +388,9 @@ function PendingGovernanceApprovals() {
       } else {
         alert("Failed to reject request.");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert(err.message || "Action failed.");
+      alert((err instanceof Error ? err.message : "") || "Action failed.");
     } finally {
       setProcessingId(null);
     }
