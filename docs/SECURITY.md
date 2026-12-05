@@ -40,6 +40,10 @@ This document states what the system protects, against whom, and what it does no
 
 * 56 Foundry tests (unit, fuzz, invariant). Line coverage 93.9% (registry) and 100% (factory).
 * Slither 0.11.6 with all 102 detectors on `src/`: 0 findings (`analysis/` has the command).
+  Slither 0.11.3 additionally reports one low-severity `reentrancy-events` result:
+  `UniversityFactoryBeacon.upgradeImplementation` emits `ImplementationUpgraded` after `beacon.upgradeTo`.
+  It is not exploitable (owner-only; the callee is the factory's own `UpgradeableBeacon`) and is triaged by ID in
+  `slither.db.json`, so it reappears for review if that code changes. `slither.config.json` holds the settings.
 * 40-check end-to-end test (`backend/test/e2e.mjs`): real contracts on Anvil, real API and indexer, PostgreSQL,
   mock Pinata. Covers authentication, cross-institution isolation, encryption of pinned data, tamper detection,
   chain-unavailable handling, revocation, OTP brute-force limits, and wallet-hijack prevention.
