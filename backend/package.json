@@ -22,7 +22,7 @@
     "jose": "^6.2.3",
     "nodemailer": "^8.0.10",
     "pg": "^8.21.0",
-    "viem": "^2.51.3"
+    "viem": "^2.58.10"
   },
   "devDependencies": {
     "@types/node": "^25.9.1",
