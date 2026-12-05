@@ -53,3 +53,6 @@ build-info/
 lcov.info
 coverage/
 *.lcov
+
+# end-to-end test build
+backend/.e2e-dist/

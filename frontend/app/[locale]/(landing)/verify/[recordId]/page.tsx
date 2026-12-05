@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { VerdictBanner, DocumentCheck } from "@/components/transcript/verdict";
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
 import { GlowCard } from "@/components/ui/glow-card";
@@ -62,9 +63,10 @@ function VerifyDetailPageContent() {
       } else {
         setResult(data);
 
-        // If access is granted, load metadata for courses & grades
-        if (!data.requestAccessRequired && data.transcript?.metadataCid) {
-          fetchMetadata(data.transcript.metadataCid);
+        // Transcript content is returned with the verification when the viewer is authorised
+        if (!data.requestAccessRequired && data.metadata) {
+          const m = data.metadata;
+          setMetaDetails({ ...m, ...(m.programme || {}), studentName: m.student?.name ?? m.studentName, studentId: m.student?.studentId ?? m.studentId });
         }
       }
     } catch (err) {
@@ -222,6 +224,9 @@ function VerifyDetailPageContent() {
         {/* Results */}
         {!loading && result && <div className="space-y-6">
             
+            <VerdictBanner verified={result.verified} verdict={result.verdict} />
+            {result.transcript?.registryAddr && <DocumentCheck registry={result.transcript.registryAddr} expectedRecordId={result.transcript.recordId} />}
+
             {/* Case A: Privacy Protected */}
             {result.requestAccessRequired ? <GlowCard className="p-6 md:p-8 space-y-6 border border-ca-warning/20 bg-card/40" glow>
                 <div className="flex items-center gap-3 border-b border-border/40 pb-4">
@@ -242,7 +247,7 @@ function VerifyDetailPageContent() {
                   </div>
                   <div>
                     <span className="text-[10px] uppercase text-muted-foreground block">{t("recordStatus")}</span>
-                    <span className="text-ca-success font-semibold uppercase">{result.transcript?.status || "Active"}</span>
+                    <span className={`${result.verified ? "text-ca-success" : "text-ca-danger"} font-semibold uppercase`}>{result.transcript?.status || "Unknown"}</span>
                   </div>
                   <div className="sm:col-span-2">
                     <span className="text-[10px] uppercase text-muted-foreground block">{t("recordHashSha256")}</span>

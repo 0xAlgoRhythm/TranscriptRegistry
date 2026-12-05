@@ -4,9 +4,8 @@ import { useTranslations } from "next-intl";
 import React, { useState, useEffect } from "react";
 import { useAccount } from "wagmi";
 import { type Address } from "viem";
-import { useStudentTranscripts, useTranscript } from "@/hooks/use-transcript-registry";
-import { studentHash, truncateAddress, formatTimestamp, cn } from "@/lib/utils";
-import { TRANSCRIPT_STATUS, type TranscriptStatus } from "@/lib/contracts";
+import { useStudentTranscripts, useTranscript, useRecord, STATUS_NAMES } from "@/hooks/use-transcript-registry";
+import { truncateAddress, cn } from "@/lib/utils";
 import { StatCard } from "@/components/ui/stat-card";
 import { GlowCard } from "@/components/ui/glow-card";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -29,9 +28,14 @@ const TranscriptCard = React.memo(function TranscriptCard({
   const {
     data
   } = useTranscript(registryAddress, recordId);
+  // Status is read from the chain (authoritative), details from the index.
+  const {
+    data: onChain
+  } = useRecord(registryAddress, recordId);
   if (!data) return null;
-  const [, metadataCID,, issuer, timestamp, status] = data;
-  const statusStr = TRANSCRIPT_STATUS[status as TranscriptStatus];
+  const metadataCID = data.metadataCid;
+  const issuer = data.issuer;
+  const statusStr = onChain ? STATUS_NAMES[onChain.status] ?? "None" : data.status;
   return <GlowCard className="p-5 hover:border-ca-accent transition-all relative overflow-hidden" glow>
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div className="flex items-center gap-3">
@@ -45,7 +49,7 @@ const TranscriptCard = React.memo(function TranscriptCard({
               <StatusBadge status={statusStr} />
             </div>
             <p className="text-[10px] text-muted-foreground font-mono">{t("metadataIPFS")}{metadataCID.slice(0, 24)}{t("text406")}</p>
-            <p className="text-[10px] text-muted-foreground">{t("issued")}{formatTimestamp(timestamp)}{t("by")}{truncateAddress(issuer)}
+            <p className="text-[10px] text-muted-foreground">{t("issued")}{new Date(data.issuedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}{t("by")}{truncateAddress(issuer)}
             </p>
           </div>
         </div>
@@ -65,12 +69,12 @@ export default function TranscriptsPage() {
   const [registryAddress, setRegistryAddress] = useState("");
   const [universities, setUniversities] = useState<any[]>([]);
   const [showUniSuggestions, setShowUniSuggestions] = useState(false);
-  const hashValue = address ? studentHash(address) : "0x" as `0x${string}`;
   const {
-    data: recordIds,
+    data: myTranscripts,
     isLoading,
     refetch
-  } = useStudentTranscripts(registryAddress as Address, hashValue);
+  } = useStudentTranscripts(address);
+  const recordIds = myTranscripts?.filter(t => !registryAddress || t.registryAddr === registryAddress.toLowerCase()).map(t => t.recordId as `0x${string}`);
   const [requestLoading, setRequestLoading] = useState(false);
   const [requestResult, setRequestResult] = useState<{
     text: string;
@@ -141,8 +145,7 @@ export default function TranscriptsPage() {
     setSelectedTranscriptId("");
     try {
       setTranscriptsLoading(true);
-      const hashVal = studentHash(address || "0x00");
-      const res = await fetch(`${API_URL}/api/transcripts/by-student/${hashVal}`);
+      const res = await fetch(`${API_URL}/api/transcripts/by-student/${address}`);
       if (res.ok) {
         const data = await res.json();
         setStudentTranscripts(data);

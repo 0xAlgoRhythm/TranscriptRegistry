@@ -44,13 +44,13 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "lookup_student",
-        description: "Lookup a student's verification status by their wallet address or email.",
+        description: "Look up whether a student account exists and its approval status, by wallet address. Returns no personal data (v2 privacy rule: names and emails are never passed to AI tools).",
         inputSchema: {
           type: "object",
           properties: {
             identifier: {
               type: "string",
-              description: "The student's wallet address (0x...) or email address.",
+              description: "The student's wallet address (0x...).",
             },
           },
           required: ["identifier"],
@@ -58,7 +58,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "check_transcript",
-        description: "Check a transcript's on-chain status (Active/Revoked/Amended) using its Record ID hash.",
+        description: "Check a transcript's indexed status (Active/Revoked/Superseded) by Record ID. This is the database index; the authoritative status is on-chain (use the public verify API for a chain-checked answer).",
         inputSchema: {
           type: "object",
           properties: {
@@ -115,16 +115,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   if (request.params.name === "lookup_student") {
     const { identifier } = request.params.arguments as any;
     try {
-      let query;
-      let values;
-      
-      if (identifier.startsWith("0x")) {
-        query = "SELECT wallet_address, full_name, student_id, status, email, university_id FROM students WHERE LOWER(wallet_address) = LOWER($1)";
-        values = [identifier];
-      } else {
-        query = "SELECT wallet_address, full_name, student_id, status, email, university_id FROM students WHERE LOWER(email) = LOWER($1)";
-        values = [identifier];
+      if (typeof identifier !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(identifier)) {
+        return { content: [{ type: "text", text: "Provide a wallet address (0x followed by 40 hex characters). Lookups by email are not supported." }], isError: true };
       }
+      // Only non-identifying fields are returned to the AI client.
+      const query = "SELECT status, university_id FROM students WHERE LOWER(wallet_address) = LOWER($1)";
+      const values = [identifier];
 
       const res = await pool.query(query, values);
       if (res.rows.length === 0) {

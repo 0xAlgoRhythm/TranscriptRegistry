@@ -8,6 +8,7 @@ import { transcriptRegistryAbi, CHAIN } from "@/lib/contracts";
 import { useRoleStore } from "@/lib/stores/role-store";
 import { useWallets } from "@privy-io/react-auth";
 import { usePlatformStats, usePlatformAdmin, useUniversityCount, useUniversity, useDeployUniversity, useDeactivateUniversity, useReactivateUniversity } from "@/hooks/use-university-factory";
+import { REGISTRAR_ROLE } from "@/hooks/use-transcript-registry";
 import { StatCard } from "@/components/ui/stat-card";
 import { GlowCard } from "@/components/ui/glow-card";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -334,14 +335,15 @@ function PendingGovernanceApprovals() {
     try {
       setProcessingId(req.id);
 
-      // If it is a wallet update, we must execute the on-chain txn
+      // v2: registrar changes are made by the INSTITUTION's admin (DEFAULT_ADMIN_ROLE on its registry), not by the
+      // platform owner. This call succeeds only if the connected wallet is that institution admin; otherwise it reverts.
       if (req.type === "wallet") {
-        console.log("Signing wallet update on-chain for registry:", req.contractAddr);
+        console.log("Granting REGISTRAR_ROLE on registry:", req.contractAddr);
         const hash = await writeContractAsync({
           address: req.contractAddr as Address,
           abi: transcriptRegistryAbi,
-          functionName: "updateRegistrar",
-          args: [req.newValue as Address],
+          functionName: "grantRole",
+          args: [REGISTRAR_ROLE, req.newValue as Address],
           chainId: CHAIN.id
         });
         console.log("On-chain update registrar txn submitted:", hash);

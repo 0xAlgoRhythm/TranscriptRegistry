@@ -1,0 +1,13 @@
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 3.39ms (1.57ms CPU time)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 1.60ms (845.21µs CPU time)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 1.77ms (631.03µs CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 1.14ms (309.15µs CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 30.51ms (29.90ms CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 709.43µs (122.70µs CPU time)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 57.06ms (57.79ms CPU time)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 997.74µs (360.11µs CPU time)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 748.25ms (1.18s CPU time)
+Ran 9 test suites in 750.09ms (845.43ms CPU time): 56 tests passed, 0 failed, 0 skipped (56 total tests)
+| File                                  | % Lines          | % Statements     | % Branches     | % Funcs         |
+| src/TranscriptRegistryUpgradeable.sol | 93.88% (92/98)   | 92.79% (103/111) | 86.67% (13/15) | 100.00% (24/24) |
+| src/UniversityFactoryBeacon.sol       | 100.00% (32/32)  | 100.00% (37/37)  | 100.00% (6/6)  | 100.00% (8/8)   |

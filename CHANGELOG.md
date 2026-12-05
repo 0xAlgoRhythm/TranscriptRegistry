@@ -1,5 +1,59 @@
 # Changelog
 
+## [2.0.0] — 2026-12-04 — Security and privacy rework
+
+v2 is a new deployment (new storage layout); it is not an upgrade of the v1 contracts on Ethereum Sepolia.
+
+### Contracts
+- Record id bound to the document: `recordId = keccak256(registry, sha256(pdf))`. Duplicate registration of the same
+  document is rejected; verification needs only the PDF.
+- `verifyDocument(fileHash)` is a public `view` function. v1's `verifyTranscript` was a state-changing
+  transaction (67,574 gas) that also required an on-chain access grant.
+- Salted per-record holder commitments replace `keccak256(wallet)`; no on-chain student index.
+- Metadata CID stored as a hash (CID emitted in the event); v1 stored the full string.
+- OpenZeppelin `AccessControl` (multiple registrars per institution), `Pausable`; ERC-7201 namespaced storage.
+- Institutions, not the platform, hold the admin role of their own registry.
+- Revocation and supersession (`supersedeTranscript`) are terminal and linked; v1 allowed arbitrary status changes.
+- Merkle batch anchoring (`anchorBatch`, `verifyBatchLeaf`, `revokeBatchLeaf`).
+- Factory: `Ownable2Step`, implementation passed in, `setUniversityActive`.
+- Removed on-chain `grantAccess`/`revokeAccess` (consent now off-chain and revocable without gas).
+- Removed legacy non-upgradeable `TranscriptRegistry`/`UniversityFactory` and `Counter`.
+- Gas (full transaction, same workload): register one transcript 268,403 → 112,204; registry deployment
+  429,842 → 367,404. See `analysis/gas_results.csv`.
+
+### Backend
+- Authentication rebuilt on verified Privy identity tokens; identities in request bodies are ignored.
+- Removed hard-coded bypass tokens (`credaxis-registrar`, `demo_token`) and unsigned-JWT fallback.
+- Every route has an explicit access policy; the server refuses to start otherwise. Registrars are scoped to their
+  own institution.
+- Metadata encrypted (AES-256-GCM, HKDF per-record key) before IPFS pinning; pin metadata carries no personal data.
+  v1 pinned plaintext name, student ID, GPA and major.
+- Public verification re-reads the chain; database/chain mismatch → `INTEGRITY_MISMATCH`, unreachable chain →
+  `CHAIN_UNAVAILABLE`. v1 answered from the database only.
+- Removed random file-hash fallback on upload; inputs validated.
+- OTP: `crypto.randomInt`, HMAC-SHA256 with pepper, 5-attempt limit, rate limits, sent only to the institution's
+  registered address. v1 used `Math.random()`, unkeyed hashes and unlimited attempts.
+- Wallet self-binding requires the verified email from the identity token.
+- Capability tokens use `crypto.randomBytes` (v1: `Math.random()`).
+- CORS restricted to configured origins; registrar emails removed from public responses.
+- Student-controlled share links (`/api/access/share`).
+- Indexer rewritten for v2 events; mirrors `REGISTRAR_ROLE` grants.
+- Idempotent migration `0004_v2_security.sql`.
+- End-to-end test `backend/test/e2e.mjs` (40 checks).
+
+### Frontend
+- ABIs generated from compiled contracts (`scripts/gen-frontend-abis.py`); v1 frontend used the legacy contract ABI.
+- Chain selected by `NEXT_PUBLIC_CHAIN_ID` (default Base Sepolia); v1 was hard-wired to Ethereum Sepolia.
+- All API calls authenticated automatically (`AuthFetchBridge`).
+- Issuance uses holder commitments and random QR references; corrections are one supersede transaction.
+- In-browser document check against the chain on the public verification page; verdict banner.
+- Access Hub uses revocable share links.
+- Issuance no longer blocked for embedded wallets; requires a wallet with gas.
+
+### MCP server
+- No longer returns student names or emails to AI clients.
+
+
 ## [Unreleased]
 
 ## [2026-06-11] — Privy Auth Edge Case Fix

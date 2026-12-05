@@ -50,7 +50,7 @@ NEXT_PUBLIC_API_URL=https://your-production-backend.com
 NEXT_PUBLIC_REGISTRY_FACTORY_ADDRESS=0x3828Ddf3dC3bdB4f9F838e498e4B5536bb74230e
 
 # Pinata IPFS Keys
-NEXT_PUBLIC_PINATA_JWT=eyJhbGciOiJIUzI1NiIsIn...
+# Pinata is used only by the backend (PINATA_JWT). Never expose it with a NEXT_PUBLIC_ prefix.
 NEXT_PUBLIC_GATEWAY_URL=https://gateway.pinata.cloud
 ```
 

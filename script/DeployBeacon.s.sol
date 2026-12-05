@@ -1,173 +1,62 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.24;
 
-import "forge-std/Script.sol";
-import "../src/UniversityFactoryBeacon.sol";
-import "../src/TranscriptRegistryUpgradeable.sol";
-
-/**
- * @title DeployBeaconSystem
- * @dev Deploys the complete Beacon Proxy system (Implementation + Beacon + Factory)
- */
-contract DeployBeaconSystem is Script {
-    
-    function run() external {
-        string memory pkString = vm.envString("PRIVATE_KEY");
-        uint256 deployerPrivateKey = vm.parseUint(string(abi.encodePacked("0x", pkString)));
-        address deployer = vm.addr(deployerPrivateKey);
-        
-        console.log("==============================================");
-        console.log("BEACON PROXY SYSTEM DEPLOYMENT");
-        console.log("==============================================");
-        console.log("Deployer:", deployer);
-        console.log("Chain ID:", block.chainid);
-        console.log("==============================================");
-        
-        vm.startBroadcast(deployerPrivateKey);
-        
-        // Deploy factory (which automatically deploys implementation + beacon)
-        console.log("\n1. Deploying UniversityFactoryBeacon...");
-        console.log("   This will deploy:");
-        console.log("   - TranscriptRegistryUpgradeable (Implementation)");
-        console.log("   - UpgradeableBeacon");
-        console.log("   - UniversityFactoryBeacon (Factory)");
-        
-        UniversityFactoryBeacon factory = new UniversityFactoryBeacon();
-        
-        console.log("\n==============================================");
-        console.log("DEPLOYMENT SUCCESSFUL");
-        console.log("==============================================");
-        console.log("Factory Address:", address(factory));
-        console.log("Implementation:", factory.implementation());
-        console.log("Beacon:", address(factory.beacon()));
-        console.log("Owner (Platform Admin):", factory.owner());
-        console.log("==============================================");
-        console.log("\nNext Steps:");
-        console.log("1. Save FACTORY_ADDRESS to .env");
-        console.log("2. Verify contracts on Etherscan");
-        console.log("3. Deploy university proxies");
-        console.log("==============================================");
-        
-        vm.stopBroadcast();
-    }
-}
+import { Script, console } from "forge-std/Script.sol";
+import { TranscriptRegistryUpgradeable } from "../src/TranscriptRegistryUpgradeable.sol";
+import { UniversityFactoryBeacon } from "../src/UniversityFactoryBeacon.sol";
 
 /**
- * @title DeployTestUniversitiesBeacon
- * @dev Deploys lightweight proxies for test universities
+ * Deploys BTCVS v2: implementation, factory (which deploys the beacon), and optional pilot registries.
+ *
+ * Usage (Base Sepolia, chain id 84532):
+ *   export PRIVATE_KEY=0x...            # deployer; becomes factory owner unless FACTORY_OWNER is set
+ *   export FACTORY_OWNER=0x...          # optional; recommended: a Safe multisig
+ *   export PILOT_REGISTRAR=0x...        # optional; registrar wallet for the pilot registries
+ *   export PILOT_UNI_ADMIN=0x...        # optional; institution admin for the pilot registries
+ *   forge script script/DeployBeacon.s.sol:DeployBeacon --rpc-url base_sepolia --broadcast --verify
+ *
+ * Pilot registries use neutral names (Institution A/B/C). Do not name a real university without its agreement.
  */
-contract DeployTestUniversitiesBeacon is Script {
-    
+contract DeployBeacon is Script {
     function run() external {
-        string memory pkString = vm.envString("PRIVATE_KEY");
-        uint256 deployerPrivateKey = vm.parseUint(string(abi.encodePacked("0x", pkString)));
-        address factoryAddress = vm.envAddress("FACTORY_ADDRESS");
-        
-        UniversityFactoryBeacon factory = UniversityFactoryBeacon(factoryAddress);
-        
-        console.log("==============================================");
-        console.log("DEPLOYING UNIVERSITY PROXIES");
-        console.log("==============================================");
-        console.log("Factory:", factoryAddress);
-        console.log("Implementation:", factory.getImplementation());
-        console.log("Beacon:", address(factory.beacon()));
-        console.log("==============================================");
-        
-        // University data
-        string[3] memory universityNames = [
-            "Kwame Nkrumah University of Science and Technology",
-            "University of Ghana",
-            "University of Cape Coast"
-        ];
-        
-        address[3] memory registrars = [
-            vm.envAddress("REGISTRAR_1"),
-            vm.envAddress("REGISTRAR_2"),
-            vm.envAddress("REGISTRAR_3")
-        ];
-        
-        vm.startBroadcast(deployerPrivateKey);
-        
-        for (uint i = 0; i < 3; i++) {
-            console.log("\nDeploying university proxy:", universityNames[i]);
-            console.log("Registrar:", registrars[i]);
-            
-            (uint256 universityId, address proxyAddress) = factory.deployUniversityProxy(
-                universityNames[i],
-                registrars[i]
-            );
-            
-            console.log("   University ID:", universityId);
-            console.log("   Proxy Address:", proxyAddress);
-            
-            // Verify deployment
-            TranscriptRegistryUpgradeable registry = TranscriptRegistryUpgradeable(proxyAddress);
-            console.log("   University Name:", registry.universityName());
-            console.log("   Version:", registry.version());
-            console.log("   Is Active:", registry.isActive());
-            console.log("   Admin:", registry.admin());
-            console.log("   Registrar:", registry.registrar());
+        uint256 pk = vm.envUint("PRIVATE_KEY");
+        address deployer = vm.addr(pk);
+        address owner = vm.envOr("FACTORY_OWNER", deployer);
+        address registrar = vm.envOr("PILOT_REGISTRAR", address(0));
+        address uniAdmin = vm.envOr("PILOT_UNI_ADMIN", deployer);
+
+        vm.startBroadcast(pk);
+        TranscriptRegistryUpgradeable impl = new TranscriptRegistryUpgradeable();
+        UniversityFactoryBeacon factory = new UniversityFactoryBeacon(deployer, address(impl));
+
+        if (registrar != address(0)) {
+            string[3] memory names =
+                ["Institution A (pilot)", "Institution B (pilot)", "Institution C (pilot)"];
+            for (uint256 i; i < names.length; ++i) {
+                (uint256 id, address proxy) =
+                    factory.deployUniversityProxy(names[i], uniAdmin, registrar);
+                console.log("Registry", id, proxy);
+            }
         }
-        
+        if (owner != deployer) factory.transferOwnership(owner); // owner must call acceptOwnership()
         vm.stopBroadcast();
-        
-        // Print summary
-        (uint256 totalUniversities, uint256 activeCount) = factory.getPlatformStats();
-        
-        console.log("\n==============================================");
-        console.log("DEPLOYMENT COMPLETE");
-        console.log("==============================================");
-        console.log("Total Universities:", totalUniversities);
-        console.log("Active Universities:", activeCount);
-        console.log("==============================================");
-        console.log("\nGas Savings:");
-        console.log("Old System: ~2.8M gas per university");
-        console.log("New System: ~200K gas per proxy");
-        console.log("Savings: ~93% per university!");
-        console.log("==============================================");
+
+        console.log("Chain id:", block.chainid);
+        console.log("Implementation:", address(impl));
+        console.log("Factory:", address(factory));
+        console.log("Beacon:", address(factory.beacon()));
     }
 }
 
-/**
- * @title UpgradeImplementation
- * @dev Script to upgrade the implementation for all universities
- */
-contract UpgradeImplementation is Script {
-    
+/// Upgrades every registry to a new implementation. Run by the factory owner.
+contract UpgradeBeacon is Script {
     function run() external {
-        string memory pkString = vm.envString("PRIVATE_KEY");
-        uint256 deployerPrivateKey = vm.parseUint(string(abi.encodePacked("0x", pkString)));
-        address factoryAddress = vm.envAddress("FACTORY_ADDRESS");
-        
-        UniversityFactoryBeacon factory = UniversityFactoryBeacon(factoryAddress);
-        
-        console.log("==============================================");
-        console.log("UPGRADING IMPLEMENTATION");
-        console.log("==============================================");
-        console.log("Factory:", factoryAddress);
-        console.log("Current Implementation:", factory.getImplementation());
-        console.log("==============================================");
-        
-        vm.startBroadcast(deployerPrivateKey);
-        
-        // Deploy new implementation
-        console.log("\n1. Deploying new implementation...");
-        TranscriptRegistryUpgradeable newImplementation = new TranscriptRegistryUpgradeable();
-        console.log("   New Implementation:", address(newImplementation));
-        
-        // Upgrade beacon
-        console.log("\n2. Upgrading beacon...");
-        factory.upgradeImplementation(address(newImplementation));
-        console.log("   Beacon upgraded successfully!");
-        
+        uint256 pk = vm.envUint("PRIVATE_KEY");
+        UniversityFactoryBeacon factory = UniversityFactoryBeacon(vm.envAddress("FACTORY_ADDRESS"));
+        vm.startBroadcast(pk);
+        TranscriptRegistryUpgradeable next = new TranscriptRegistryUpgradeable();
+        factory.upgradeImplementation(address(next));
         vm.stopBroadcast();
-        
-        console.log("\n==============================================");
-        console.log("UPGRADE COMPLETE");
-        console.log("==============================================");
-        console.log("Old Implementation: (check logs above)");
-        console.log("New Implementation:", address(newImplementation));
-        console.log("\nAll university proxies now use new implementation!");
-        console.log("==============================================");
+        console.log("New implementation:", address(next));
     }
 }
