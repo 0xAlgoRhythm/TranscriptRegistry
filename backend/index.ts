@@ -42,7 +42,7 @@ if (smtpHost && smtpUser && smtpPass) {
       pass: smtpPass,
     },
   });
-  console.log(`[EMAIL] Nodemailer initialized with ${smtpUser} via ${smtpHost}`);
+  console.log(`[EMAIL] Nodemailer initialized via ${smtpHost}`);
 } else if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
   const gmailPass = process.env.GMAIL_APP_PASSWORD.replace(/\s/g, "");
   transporter = nodemailer.createTransport({
@@ -52,7 +52,7 @@ if (smtpHost && smtpUser && smtpPass) {
       pass: gmailPass,
     },
   });
-  console.log(`[EMAIL] Nodemailer initialized with ${process.env.GMAIL_USER}`);
+  console.log(`[EMAIL] Nodemailer initialized with Gmail`);
 } else {
   console.log(`[EMAIL] Nodemailer not initialized. Missing SMTP or GMAIL configuration in .env`);
 }
@@ -482,9 +482,9 @@ app.post("/api/transcripts/request", async (c) => {
             subject: "📜 CredAxis — Auto-Delivered Official Transcript Receipt",
             html: generateEmailTemplate("Official Transcript Receipt", messageHtml)
           })
-          console.log(`[EMAIL] Auto-receipt sent to student: ${student.email}`)
+          console.log(`[EMAIL] Auto-receipt sent to student`)
         } catch (emailErr: any) {
-          console.error(`[REQUEST API] Failed to auto-mail transcript to ${student.email}:`, emailErr.message)
+          console.error(`[REQUEST API] Failed to auto-mail transcript to student:`, emailErr.message)
         }
       }
 
@@ -559,9 +559,9 @@ app.post("/api/transcripts/request", async (c) => {
               </div>
             `
           })
-          console.log(`[REQUEST API] Notified registrar ${uni.registrarEmail} for student request`)
+          console.log(`[REQUEST API] Notified registrar for student request`)
         } catch (emailErr: any) {
-          console.error(`[REQUEST API] Failed to notify registrar ${uni.registrarEmail}:`, emailErr.message)
+          console.error(`[REQUEST API] Failed to notify registrar:`, emailErr.message)
         }
       }
     }
@@ -767,9 +767,9 @@ app.post("/api/institutions/requests", async (c) => {
             </div>
           `
         })
-        console.log(`[INST REQUEST] Sent release consent email to student ${studentEmail}`)
+        console.log(`[INST REQUEST] Sent release consent email to student`)
       } catch (emailErr: any) {
-        console.error(`[INST REQUEST] Failed to send release consent email to student ${studentEmail}:`, emailErr.message)
+        console.error(`[INST REQUEST] Failed to send release consent email to student:`, emailErr.message)
       }
     }
 
@@ -1124,7 +1124,7 @@ app.post("/api/students", async (c) => {
     })
 
     // Send an email notification to the Admin/Registrar
-    console.log(`[EMAIL NOTIFICATION] Preparing to send email for new student ${fullName}`);
+    console.log(`[EMAIL NOTIFICATION] Preparing to send email for new student`);
     if (transporter) {
       try {
         const uni = await db.query.universities.findFirst({
@@ -1162,7 +1162,7 @@ app.post("/api/students", async (c) => {
           text: `A new student (${fullName}, ID: ${studentId}, Email: ${cleanEmail}) has submitted a profile verification request.\n\nPlease review and accept or reject the application in the admin portal.`,
           html: generateEmailTemplate("New Student Verification Request", messageHtml)
         });
-        console.log(`[EMAIL] Notification sent successfully to ${recipient}.`);
+        console.log(`[EMAIL] Notification sent successfully.`);
       } catch (err) {
         console.error(`[EMAIL] Failed to send notification:`, err);
       }
@@ -1600,7 +1600,7 @@ app.put("/api/students/:walletAddress/status", async (c) => {
             subject,
             html: generateEmailTemplate(`Application ${status.charAt(0).toUpperCase() + status.slice(1)}`, messageHtml)
           })
-          console.log(`[EMAIL] ${status} notification sent to ${student.email}`)
+          console.log(`[EMAIL] ${status} notification sent to student`)
         }
       } catch (emailErr) {
         console.error("[EMAIL] Failed to send student status notification:", emailErr)
