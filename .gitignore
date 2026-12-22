@@ -51,3 +51,8 @@ Thumbs.db
 artifacts/
 typechain/
 typechain-types/
+
+# Local AI-assistant workspace and v2 hand-off inputs: never commit
+.claude/
+*.zip
+btcvs-v2.patch
