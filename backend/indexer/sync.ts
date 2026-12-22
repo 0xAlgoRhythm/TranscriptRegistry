@@ -12,12 +12,12 @@ import { db } from "../db/connection.js"
 import { universities, transcripts, transcriptStatusHistory, indexerState, registrarEmails, students, ipfsUploads, registryRegistrars, systemAuditLogs } from "../db/schema.js"
 import { eq, and } from "drizzle-orm"
 import { fileURLToPath } from "url"
-import nodemailer from "nodemailer"
+import nodemailer, { type Transporter } from "nodemailer"
 import { generateEmailTemplate } from "../utils/email.js"
 
 const __filename = fileURLToPath(import.meta.url)
 
-let transporter: nodemailer.Transporter | null = null
+let transporter: Transporter | null = null
 const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER
 const smtpPass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "").replace(/\s/g, "")
 if (process.env.SMTP_HOST && smtpUser && smtpPass) {
