@@ -47,7 +47,7 @@ export function CookieBanner() {
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 We use cookies and similar technologies to enhance your experience, ensure security, and analyze our traffic. 
-                By clicking "Accept All", you agree to our use of cookies as described in our{" "}
+                By clicking &quot;Accept All&quot;, you agree to our use of cookies as described in our{" "}
                 <Link href="/privacy" className="text-ca-accent hover:underline focus-visible:underline focus-visible:outline-none">Privacy Policy</Link>
                 {" "}and you agree to our{" "}
                 <Link href="/terms" className="text-ca-accent hover:underline focus-visible:underline focus-visible:outline-none">Terms of Service</Link>.

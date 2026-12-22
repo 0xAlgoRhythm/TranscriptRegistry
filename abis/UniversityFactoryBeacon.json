@@ -1,59 +1,437 @@
-
-╭-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------╮
-| Type        | Signature                                                                    | Selector                                                           |
-+=================================================================================================================================================================+
-| event       | ImplementationUpgraded(address,address)                                      | 0x1a5ca99a64512489fd9455e8da426740174107a69292fca0a8b80b08f6f67892 |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| event       | OwnershipTransferred(address,address)                                        | 0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0 |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| event       | UniversityDeactivated(uint256,address,string)                                | 0x0fb7367eeaf2183cf0d926404bba9d707e309963e3b96bb3d3647fbea036f1c7 |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| event       | UniversityDeployed(uint256,address,string,address,uint256)                   | 0x761199446f82b5721b0308e5fce3b33408cf80f91d15c36a137bbd039b9769cd |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| event       | UniversityReactivated(uint256,address)                                       | 0x409589c355fb483e4a84909cfc87b7f30061d22aec01a43fe87a43682a655bc5 |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | OwnableInvalidOwner(address)                                                 | 0x1e4fbdf7                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | OwnableUnauthorizedAccount(address)                                          | 0x118cdaa7                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | beacon() view returns (UpgradeableBeacon)                                    | 0x59659e90                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | deactivateUniversity(uint256,string) nonpayable                              | 0x7cb8e67f                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | deployUniversityProxy(string,address) nonpayable returns (uint256,address)   | 0x0545b16c                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | getActiveUniversities(uint256,uint256) view returns (uint256[])              | 0x1f9b241d                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | getImplementation() view returns (address)                                   | 0xaaf10f42                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | getPlatformStats() view returns (uint256,uint256)                            | 0x136d8883                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | getUniversity(uint256) view returns (UniversityFactoryBeacon.UniversityInfo) | 0xc99086d0                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | getUniversityIdByProxy(address) view returns (uint256)                       | 0x070ad2a2                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | getUniversityVersion(uint256) view returns (string)                          | 0x45301f43                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | implementation() view returns (address)                                      | 0x5c60da1b                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | isUniversityProxy(address) view returns (bool)                               | 0x0985ef4c                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | owner() view returns (address)                                               | 0x8da5cb5b                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | proxyToUniversityId(address) view returns (uint256)                          | 0xb5556d20                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | reactivateUniversity(uint256) nonpayable                                     | 0x6185cc8e                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | renounceOwnership() nonpayable                                               | 0x715018a6                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | transferOwnership(address) nonpayable                                        | 0xf2fde38b                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | universities(uint256) view returns (string,address,address,uint256,bool)     | 0x9c38f65f                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | universityCount() view returns (uint256)                                     | 0x418374f3                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | upgradeImplementation(address) nonpayable                                    | 0x83f94db7                                                         |
-|-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| constructor | constructor() nonpayable                                                     |                                                                    |
-╰-------------+------------------------------------------------------------------------------+--------------------------------------------------------------------╯
-
+[
+  {
+    "type": "constructor",
+    "inputs": [
+      {
+        "name": "initialOwner",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "initialImplementation",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "acceptOwnership",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "beacon",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract UpgradeableBeacon"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "deployUniversityProxy",
+    "inputs": [
+      {
+        "name": "universityName",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "universityAdmin",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "registrar",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "universityId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "proxyAddress",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "getUniversity",
+    "inputs": [
+      {
+        "name": "universityId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct UniversityFactoryBeacon.UniversityInfo",
+        "components": [
+          {
+            "name": "name",
+            "type": "string",
+            "internalType": "string"
+          },
+          {
+            "name": "proxyAddress",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "universityAdmin",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "registrar",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "deployedAt",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "isActive",
+            "type": "bool",
+            "internalType": "bool"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "getUniversityIdByProxy",
+    "inputs": [
+      {
+        "name": "proxy",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "implementation",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "isUniversityProxy",
+    "inputs": [
+      {
+        "name": "proxy",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "owner",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "pendingOwner",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "renounceOwnership",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "setUniversityActive",
+    "inputs": [
+      {
+        "name": "universityId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "isActive",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "transferOwnership",
+    "inputs": [
+      {
+        "name": "newOwner",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "universityCount",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "upgradeImplementation",
+    "inputs": [
+      {
+        "name": "newImplementation",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "event",
+    "name": "ImplementationUpgraded",
+    "inputs": [
+      {
+        "name": "oldImplementation",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "newImplementation",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "OwnershipTransferStarted",
+    "inputs": [
+      {
+        "name": "previousOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "newOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "OwnershipTransferred",
+    "inputs": [
+      {
+        "name": "previousOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "newOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "UniversityDeployed",
+    "inputs": [
+      {
+        "name": "universityId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "proxyAddress",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "universityName",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      },
+      {
+        "name": "registrar",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "universityAdmin",
+        "type": "address",
+        "indexed": false,
+        "internalType": "address"
+      },
+      {
+        "name": "timestamp",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "UniversityStatusChanged",
+    "inputs": [
+      {
+        "name": "universityId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "isActive",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "indexed": false,
+        "internalType": "string"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "InvalidInput",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NoStatusChange",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "OwnableInvalidOwner",
+    "inputs": [
+      {
+        "name": "owner",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "OwnableUnauthorizedAccount",
+    "inputs": [
+      {
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "UnknownUniversity",
+    "inputs": [
+      {
+        "name": "universityId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  }
+]

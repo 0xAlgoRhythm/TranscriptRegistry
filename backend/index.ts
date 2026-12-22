@@ -1,8 +1,8 @@
+import "./lib/env.js"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { db } from "./db/connection.js"
 import { universities, transcripts, accessGrants, ipfsUploads, students, transcriptStatusHistory, verifications, systemAuditLogs, registrarEmails, governanceRequests, publicAccessRequests, issuedTokens, transcriptRequests, institutions, institutionRequests, cohortCodes, registrarOtps } from "./db/schema.js"
-import { createRemoteJWKSet, jwtVerify } from "jose"
 import { eq, and, sql, inArray } from "drizzle-orm"
 import { startIndexer } from "./indexer/sync.js"
 import { serve } from "@hono/node-server"
@@ -10,7 +10,10 @@ import dotenv from "dotenv"
 import path from "path"
 import { fileURLToPath } from "url"
 import nodemailer from "nodemailer"
-import { keccak256, encodePacked, isAddress } from "viem"
+import { isAddress, getAddress, keccak256, toBytes, type Address, type Hex } from "viem"
+import { applyPolicies, assertEveryRouteHasPolicy, currentUser, isRegistrarForUniversity, isRegistrarForRegistry, studentForUser } from "./lib/auth.js"
+import { encryptMetadata, randomHex32, randomToken, generateOtp, hashOtp, otpMatches } from "./lib/crypto.js"
+import { computeRecordId, holderCommitment, isBytes32, readRecordOnChain, CHAIN_ID } from "./lib/chain.js"
 import { generateEmailTemplate } from "./utils/email.js"
 
 const __filename = fileURLToPath(import.meta.url)
@@ -20,8 +23,6 @@ dotenv.config({ path: path.resolve(__dirname, "../.env") })
 
 const app = new Hono()
 
-app.get("/", (c) => c.json({ status: "active", service: "CredAxis Transcript Registry API", version: "1.0.0" }))
-app.get("/api", (c) => c.json({ status: "active", service: "CredAxis Transcript Registry API", version: "1.0.0" }))
 
 // Set up Nodemailer transport
 let transporter: nodemailer.Transporter | null = null;
@@ -41,7 +42,7 @@ if (smtpHost && smtpUser && smtpPass) {
       pass: smtpPass,
     },
   });
-  console.log(`[EMAIL] Nodemailer initialized with ${smtpUser} via ${smtpHost}`);
+  console.log(`[EMAIL] Nodemailer initialized via ${smtpHost}`);
 } else if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
   const gmailPass = process.env.GMAIL_APP_PASSWORD.replace(/\s/g, "");
   transporter = nodemailer.createTransport({
@@ -51,7 +52,7 @@ if (smtpHost && smtpUser && smtpPass) {
       pass: gmailPass,
     },
   });
-  console.log(`[EMAIL] Nodemailer initialized with ${process.env.GMAIL_USER}`);
+  console.log(`[EMAIL] Nodemailer initialized with Gmail`);
 } else {
   console.log(`[EMAIL] Nodemailer not initialized. Missing SMTP or GMAIL configuration in .env`);
 }
@@ -63,68 +64,53 @@ if (smtpHost && smtpUser && smtpPass) {
   return this.toString()
 }
 
+// CORS: only the configured frontends may call the API from a browser.
+const ALLOWED_ORIGINS = (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || "http://localhost:3000")
+  .split(",").map((s) => s.trim()).filter(Boolean)
 app.use("/*", cors({
-  origin: "*",
+  origin: (origin) => (ALLOWED_ORIGINS.includes(origin) ? origin : null),
   allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowHeaders: ["Content-Type", "Authorization"],
+  allowHeaders: ["Content-Type", "Authorization", "X-Wallet-Address", "X-Dev-Wallet", "X-Dev-Email"],
 }))
 
-const PRIVY_APP_ID = process.env.PRIVY_APP_ID || process.env.NEXT_PUBLIC_PRIVY_APP_ID
+// Every route has an explicit access policy (see lib/auth.ts). Must run before routes are registered.
+applyPolicies(app)
 
-let jwks: any = null
-if (PRIVY_APP_ID && PRIVY_APP_ID !== "your_privy_app_id_here" && !PRIVY_APP_ID.includes("placeholder")) {
-  jwks = createRemoteJWKSet(
-    new URL(`https://auth.privy.io/api/v1/apps/${PRIVY_APP_ID}/.well-known/jwks.json`)
-  )
-  console.log(`[AUTH] Privy JWKS initialized for App ID: ${PRIVY_APP_ID}`)
-} else {
-  console.warn("⚠️ [AUTH] PRIVY_APP_ID is not configured. Backend verification will bypass signature check for demo/dev mode.")
+const VERSION = "2.0.0"
+app.get("/", (c) => c.json({ status: "active", service: "BTCVS Transcript Registry API", version: VERSION, chainId: CHAIN_ID }))
+app.get("/api", (c) => c.json({ status: "active", service: "BTCVS Transcript Registry API", version: VERSION, chainId: CHAIN_ID }))
+
+/** Lower-case wallet of the authenticated caller (routes behind a policy always have one). */
+const me = (c: any): string => currentUser(c)!.wallet.toLowerCase()
+
+/** Transcripts whose holder is this wallet (resolved through the private upload records, not on-chain data). */
+async function transcriptsForWallet(wallet: string) {
+  const ups = await db.select({ fileHash: ipfsUploads.fileHash }).from(ipfsUploads).where(eq(ipfsUploads.studentWallet, wallet.toLowerCase()))
+  if (!ups.length) return []
+  return db.select().from(transcripts).where(inArray(transcripts.fileHash, ups.map((u) => u.fileHash.toLowerCase())))
 }
 
-// Auth Middleware (verifies Privy JWTs)
-const verifyAuth = async (c: any, next: any) => {
-  const authHeader = c.req.header("Authorization")
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return c.json({ error: "Unauthorized" }, 401)
-  }
-
-  const token = authHeader.split(" ")[1]
-
-  // Bypass signature check for local/dev and specific verifier tokens first
-  if (token === "credaxis-registrar" || token === "demo_token") {
-    c.set("user", { sub: "did:privy:demo" })
-    await next()
-    return
-  }
-
-  if (jwks) {
-    try {
-      const { payload } = await jwtVerify(token, jwks, {
-        issuer: "privy.io",
-        audience: PRIVY_APP_ID,
-      })
-      c.set("user", payload)
-    } catch (err: any) {
-      console.error("Privy JWT verify failed:", err)
-      return c.json({ error: "Invalid or expired Privy JWT token" }, 401)
-    }
-  } else {
-    // Development fallback
-    if (!token || token.split(".").length !== 3) {
-      return c.json({ error: "Unauthorized: Invalid token format" }, 401)
-    } else {
-      try {
-        const parts = token.split(".")
-        const payload = JSON.parse(Buffer.from(parts[1], "base64").toString())
-        c.set("user", payload)
-      } catch (e) {
-        c.set("user", { sub: "did:privy:demo" })
-      }
-    }
-  }
-
-  await next()
+/** The student who holds a transcript, via its upload record. */
+async function holderOf(tx: { fileHash: string }) {
+  const up = await db.query.ipfsUploads.findFirst({ where: eq(ipfsUploads.fileHash, tx.fileHash.toLowerCase()) })
+  if (!up?.studentWallet) return null
+  return (await db.query.students.findFirst({ where: eq(students.walletAddress, up.studentWallet) })) || null
 }
+
+/** The caller's university as registrar (first match). Admins may pass ?universityId to act for one. */
+async function registrarUniversity(c: any) {
+  const u = currentUser(c)!
+  const wanted = Number(c.req.query("universityId"))
+  const id = u.registrarOf.find((r) => r.universityId === wanted)?.universityId ?? u.registrarOf[0]?.universityId ?? (u.isAdmin && wanted >= 0 ? wanted : undefined)
+  if (id === undefined) return undefined
+  return db.query.universities.findFirst({ where: eq(universities.universityId, id) })
+}
+
+app.get("/api/me", async (c) => {
+  const u = currentUser(c)!
+  const student = await studentForUser(u)
+  return c.json({ wallet: u.wallet, email: u.email, isAdmin: u.isAdmin, registrarOf: u.registrarOf, student: student ? { id: student.id, status: student.status, universityId: student.universityId } : null })
+})
 
 // ─── API Routes ───
 
@@ -164,8 +150,10 @@ app.get("/api/audit-logs", async (c) => {
 
 app.post("/api/audit-logs", async (c) => {
   try {
-    const { actorType, actorAddress, action, details } = await c.req.json()
-    await logAudit(actorType, actorAddress.toLowerCase(), action, details)
+    const { action, details } = await c.req.json()
+    const u = currentUser(c)!
+    const actorType = u.isAdmin ? "admin" : u.registrarOf.length ? "registrar" : "user"
+    await logAudit(actorType, me(c), String(action || "CLIENT_EVENT").slice(0, 64), String(details || "").slice(0, 2000))
     return c.json({ success: true })
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
@@ -180,7 +168,8 @@ app.get("/api/registrar/settings/:registrarAddr", async (c) => {
       where: eq(universities.registrar, addr)
     })
     if (!uni) return c.json({ error: "University not found" }, 404)
-    return c.json(uni)
+    const { registrarEmail, ...pub } = uni
+    return c.json(pub)
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
   }
@@ -188,7 +177,8 @@ app.get("/api/registrar/settings/:registrarAddr", async (c) => {
 
 app.post("/api/registrar/settings", async (c) => {
   try {
-    const { registrarAddr, logoUrl, stampUrl } = await c.req.json()
+    const { logoUrl, stampUrl } = await c.req.json()
+    const registrarAddr = me(c)
     const result = await db.update(universities)
       .set({ logoUrl, stampUrl })
       .where(eq(universities.registrar, registrarAddr.toLowerCase()))
@@ -225,7 +215,7 @@ app.get("/api/stats/platform", async (c) => {
 app.get("/api/universities", async (c) => {
   try {
     const list = await db.select().from(universities)
-    return c.json(list)
+    return c.json(list.map(({ registrarEmail, ...u }) => u))
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
   }
@@ -270,6 +260,9 @@ app.post("/api/governance/requests", async (c) => {
     if (!type || (universityId === undefined || universityId === null || universityId === "") || !contractAddr || !currentValue || !newValue) {
       return c.json({ error: "Missing required fields" }, 400)
     }
+    if (!isRegistrarForUniversity(currentUser(c), parseInt(universityId))) {
+      return c.json({ error: "Forbidden: not a registrar of this university" }, 403)
+    }
 
     const result = await db.insert(governanceRequests).values({
       type, // 'email' | 'wallet'
@@ -308,14 +301,14 @@ app.post("/api/governance/requests/:id/approve", async (c) => {
         .set({ registrarEmail: req.newValue.toLowerCase() })
         .where(eq(universities.universityId, req.universityId))
 
-      await logAudit("admin", "0x31eee44788ea5ae0c65dbdcb1d1c3ea1d8a4e592", "APPROVED_EMAIL_CHANGE", `Approved email change to ${req.newValue} for university ID ${req.universityId}`)
+      await logAudit("admin", me(c), "APPROVED_EMAIL_CHANGE", `Approved email change to ${req.newValue} for university ID ${req.universityId}`)
     } else if (req.type === "wallet") {
       // For wallet change, we also update the universities registrar wallet in DB
       await db.update(universities)
         .set({ registrar: req.newValue.toLowerCase() })
         .where(eq(universities.universityId, req.universityId))
 
-      await logAudit("admin", "0x31eee44788ea5ae0c65dbdcb1d1c3ea1d8a4e592", "APPROVED_WALLET_CHANGE", `Approved wallet change to ${req.newValue} for university ID ${req.universityId}`)
+      await logAudit("admin", me(c), "APPROVED_WALLET_CHANGE", `Approved wallet change to ${req.newValue} for university ID ${req.universityId}`)
     }
 
     return c.json({ success: true })
@@ -337,7 +330,7 @@ app.post("/api/governance/requests/:id/reject", async (c) => {
       .set({ status: "rejected", actionAt: new Date() })
       .where(eq(governanceRequests.id, id))
 
-    await logAudit("admin", "0x31eee44788ea5ae0c65dbdcb1d1c3ea1d8a4e592", "REJECTED_GOVERNANCE_CHANGE", `Rejected ${req.type} change to ${req.newValue} for university ID ${req.universityId}`)
+    await logAudit("admin", me(c), "REJECTED_GOVERNANCE_CHANGE", `Rejected ${req.type} change to ${req.newValue} for university ID ${req.universityId}`)
     return c.json({ success: true })
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
@@ -351,7 +344,8 @@ app.get("/api/universities/:id", async (c) => {
       where: eq(universities.universityId, id)
     })
     if (!uni) return c.json({ error: "University not found" }, 404)
-    return c.json(uni)
+    const { registrarEmail, ...pub } = uni
+    return c.json(pub)
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
   }
@@ -364,7 +358,8 @@ app.get("/api/universities/by-address/:addr", async (c) => {
       where: eq(universities.contractAddr, addr)
     })
     if (!uni) return c.json({ error: "Registry contract address not registered" }, 404)
-    return c.json(uni)
+    const { registrarEmail, ...pub } = uni
+    return c.json(pub)
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
   }
@@ -376,7 +371,7 @@ app.get("/api/universities/check-registrar/:addr", async (c) => {
     const uni = await db.query.universities.findFirst({
       where: eq(universities.registrar, addr)
     })
-    
+
     if (uni) {
       return c.json({ isLinked: true, universityId: uni.universityId, name: uni.name })
     } else {
@@ -401,10 +396,15 @@ app.get("/api/transcripts/:recordId", async (c) => {
   }
 })
 
-app.get("/api/transcripts/by-student/:studentHash", async (c) => {
+app.get("/api/transcripts/by-student/:wallet", async (c) => {
   try {
-    const studentHash = c.req.param("studentHash").toLowerCase()
-    const list = await db.select().from(transcripts).where(eq(transcripts.studentHash, studentHash))
+    const wallet = c.req.param("wallet").toLowerCase()
+    const u = currentUser(c)!
+    let list = await transcriptsForWallet(wallet)
+    if (wallet !== u.wallet.toLowerCase() && !u.isAdmin) {
+      list = list.filter((t) => isRegistrarForRegistry(u, t.registryAddr)) // registrars see only their own institution's records
+    }
+    list.sort((a, b) => +new Date(b.issuedAt) - +new Date(a.issuedAt))
     return c.json(list)
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
@@ -434,12 +434,7 @@ app.get("/api/transcripts/by-registry/:addr", async (c) => {
 // Student request a transcript (auto-delivers if exists, queues and alerts registrar if not)
 app.post("/api/transcripts/request", async (c) => {
   try {
-    const { studentWallet, email } = await c.req.json()
-    if (!studentWallet) {
-      return c.json({ error: "Missing required studentWallet address" }, 400)
-    }
-
-    const cleanWallet = studentWallet.toLowerCase()
+    const cleanWallet = me(c)
 
     // 1. Resolve student profile
     const student = await db.query.students.findFirst({
@@ -450,14 +445,9 @@ app.post("/api/transcripts/request", async (c) => {
     }
 
     // 2. Check if active transcript exists
-    const studentHashVal = keccak256(encodePacked(["address"], [cleanWallet as `0x${string}`]))
-    const activeTx = await db.query.transcripts.findFirst({
-      where: and(
-        eq(transcripts.studentHash, studentHashVal),
-        eq(transcripts.status, "Active")
-      ),
-      orderBy: (transcripts, { desc }) => [desc(transcripts.issuedAt)]
-    })
+    const activeTx = (await transcriptsForWallet(cleanWallet))
+      .filter((t) => t.status === "Active")
+      .sort((a, b) => +new Date(b.issuedAt) - +new Date(a.issuedAt))[0]
 
     if (activeTx) {
       // Transcript exists -> retrieve metadata and auto-mail verification receipt
@@ -492,9 +482,9 @@ app.post("/api/transcripts/request", async (c) => {
             subject: "📜 CredAxis — Auto-Delivered Official Transcript Receipt",
             html: generateEmailTemplate("Official Transcript Receipt", messageHtml)
           })
-          console.log(`[EMAIL] Auto-receipt sent to student: ${student.email}`)
+          console.log(`[EMAIL] Auto-receipt sent to student`)
         } catch (emailErr: any) {
-          console.error(`[REQUEST API] Failed to auto-mail transcript to ${student.email}:`, emailErr.message)
+          console.error(`[REQUEST API] Failed to auto-mail transcript to student:`, emailErr.message)
         }
       }
 
@@ -569,9 +559,9 @@ app.post("/api/transcripts/request", async (c) => {
               </div>
             `
           })
-          console.log(`[REQUEST API] Notified registrar ${uni.registrarEmail} for student request`)
+          console.log(`[REQUEST API] Notified registrar for student request`)
         } catch (emailErr: any) {
-          console.error(`[REQUEST API] Failed to notify registrar ${uni.registrarEmail}:`, emailErr.message)
+          console.error(`[REQUEST API] Failed to notify registrar:`, emailErr.message)
         }
       }
     }
@@ -586,7 +576,9 @@ app.post("/api/transcripts/request", async (c) => {
 app.get("/api/registrar/requests/:registrarAddress", async (c) => {
   try {
     const registrarAddress = c.req.param("registrarAddress").toLowerCase()
-    const unis = await db.select().from(universities).where(eq(universities.registrar, registrarAddress))
+    const unis = currentUser(c)!.registrarOf.length
+      ? await db.select().from(universities).where(inArray(universities.universityId, currentUser(c)!.registrarOf.map((r) => r.universityId)))
+      : await db.select().from(universities).where(eq(universities.registrar, registrarAddress))
     if (!unis || unis.length === 0) {
       return c.json([])
     }
@@ -607,6 +599,9 @@ app.get("/api/registrar/requests/:registrarAddress", async (c) => {
 app.put("/api/registrar/requests/:requestId/complete", async (c) => {
   try {
     const requestId = parseInt(c.req.param("requestId"))
+    const reqRow = await db.query.transcriptRequests.findFirst({ where: eq(transcriptRequests.id, requestId) })
+    if (!reqRow) return c.json({ error: "Request not found" }, 404)
+    if (!isRegistrarForUniversity(currentUser(c), reqRow.universityId)) return c.json({ error: "Forbidden" }, 403)
     const result = await db.update(transcriptRequests)
       .set({ status: "completed" })
       .where(eq(transcriptRequests.id, requestId))
@@ -620,9 +615,12 @@ app.put("/api/registrar/requests/:requestId/complete", async (c) => {
 // 1. Register a new institution
 app.post("/api/institutions/register", async (c) => {
   try {
-    const { name, email, walletAddress } = await c.req.json()
-    if (!name || !email || !walletAddress) {
-      return c.json({ error: "Missing required fields name, email, or walletAddress" }, 400)
+    const body = await c.req.json()
+    const name = body.name
+    const email = currentUser(c)!.email || body.email
+    const walletAddress = me(c)
+    if (!name || !email) {
+      return c.json({ error: "Missing required fields name or email" }, 400)
     }
     const cleanWallet = walletAddress.toLowerCase()
     const cleanEmail = email.toLowerCase()
@@ -680,7 +678,7 @@ app.get("/api/institutions/pending", async (c) => {
 app.put("/api/institutions/:id/approve", async (c) => {
   try {
     const id = parseInt(c.req.param("id"))
-    const { actionBy } = await c.req.json()
+    const actionBy = me(c)
     const result = await db.update(institutions)
       .set({
         status: "approved",
@@ -699,7 +697,7 @@ app.put("/api/institutions/:id/approve", async (c) => {
 app.put("/api/institutions/:id/reject", async (c) => {
   try {
     const id = parseInt(c.req.param("id"))
-    const { actionBy } = await c.req.json()
+    const actionBy = me(c)
     const result = await db.update(institutions)
       .set({
         status: "rejected",
@@ -725,6 +723,9 @@ app.post("/api/institutions/requests", async (c) => {
     const inst = await db.query.institutions.findFirst({
       where: eq(institutions.id, institutionId)
     })
+    if (inst && inst.walletAddress.toLowerCase() !== me(c)) {
+      return c.json({ error: "Forbidden: you do not control this institution" }, 403)
+    }
     if (!inst || inst.status !== "approved") {
       return c.json({ error: "Unauthorized or unapproved institution" }, 403)
     }
@@ -766,9 +767,9 @@ app.post("/api/institutions/requests", async (c) => {
             </div>
           `
         })
-        console.log(`[INST REQUEST] Sent release consent email to student ${studentEmail}`)
+        console.log(`[INST REQUEST] Sent release consent email to student`)
       } catch (emailErr: any) {
-        console.error(`[INST REQUEST] Failed to send release consent email to student ${studentEmail}:`, emailErr.message)
+        console.error(`[INST REQUEST] Failed to send release consent email to student:`, emailErr.message)
       }
     }
 
@@ -830,6 +831,12 @@ app.put("/api/student/institution-requests/:id/approve", async (c) => {
     if (!recordId) {
       return c.json({ error: "Missing required recordId" }, 400)
     }
+    const ir = await db.query.institutionRequests.findFirst({ where: eq(institutionRequests.id, id) })
+    const u = currentUser(c)!
+    if (!ir || !u.email || ir.studentEmail.toLowerCase() !== u.email) return c.json({ error: "Forbidden" }, 403)
+    const tx = await db.query.transcripts.findFirst({ where: eq(transcripts.recordId, recordId) })
+    const holder = tx ? await holderOf(tx) : null
+    if (!holder || holder.walletAddress !== me(c)) return c.json({ error: "You can only share your own transcript" }, 403)
     const result = await db.update(institutionRequests)
       .set({
         status: "approved",
@@ -848,6 +855,9 @@ app.put("/api/student/institution-requests/:id/approve", async (c) => {
 app.put("/api/student/institution-requests/:id/reject", async (c) => {
   try {
     const id = parseInt(c.req.param("id"))
+    const ir = await db.query.institutionRequests.findFirst({ where: eq(institutionRequests.id, id) })
+    const u = currentUser(c)!
+    if (!ir || !u.email || ir.studentEmail.toLowerCase() !== u.email) return c.json({ error: "Forbidden" }, 403)
     const result = await db.update(institutionRequests)
       .set({
         status: "rejected",
@@ -864,7 +874,12 @@ app.put("/api/student/institution-requests/:id/reject", async (c) => {
 // 10. Update institution profile (wallet & email updates)
 app.put("/api/institutions/update-profile", async (c) => {
   try {
-    const { oldWallet, name, email, walletAddress } = await c.req.json()
+    const body = await c.req.json()
+    const oldWallet = me(c)
+    const { name, email, walletAddress } = body
+    if (walletAddress && !currentUser(c)!.wallets.map((w) => w.toLowerCase()).includes(String(walletAddress).toLowerCase())) {
+      return c.json({ error: "You can only move the profile to a wallet you control" }, 403)
+    }
     if (!oldWallet || !name || !email || !walletAddress) {
       return c.json({ error: "Missing fields" }, 400)
     }
@@ -942,115 +957,87 @@ app.get("/api/access/:recordId/:verifier", async (c) => {
 })
 
 // ─── IPFS Upload via Pinata ───
-app.post("/api/ipfs/upload", verifyAuth, async (c) => {
+app.post("/api/ipfs/upload", async (c) => {
   try {
     const body = await c.req.json()
-
     const pinataJWT = process.env.PINATA_JWT
-    const pinataApiKey = process.env.PINATA_API_KEY
-    const pinataSecretKey = process.env.PINATA_SECRET_KEY
+    if (!pinataJWT) return c.json({ error: "Pinata credentials not configured on server" }, 503)
 
-    if (!pinataJWT && !(pinataApiKey && pinataSecretKey)) {
-      return c.json({ error: "Pinata credentials not configured on server" }, 503)
+    // Inputs are validated; nothing is invented when they are missing.
+    const fileHash = String(body.fileHash || "").toLowerCase()
+    if (!isBytes32(fileHash)) return c.json({ error: "fileHash must be the 0x-prefixed SHA-256 (32 bytes) of the transcript PDF" }, 400)
+    if (!body.studentAddress || !isAddress(body.studentAddress)) return c.json({ error: "studentAddress must be a valid wallet address" }, 400)
+    if (!body.registryAddress || !isAddress(body.registryAddress)) return c.json({ error: "registryAddress must be a valid registry address" }, 400)
+    const registry = getAddress(body.registryAddress)
+    if (!isRegistrarForRegistry(currentUser(c), registry)) return c.json({ error: "Forbidden: you are not a registrar of this registry" }, 403)
+    const studentWallet = body.studentAddress.toLowerCase()
+    const student = await db.query.students.findFirst({ where: eq(students.walletAddress, studentWallet) })
+    if (!student || student.status !== "approved") return c.json({ error: "Student is not an approved student of this platform" }, 400)
+    const uni = await db.query.universities.findFirst({ where: eq(universities.contractAddr, registry.toLowerCase()) })
+    if (!uni || uni.universityId !== student.universityId) return c.json({ error: "Student does not belong to this institution" }, 400)
+    const recordId = computeRecordId(registry, fileHash as Hex)
+    if (await db.query.transcripts.findFirst({ where: eq(transcripts.recordId, recordId) })) {
+      return c.json({ error: "This exact document is already registered", recordId }, 409)
     }
 
-    // Build the structured metadata JSON — max 10 keyvalues for Pinata
-    const metadataPayload = {
-      name: `CredAxis Transcript — ${body.studentName || "Student"} @ ${body.universityName || "University"}`,
-      keyvalues: {
-        studentAddr: (body.studentAddress || "").slice(0, 20),
-        studentName: body.studentName || "",
-        university: body.universityName || "",
-        registry: (body.registryAddress || "").slice(0, 20),
-        gpa: body.gpa || "",
-        major: body.major || "",
-        gradYear: body.gradYear || "",
-        fileHash: (body.fileHash || "").slice(0, 20),
-        platform: "CredAxis",
-      },
-    }
+    // Per-record secret salt -> on-chain holder commitment (unlinkable across records without the salt).
+    const salt = randomHex32()
+    const commitment = holderCommitment(getAddress(studentWallet), salt)
+    // Random public reference printed in the QR code (not derived from any identity).
+    const reference = typeof body.tempRecordId === "string" && /^0x[0-9a-f]{32,64}$/i.test(body.tempRecordId) ? body.tempRecordId.toLowerCase() : randomHex32()
 
-    const logoUrl = body.logoUrl || "https://credaxis.vercel.app/icon.svg"
-    const frontendUrl = process.env.FRONTEND_URL || "https://credaxis.app"
-    const verifyUrl = `${frontendUrl}/verify/${body.fileHash || ""}`
-
-    const pinataBody = {
-      pinataContent: {
-        ...body,
-        name: `CredAxis Academic Transcript — ${body.studentName || "Student"}`,
-        description: `Official academic transcript for ${body.studentName || "Student"} issued by ${body.universityName || "University"}. Secured and verified on-chain via CredAxis.`,
-        image: logoUrl,
-        external_url: verifyUrl,
-        attributes: [
-          { trait_type: "Student Name", value: body.studentName || "Unknown" },
-          { trait_type: "Student ID", value: body.studentId || "Unknown" },
-          { trait_type: "University", value: body.universityName || "Unknown" },
-          { trait_type: "Major", value: body.major || "Unknown" },
-          { trait_type: "GPA", value: parseFloat(body.gpa) || 0, display_type: "number" },
-          { trait_type: "Graduation Year", value: parseInt(body.gradYear) || 2026 },
-          { trait_type: "Issued Date", value: new Date().toLocaleDateString() }
-        ],
-        issuedAt: new Date().toISOString().split('T')[0],
-        platform: "CredAxis",
-      },
-      pinataMetadata: metadataPayload,
-      pinataOptions: { cidVersion: 1 },
+    const metadata = {
+      schema: "btcvs/transcript-metadata/v1",
+      reference,
+      registry,
+      chainId: CHAIN_ID,
+      fileHash,
+      student: { name: student.fullName, studentId: student.studentId },
+      programme: { major: body.major || "", level: body.level || "", gradYear: body.gradYear || "", gpa: body.gpa || "" },
+      courses: Array.isArray(body.courses) ? body.courses.slice(0, 200) : [],
+      universityName: uni.name,
+      issuedAt: new Date().toISOString(),
     }
+    const envelope = encryptMetadata(reference, metadata)
 
-    // Call Pinata pinJSONToIPFS REST API
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-    }
-    if (pinataJWT) {
-      headers["Authorization"] = `Bearer ${pinataJWT}`
-    } else {
-      headers["pinata_api_key"] = pinataApiKey!
-      headers["pinata_secret_api_key"] = pinataSecretKey!
-    }
-
-    const pinataRes = await fetch("https://api.pinata.cloud/pinning/pinJSONToIPFS", {
+    const pinataRes = await fetch(`${process.env.PINATA_API_URL || "https://api.pinata.cloud"}/pinning/pinJSONToIPFS`, {
       method: "POST",
-      headers,
-      body: JSON.stringify(pinataBody),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${pinataJWT}` },
+      body: JSON.stringify({
+        pinataContent: envelope,
+        // Pin metadata is visible in Pinata's dashboard and API: no personal data.
+        pinataMetadata: { name: `btcvs-credential-${reference.slice(2, 14)}`, keyvalues: { platform: "BTCVS", schema: "v2-encrypted" } },
+        pinataOptions: { cidVersion: 1 },
+      }),
     })
-
     if (!pinataRes.ok) {
-      const errText = await pinataRes.text()
-      console.error("Pinata API error:", errText)
-      return c.json({ error: `Pinata upload failed: ${pinataRes.status} ${errText}` }, 502)
+      console.error("Pinata API error:", await pinataRes.text())
+      return c.json({ error: `Pinata upload failed: ${pinataRes.status}` }, 502)
     }
+    const { IpfsHash: cid } = (await pinataRes.json()) as { IpfsHash: string }
 
-    const pinataData = await pinataRes.json() as { IpfsHash: string; PinSize: number; Timestamp: string }
-    const cid = pinataData.IpfsHash
-    const fileHash = body.fileHash || ("0x" + Math.random().toString(16).slice(2, 66))
-
-    // Save upload record in DB
     await db.insert(ipfsUploads).values({
       cid,
       fileHash,
-      studentHash: body.studentAddress || "0x",
-      universityName: body.universityName || "Unknown",
+      studentHash: commitment,
+      universityName: uni.name,
       uploadedAt: new Date(),
-      metadataJson: pinataBody.pinataContent,
-      recordId: body.tempRecordId || null,
+      metadataJson: metadata, // plaintext kept only in the access-controlled database
+      recordId: reference,
+      studentWallet,
+      holderSalt: salt,
+      registryAddr: registry.toLowerCase(),
+      encrypted: true,
     })
+    await logAudit("registrar", me(c), "PINNED_ENCRYPTED_METADATA", `reference ${reference} cid ${cid}`)
 
-    console.log(`✅ Pinata upload success: CID=${cid}`)
-
-    return c.json({
-      cid,
-      fileHash,
-      gateway: `https://gateway.pinata.cloud/ipfs/${cid}`,
-      ipfsUrl: `ipfs://${cid}`,
-      metadataJson: pinataBody.pinataContent,
-    })
+    return c.json({ cid, fileHash, holderCommitment: commitment, reference, recordId, ipfsUrl: `ipfs://${cid}` })
   } catch (err: any) {
     console.error("IPFS upload error:", err)
     return c.json({ error: err.message }, 500)
   }
 })
 
-// Get IPFS upload metadata by CID
 app.get("/api/ipfs/metadata/:cid", async (c) => {
   try {
     const cid = c.req.param("cid")
@@ -1058,7 +1045,11 @@ app.get("/api/ipfs/metadata/:cid", async (c) => {
       where: eq(ipfsUploads.cid, cid)
     })
     if (!record) return c.json({ error: "Metadata record not found" }, 404)
-    return c.json(record)
+    const u = currentUser(c)!
+    const allowed = u.isAdmin || record.studentWallet === u.wallet.toLowerCase() || isRegistrarForRegistry(u, record.registryAddr)
+    if (!allowed) return c.json({ error: "Forbidden" }, 403)
+    const { holderSalt, ...safe } = record
+    return c.json(safe)
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
   }
@@ -1069,8 +1060,11 @@ app.get("/api/ipfs/metadata/:cid", async (c) => {
 // Student applies for onboarding or matches with whitelist
 app.post("/api/students", async (c) => {
   try {
-    const { walletAddress, fullName, studentId, universityId, email, department, faculty } = await c.req.json()
-    if (!walletAddress || !fullName || !studentId || (universityId === undefined || universityId === null || universityId === "") || !email) {
+    const body = await c.req.json()
+    const { fullName, studentId, universityId, department, faculty } = body
+    const walletAddress = me(c)
+    const email = currentUser(c)!.email || body.email
+    if (!fullName || !studentId || (universityId === undefined || universityId === null || universityId === "") || !email) {
       return c.json({ error: "Missing required fields" }, 400)
     }
 
@@ -1112,7 +1106,7 @@ app.post("/api/students", async (c) => {
       return c.json({ status: "approved", message: "Onboarding completed. Profile automatically approved via registrar whitelist." })
     }
 
-    const approvalToken = "st_app_" + Math.random().toString(36).slice(2) + Date.now().toString(36)
+    const approvalToken = "st_app_" + randomToken(24)
 
     // Otherwise, create a pending application
     await db.insert(students).values({
@@ -1130,7 +1124,7 @@ app.post("/api/students", async (c) => {
     })
 
     // Send an email notification to the Admin/Registrar
-    console.log(`[EMAIL NOTIFICATION] Preparing to send email for new student ${fullName}`);
+    console.log(`[EMAIL NOTIFICATION] Preparing to send email for new student`);
     if (transporter) {
       try {
         const uni = await db.query.universities.findFirst({
@@ -1168,7 +1162,7 @@ app.post("/api/students", async (c) => {
           text: `A new student (${fullName}, ID: ${studentId}, Email: ${cleanEmail}) has submitted a profile verification request.\n\nPlease review and accept or reject the application in the admin portal.`,
           html: generateEmailTemplate("New Student Verification Request", messageHtml)
         });
-        console.log(`[EMAIL] Notification sent successfully to ${recipient}.`);
+        console.log(`[EMAIL] Notification sent successfully.`);
       } catch (err) {
         console.error(`[EMAIL] Failed to send notification:`, err);
       }
@@ -1327,14 +1321,11 @@ app.get("/api/students/profile/by-email/:email", async (c) => {
 app.put("/api/students/:id/self-bind-wallet", async (c) => {
   try {
     const id = parseInt(c.req.param("id"))
-    const { walletAddress, email } = await c.req.json()
-
-    if (!walletAddress || !email) {
-      return c.json({ error: "Missing required fields: walletAddress and email" }, 400)
-    }
-
-    const cleanWallet = walletAddress.toLowerCase()
-    const cleanEmail = email.toLowerCase()
+    const u = currentUser(c)!
+    // Both values come from the verified Privy identity token, never from the request body.
+    if (!u.email) return c.json({ error: "Your login has no verified email address" }, 403)
+    const cleanWallet = u.wallet.toLowerCase()
+    const cleanEmail = u.email
 
     // Verify the record exists and belongs to this email
     const record = await db.query.students.findFirst({
@@ -1379,8 +1370,8 @@ app.get("/api/students/profile-by-id/:studentId", async (c) => {
   try {
     const studentId = c.req.param("studentId").trim().toLowerCase()
     const profile = await db.query.students.findFirst({
-      where: sql`LOWER(${students.studentId}) = ${studentId} 
-                 OR LOWER(${students.email}) = ${studentId} 
+      where: sql`LOWER(${students.studentId}) = ${studentId}
+                 OR LOWER(${students.email}) = ${studentId}
                  OR LOWER(${students.walletAddress}) = ${studentId}
                  OR LOWER(${students.fullName}) = ${studentId}`,
       orderBy: (students, { desc }) => [
@@ -1388,7 +1379,7 @@ app.get("/api/students/profile-by-id/:studentId", async (c) => {
         desc(students.id)
       ]
     })
-    if (!profile) {
+    if (!profile || !isRegistrarForUniversity(currentUser(c), profile.universityId)) {
       return c.json({ error: "Profile not found" }, 404)
     }
     return c.json(profile)
@@ -1404,12 +1395,15 @@ app.get("/api/students/search", async (c) => {
     if (!q) {
       return c.json([])
     }
-    const cleanQ = `%${q}%`
+    const cleanQ = `%${q.replace(/[%_\\]/g, "")}%`
+    const u = currentUser(c)!
+    const scope = u.isAdmin ? sql`TRUE` : inArray(students.universityId, u.registrarOf.map((r) => r.universityId).concat(-1))
     const list = await db.select().from(students)
-      .where(sql`LOWER(${students.fullName}) LIKE ${cleanQ} 
-                 OR LOWER(${students.email}) LIKE ${cleanQ} 
-                 OR LOWER(${students.studentId}) LIKE ${cleanQ} 
-                 OR LOWER(${students.walletAddress}) LIKE ${cleanQ}`)
+      .where(and(scope, sql`(LOWER(${students.fullName}) LIKE ${cleanQ}
+                 OR LOWER(${students.email}) LIKE ${cleanQ}
+                 OR LOWER(${students.studentId}) LIKE ${cleanQ}
+                 OR LOWER(${students.walletAddress}) LIKE ${cleanQ})`))
+      .limit(50)
       .orderBy(
         sql`CASE WHEN ${students.status} = 'approved' THEN 1 WHEN ${students.status} = 'pending' THEN 2 ELSE 3 END ASC`,
         sql`${students.id} DESC`
@@ -1428,7 +1422,9 @@ app.get("/api/registrar/students/:registrarAddress", async (c) => {
     const registrarAddress = c.req.param("registrarAddress").toLowerCase()
 
     // A registrar may be assigned to multiple universities (e.g. from script redeployments)
-    const unis = await db.select().from(universities).where(eq(universities.registrar, registrarAddress))
+    const unis = currentUser(c)!.registrarOf.length
+      ? await db.select().from(universities).where(inArray(universities.universityId, currentUser(c)!.registrarOf.map((r) => r.universityId)))
+      : await db.select().from(universities).where(eq(universities.registrar, registrarAddress))
 
     if (!unis || unis.length === 0) {
       return c.json({ error: "Registrar not registered with any university" }, 404)
@@ -1449,14 +1445,13 @@ app.get("/api/registrar/students/:registrarAddress", async (c) => {
 app.put("/api/students/:id/bind-wallet", async (c) => {
   try {
     const studentIdStr = c.req.param("id")
-    const { walletAddress, registrarAddress } = await c.req.json()
-    if (!walletAddress || !registrarAddress) {
-      return c.json({ error: "Missing required fields" }, 400)
+    const { walletAddress } = await c.req.json()
+    const registrarAddress = me(c)
+    if (!walletAddress || !isAddress(walletAddress)) {
+      return c.json({ error: "Missing or invalid walletAddress" }, 400)
     }
 
-    const uni = await db.query.universities.findFirst({
-      where: eq(universities.registrar, registrarAddress.toLowerCase())
-    })
+    const uni = await registrarUniversity(c)
     if (!uni) {
       return c.json({ error: "Registrar university not found" }, 403)
     }
@@ -1488,6 +1483,10 @@ app.put("/api/students/:id", async (c) => {
   try {
     const id = parseInt(c.req.param("id"))
     const { fullName, email, walletAddress } = await c.req.json()
+    const target = await db.query.students.findFirst({ where: eq(students.id, id) })
+    if (!target) return c.json({ error: "Student not found" }, 404)
+    if (!isRegistrarForUniversity(currentUser(c), target.universityId)) return c.json({ error: "Forbidden" }, 403)
+    if (walletAddress && !isAddress(walletAddress)) return c.json({ error: "Invalid walletAddress" }, 400)
 
     const updateData: any = {}
     if (fullName) updateData.fullName = fullName
@@ -1517,7 +1516,7 @@ app.put("/api/students/:id", async (c) => {
       .where(eq(students.id, id))
       .returning()
 
-    await logAudit("registrar", "system", "EDITED_STUDENT_DETAILS", `Updated student ID ${id} details: Name: ${fullName}, Email: ${email}, Wallet: ${walletAddress}`)
+    await logAudit("registrar", me(c), "EDITED_STUDENT_DETAILS", `Updated student ID ${id} details: Name: ${fullName}, Email: ${email}, Wallet: ${walletAddress}`)
     return c.json(result[0])
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
@@ -1528,17 +1527,15 @@ app.put("/api/students/:id", async (c) => {
 app.put("/api/students/:walletAddress/status", async (c) => {
   try {
     const walletAddress = c.req.param("walletAddress").toLowerCase()
-    const { status, registrarAddress } = await c.req.json()
+    const { status } = await c.req.json()
     if (!status || !["approved", "rejected"].includes(status)) {
       return c.json({ error: "Invalid status value" }, 400)
     }
-    if (!registrarAddress) {
-      return c.json({ error: "Missing registrarAddress verification" }, 400)
-    }
-
-    const uni = await db.query.universities.findFirst({
-      where: eq(universities.registrar, registrarAddress.toLowerCase())
-    })
+    const registrarAddress = me(c)
+    const student0 = await db.query.students.findFirst({ where: eq(students.walletAddress, walletAddress) })
+    const uni = student0 && isRegistrarForUniversity(currentUser(c), student0.universityId)
+      ? await db.query.universities.findFirst({ where: eq(universities.universityId, student0.universityId) })
+      : undefined
     if (!uni) {
       return c.json({ error: "Registrar university not found" }, 403)
     }
@@ -1567,7 +1564,7 @@ app.put("/api/students/:walletAddress/status", async (c) => {
       try {
         const frontendBase = process.env.FRONTEND_URL || "https://credaxis.app"
         const loginUrl = `${frontendBase}/dashboard`
-        
+
         let messageHtml = ""
         let subject = ""
 
@@ -1603,7 +1600,7 @@ app.put("/api/students/:walletAddress/status", async (c) => {
             subject,
             html: generateEmailTemplate(`Application ${status.charAt(0).toUpperCase() + status.slice(1)}`, messageHtml)
           })
-          console.log(`[EMAIL] ${status} notification sent to ${student.email}`)
+          console.log(`[EMAIL] ${status} notification sent to student`)
         }
       } catch (emailErr) {
         console.error("[EMAIL] Failed to send student status notification:", emailErr)
@@ -1619,14 +1616,13 @@ app.put("/api/students/:walletAddress/status", async (c) => {
 // Registrar CSV bulk upload / whitelist
 app.post("/api/students/bulk", async (c) => {
   try {
-    const { registrarAddress, studentsList } = await c.req.json()
-    if (!registrarAddress || !studentsList || !Array.isArray(studentsList)) {
+    const { studentsList } = await c.req.json()
+    const registrarAddress = me(c)
+    if (!studentsList || !Array.isArray(studentsList) || studentsList.length > 5000) {
       return c.json({ error: "Missing required fields" }, 400)
     }
 
-    const uni = await db.query.universities.findFirst({
-      where: eq(universities.registrar, registrarAddress.toLowerCase())
-    })
+    const uni = await registrarUniversity(c)
     if (!uni) {
       return c.json({ error: "Registrar university not found" }, 403)
     }
@@ -1757,6 +1753,9 @@ app.get("/api/public/verify", async (c) => {
           tx = await db.query.transcripts.findFirst({
             where: eq(transcripts.fileHash, upload.fileHash)
           })
+          if (!tx) {
+            return c.json({ error: "This credential has been prepared but not yet registered on-chain.", code: "NOT_YET_REGISTERED", verified: false }, 404)
+          }
         }
       }
     } else if (studentId) {
@@ -1764,11 +1763,7 @@ app.get("/api/public/verify", async (c) => {
         where: sql`LOWER(${students.studentId}) = ${studentId.toLowerCase()}`
       })
       if (student && student.walletAddress) {
-        const studentHashVal = keccak256(encodePacked(["address"], [student.walletAddress as `0x${string}`]))
-        tx = await db.query.transcripts.findFirst({
-          where: eq(transcripts.studentHash, studentHashVal),
-          orderBy: (transcripts, { desc }) => [desc(transcripts.issuedAt)]
-        })
+        tx = (await transcriptsForWallet(student.walletAddress)).sort((a, b) => +new Date(b.issuedAt) - +new Date(a.issuedAt))[0] || null
       }
     }
 
@@ -1835,6 +1830,17 @@ app.get("/api/public/verify", async (c) => {
       where: eq(universities.universityId, tx.universityId || 0)
     })
 
+    // Authoritative check against the blockchain. The database is only an index; if it disagrees with the
+    // chain, or the chain cannot be reached, the credential is NOT reported as verified.
+    const onChain = await readRecordOnChain(getAddress(tx.registryAddr), tx.recordId as Hex)
+    const idMatches = computeRecordId(getAddress(tx.registryAddr), tx.fileHash as Hex) === tx.recordId.toLowerCase()
+    const cidMatches = !!onChain && onChain.cidHash.toLowerCase() === keccak256(toBytes(tx.metadataCid)).toLowerCase()
+    const chain = onChain
+      ? { reachable: true, status: onChain.status, issuedAt: onChain.issuedAt, revokedAt: onChain.revokedAt, supersededBy: onChain.status === "Superseded" ? onChain.supersededBy : null, recordIdMatchesDocument: idMatches, metadataMatches: cidMatches }
+      : { reachable: false }
+    const verified = !!onChain && onChain.status === "Active" && idMatches && cidMatches
+    const verdict = !onChain ? "CHAIN_UNAVAILABLE" : verified ? "VERIFIED" : onChain.status === "None" ? "NOT_FOUND_ON_CHAIN" : onChain.status === "Active" ? "INTEGRITY_MISMATCH" : onChain.status.toUpperCase()
+
     if (!isAuthorized) {
       // Hide student privacy details, return basic verify state
       return c.json({
@@ -1842,8 +1848,9 @@ app.get("/api/public/verify", async (c) => {
           recordId: tx.recordId,
           registryAddr: tx.registryAddr,
           issuedAt: tx.issuedAt,
-          status: tx.status
+          status: onChain ? onChain.status : tx.status
         },
+        verified, verdict, chain,
         university: uni ? {
           name: uni.name,
           logoUrl: uni.logoUrl,
@@ -1853,27 +1860,18 @@ app.get("/api/public/verify", async (c) => {
       })
     }
 
-    // Resolve full student details
-    let studentDetails: any = null
-    const allStudents = await db.select().from(students)
-    for (const s of allStudents) {
-      if (s.walletAddress && isAddress(s.walletAddress)) {
-        const h = keccak256(encodePacked(["address"], [s.walletAddress as `0x${string}`]))
-        if (h === tx.studentHash) {
-          studentDetails = {
-            fullName: s.fullName,
-            studentId: s.studentId,
-            email: s.email,
-            walletAddress: s.walletAddress
-          }
-          break
-        }
-      }
-    }
+    // Resolve student details (name and student ID only; no email or wallet)
+    const holder = await holderOf(tx)
+    const studentDetails = holder ? { fullName: holder.fullName, studentId: holder.studentId } : null
+    // Transcript content for an authorised viewer (QR on the holder's own document, or a holder-approved link)
+    const upload = await db.query.ipfsUploads.findFirst({ where: eq(ipfsUploads.fileHash, tx.fileHash.toLowerCase()) })
+    const metadata = upload?.metadataJson ?? null
 
     return c.json({
-      transcript: tx,
+      transcript: { ...tx, status: onChain ? onChain.status : tx.status },
+      verified, verdict, chain,
       student: studentDetails,
+      metadata,
       university: uni ? {
         name: uni.name,
         contractAddr: uni.contractAddr,
@@ -1905,23 +1903,13 @@ app.post("/api/public/request-access", async (c) => {
     }
 
     // Find student details
-    let studentDetails: any = null
-    const allStudents = await db.select().from(students)
-    for (const s of allStudents) {
-      if (s.walletAddress && isAddress(s.walletAddress)) {
-        const h = keccak256(encodePacked(["address"], [s.walletAddress as `0x${string}`]))
-        if (h === tx.studentHash) {
-          studentDetails = s
-          break
-        }
-      }
-    }
+    const studentDetails: any = await holderOf(tx)
 
     if (!studentDetails) {
       return c.json({ error: "Student profile not found for this transcript" }, 404)
     }
 
-    const token = "req_" + Math.random().toString(36).slice(2) + Date.now().toString(36)
+    const token = "req_" + randomToken(24)
 
     await db.insert(publicAccessRequests).values({
       recordId,
@@ -2052,7 +2040,7 @@ app.get("/api/public/access-requests/reject", async (c) => {
 // ─── VERIFIER INSTITUTIONAL TOKENS APIs (ADMIN/REGISTRAR ONLY) ───
 
 // Issue a long-lived institutional API token
-app.post("/api/tokens/issue", verifyAuth, async (c) => {
+app.post("/api/tokens/issue", async (c) => {
   try {
     const { institutionName, expiresDays, issuerAddress, role } = await c.req.json()
 
@@ -2060,7 +2048,7 @@ app.post("/api/tokens/issue", verifyAuth, async (c) => {
       return c.json({ error: "Institution Name is required" }, 400)
     }
 
-    const token = "ct_" + Math.random().toString(36).slice(2) + Date.now().toString(36)
+    const token = "ct_" + randomToken(24)
     const expiresAt = expiresDays ? new Date(Date.now() + Number(expiresDays) * 24 * 60 * 60 * 1000) : null
 
     await db.insert(issuedTokens).values({
@@ -2086,7 +2074,7 @@ app.post("/api/tokens/issue", verifyAuth, async (c) => {
 })
 
 // Get all tokens issued by current user or all tokens if admin
-app.get("/api/tokens", verifyAuth, async (c) => {
+app.get("/api/tokens", async (c) => {
   try {
     const issuerAddress = c.req.query("issuerAddress")?.toLowerCase()
     const role = c.req.query("role")
@@ -2109,7 +2097,7 @@ app.get("/api/tokens", verifyAuth, async (c) => {
 })
 
 // Revoke/delete a verifier token
-app.delete("/api/tokens/:id", verifyAuth, async (c) => {
+app.delete("/api/tokens/:id", async (c) => {
   try {
     const id = parseInt(c.req.param("id"))
     const operator = c.req.query("operator") || "0x"
@@ -2219,21 +2207,20 @@ app.post("/api/test-email", async (c) => {
 // ─── COHORT CODES ───
 app.post("/api/cohort-codes", async (c) => {
   try {
-    const { registrarAddress, cohortName, maxUses } = await c.req.json()
-    if (!registrarAddress || !cohortName) {
+    const { cohortName, maxUses } = await c.req.json()
+    const registrarAddress = me(c)
+    if (!cohortName) {
       return c.json({ error: "Missing required fields" }, 400)
     }
 
-    const uni = await db.query.universities.findFirst({
-      where: eq(universities.registrar, registrarAddress.toLowerCase())
-    })
+    const uni = await registrarUniversity(c)
 
     if (!uni) {
       return c.json({ error: "Registrar not found" }, 404)
     }
 
     // Generate random code (e.g. CA-XYZ123)
-    const randomStr = Math.random().toString(36).substring(2, 8).toUpperCase()
+    const randomStr = randomToken(6).replace(/[^A-Za-z0-9]/g, "").slice(0, 8).toUpperCase()
     const code = `CA-${randomStr}`
 
     const result = await db.insert(cohortCodes).values({
@@ -2265,7 +2252,10 @@ app.get("/api/cohort-codes/:registrarAddress", async (c) => {
 // Student Cohort Signup
 app.post("/api/students/cohort-signup", async (c) => {
   try {
-    const { fullName, studentId, email, walletAddress, department, faculty, cohortCode } = await c.req.json()
+    const body = await c.req.json()
+    const { fullName, studentId, department, faculty, cohortCode } = body
+    const walletAddress = me(c)
+    const email = currentUser(c)!.email || body.email
     if (!fullName || !studentId || !email || !cohortCode) {
       return c.json({ error: "Missing required fields" }, 400)
     }
@@ -2312,50 +2302,24 @@ app.post("/api/students/cohort-signup", async (c) => {
 // ─── REGISTRAR OTP ───
 app.post("/api/registrar/otp/request", async (c) => {
   try {
-    const { email } = await c.req.json()
-    if (!email) return c.json({ error: "Email required" }, 400)
-    const cleanEmail = email.toLowerCase()
-
-    // Find registrar email peg
-    const peg = await db.query.registrarEmails.findFirst({
-      where: eq(registrarEmails.email, cleanEmail)
+    // The code goes only to the email on file for one of the caller's own universities.
+    const u = currentUser(c)!
+    const unis = await db.select().from(universities).where(inArray(universities.universityId, u.registrarOf.map((r) => r.universityId).concat(-1)))
+    const target = unis.find((x) => x.registrarEmail)
+    if (!target?.registrarEmail) return c.json({ error: "No registrar email is on file for your university." }, 404)
+    if (!transporter) return c.json({ error: "Email is not configured on this server" }, 503)
+    const otp = generateOtp()
+    const expiresAt = new Date(Date.now() + 10 * 60_000)
+    await db.update(registrarOtps).set({ isUsed: true }).where(and(eq(registrarOtps.registrarAddress, me(c)), eq(registrarOtps.isUsed, false)))
+    await db.insert(registrarOtps).values({ email: target.registrarEmail, otpHash: hashOtp(otp), registrarAddress: me(c), expiresAt })
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || process.env.SMTP_USER || process.env.GMAIL_USER,
+      to: target.registrarEmail,
+      subject: "BTCVS registrar verification code",
+      html: `<h2>Your verification code is: ${otp}</h2><p>It expires in 10 minutes and can be used once. If you did not request it, ignore this email.</p>`,
     })
-    
-    // Also check universities table
-    const uni = await db.query.universities.findFirst({
-      where: eq(universities.registrarEmail, cleanEmail)
-    })
-
-    const registrarAddress = peg ? peg.txHash : (uni ? uni.registrar : null)
-    if (!registrarAddress) {
-      return c.json({ error: "No registrar pegged to this email." }, 404)
-    }
-
-    // Generate 6 digit OTP
-    const otp = Math.floor(100000 + Math.random() * 900000).toString()
-    const otpHash = keccak256(encodePacked(["string"], [otp]))
-
-    // Expires in 15 minutes
-    const expiresAt = new Date()
-    expiresAt.setMinutes(expiresAt.getMinutes() + 15)
-
-    await db.insert(registrarOtps).values({
-      email: cleanEmail,
-      otpHash,
-      registrarAddress,
-      expiresAt
-    })
-
-    if (transporter) {
-      await transporter.sendMail({
-        from: process.env.SMTP_FROM || process.env.SMTP_USER || process.env.GMAIL_USER,
-        to: cleanEmail,
-        subject: `CredAxis Registrar OTP: ${otp}`,
-        html: `<h2>Your OTP is: ${otp}</h2><p>This code expires in 15 minutes. Use it to approve pending requests.</p>`
-      })
-    }
-
-    return c.json({ success: true, message: "OTP sent to email" })
+    const [user, domain] = target.registrarEmail.split("@")
+    return c.json({ success: true, sentTo: `${user.slice(0, 2)}***@${domain}` })
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
   }
@@ -2363,50 +2327,104 @@ app.post("/api/registrar/otp/request", async (c) => {
 
 app.post("/api/registrar/otp/verify-and-approve", async (c) => {
   try {
-    const { email, otp, targetWalletAddresses } = await c.req.json()
-    if (!email || !otp || !targetWalletAddresses || !targetWalletAddresses.length) {
-      return c.json({ error: "Missing required fields" }, 400)
+    const { otp, targetWalletAddresses } = await c.req.json()
+    if (!/^\d{6}$/.test(String(otp || "")) || !Array.isArray(targetWalletAddresses) || !targetWalletAddresses.length || targetWalletAddresses.length > 500) {
+      return c.json({ error: "Provide a 6-digit code and 1-500 wallet addresses" }, 400)
     }
-
-    const cleanEmail = email.toLowerCase()
-    const otpHash = keccak256(encodePacked(["string"], [otp]))
-
-    const otpRecord = await db.query.registrarOtps.findFirst({
-      where: and(
-        eq(registrarOtps.email, cleanEmail),
-        eq(registrarOtps.otpHash, otpHash),
-        eq(registrarOtps.isUsed, false)
-      ),
-      orderBy: (otps, { desc }) => [desc(otps.createdAt)]
+    const rec = await db.query.registrarOtps.findFirst({
+      where: and(eq(registrarOtps.registrarAddress, me(c)), eq(registrarOtps.isUsed, false)),
+      orderBy: (o, { desc }) => [desc(o.createdAt)],
     })
-
-    if (!otpRecord) return c.json({ error: "Invalid OTP" }, 400)
-    if (new Date() > otpRecord.expiresAt) return c.json({ error: "OTP expired" }, 400)
-
-    // Mark as used
-    await db.update(registrarOtps).set({ isUsed: true }).where(eq(registrarOtps.id, otpRecord.id))
-
-    // Bulk approve students
-    const wallets = targetWalletAddresses.map((w: string) => w.toLowerCase())
-    for (const w of wallets) {
-      await db.update(students)
-        .set({ status: "approved", actionAt: new Date() })
-        .where(eq(students.walletAddress, w))
+    if (!rec || new Date() > rec.expiresAt) return c.json({ error: "No valid code. Request a new one." }, 400)
+    if (rec.attempts >= 5) {
+      await db.update(registrarOtps).set({ isUsed: true }).where(eq(registrarOtps.id, rec.id))
+      return c.json({ error: "Too many wrong attempts. Request a new code." }, 429)
     }
+    if (!otpMatches(String(otp), rec.otpHash)) {
+      await db.update(registrarOtps).set({ attempts: rec.attempts + 1 }).where(eq(registrarOtps.id, rec.id))
+      return c.json({ error: "Invalid code" }, 400)
+    }
+    await db.update(registrarOtps).set({ isUsed: true }).where(eq(registrarOtps.id, rec.id))
 
-    return c.json({ success: true, processed: wallets.length })
+    // Approve only students of the caller's own universities.
+    const u = currentUser(c)!
+    const allowedUnis = u.registrarOf.map((r) => r.universityId)
+    const wallets = targetWalletAddresses.map((w: string) => String(w).toLowerCase()).filter((w: string) => isAddress(w))
+    const result = await db.update(students)
+      .set({ status: "approved", actionAt: new Date(), updatedAt: new Date() })
+      .where(and(inArray(students.walletAddress, wallets), inArray(students.universityId, allowedUnis.concat(-1))))
+      .returning({ id: students.id })
+    await logAudit("registrar", me(c), "OTP_BULK_APPROVE", `Approved ${result.length} of ${wallets.length} requested students`)
+    return c.json({ success: true, processed: result.length, requested: wallets.length })
   } catch (err: any) {
     return c.json({ error: err.message }, 500)
   }
 })
 
+// ─── Student-controlled sharing (off-chain consent; replaces v1 on-chain grantAccess) ───
+app.post("/api/access/share", async (c) => {
+  try {
+    const { recordId, recipientName, recipientOrg, recipientEmail, days } = await c.req.json()
+    const tx = await db.query.transcripts.findFirst({ where: eq(transcripts.recordId, String(recordId || "").toLowerCase()) })
+    if (!tx) return c.json({ error: "Transcript not found" }, 404)
+    const holder = await holderOf(tx)
+    if (!holder || holder.walletAddress !== me(c)) return c.json({ error: "You can only share your own transcript" }, 403)
+    const d = Math.min(Math.max(parseInt(days) || 30, 1), 365)
+    const token = "shr_" + randomToken(24)
+    const [row] = await db.insert(publicAccessRequests).values({
+      recordId: tx.recordId,
+      requesterName: String(recipientName || "Shared link").slice(0, 120),
+      requesterOrg: String(recipientOrg || "-").slice(0, 120),
+      requesterEmail: String(recipientEmail || "-").slice(0, 200),
+      status: "approved",
+      token,
+      expiresAt: new Date(Date.now() + d * 86_400_000),
+    }).returning()
+    await logAudit("student", me(c), "SHARED_TRANSCRIPT", `record ${tx.recordId} for ${d} days`)
+    const base = process.env.FRONTEND_URL || "http://localhost:3000"
+    return c.json({ id: row.id, token, expiresAt: row.expiresAt, url: `${base}/verify/${tx.recordId}?registry=${tx.registryAddr}&token=${token}` })
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500)
+  }
+})
+
+app.get("/api/access/share/:recordId", async (c) => {
+  try {
+    const tx = await db.query.transcripts.findFirst({ where: eq(transcripts.recordId, c.req.param("recordId").toLowerCase()) })
+    if (!tx) return c.json([], 200)
+    const holder = await holderOf(tx)
+    if (!holder || holder.walletAddress !== me(c)) return c.json({ error: "Forbidden" }, 403)
+    const rows = await db.select().from(publicAccessRequests).where(eq(publicAccessRequests.recordId, tx.recordId))
+    return c.json(rows.map(({ token, ...r }) => ({ ...r, tokenPreview: token.slice(0, 8) + "…" })))
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500)
+  }
+})
+
+app.delete("/api/access/share/:id", async (c) => {
+  try {
+    const row = await db.query.publicAccessRequests.findFirst({ where: eq(publicAccessRequests.id, parseInt(c.req.param("id"))) })
+    if (!row) return c.json({ error: "Not found" }, 404)
+    const tx = await db.query.transcripts.findFirst({ where: eq(transcripts.recordId, row.recordId) })
+    const holder = tx ? await holderOf(tx) : null
+    if (!holder || holder.walletAddress !== me(c)) return c.json({ error: "Forbidden" }, 403)
+    await db.update(publicAccessRequests).set({ status: "rejected", expiresAt: new Date() }).where(eq(publicAccessRequests.id, row.id))
+    return c.json({ success: true })
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500)
+  }
+})
+
+// Refuse to start if any route lacks an explicit access policy.
+assertEveryRouteHasPolicy(app)
+
 // Start server and launch micro-indexer listener
-const port = 3001
+const port = Number(process.env.PORT || 3001)
 serve({
   fetch: app.fetch,
   port,
 })
-console.log(`CredAxis Database-Backed API Server running on http://localhost:${port}`)
+console.log(`BTCVS API v${VERSION} on http://localhost:${port} (chain ${CHAIN_ID})`)
 
 // Launch real-time background blockchain listener
 startIndexer().catch((err: any) => {

@@ -4,9 +4,8 @@ import { useTranslations } from "next-intl";
 import React, { useState, useEffect } from "react";
 import { useAccount } from "wagmi";
 import { type Address } from "viem";
-import { useStudentTranscripts, useTranscript } from "@/hooks/use-transcript-registry";
-import { studentHash, truncateAddress, formatTimestamp, cn } from "@/lib/utils";
-import { TRANSCRIPT_STATUS, type TranscriptStatus } from "@/lib/contracts";
+import { useStudentTranscripts, useTranscript, useRecord, STATUS_NAMES, type TranscriptRecord } from "@/hooks/use-transcript-registry";
+import { truncateAddress, cn } from "@/lib/utils";
 import { StatCard } from "@/components/ui/stat-card";
 import { GlowCard } from "@/components/ui/glow-card";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -29,9 +28,14 @@ const TranscriptCard = React.memo(function TranscriptCard({
   const {
     data
   } = useTranscript(registryAddress, recordId);
+  // Status is read from the chain (authoritative), details from the index.
+  const {
+    data: onChain
+  } = useRecord(registryAddress, recordId);
   if (!data) return null;
-  const [, metadataCID,, issuer, timestamp, status] = data;
-  const statusStr = TRANSCRIPT_STATUS[status as TranscriptStatus];
+  const metadataCID = data.metadataCid;
+  const issuer = data.issuer;
+  const statusStr = onChain ? STATUS_NAMES[onChain.status] ?? "None" : data.status;
   return <GlowCard className="p-5 hover:border-ca-accent transition-all relative overflow-hidden" glow>
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div className="flex items-center gap-3">
@@ -45,7 +49,7 @@ const TranscriptCard = React.memo(function TranscriptCard({
               <StatusBadge status={statusStr} />
             </div>
             <p className="text-[10px] text-muted-foreground font-mono">{t("metadataIPFS")}{metadataCID.slice(0, 24)}{t("text406")}</p>
-            <p className="text-[10px] text-muted-foreground">{t("issued")}{formatTimestamp(timestamp)}{t("by")}{truncateAddress(issuer)}
+            <p className="text-[10px] text-muted-foreground">{t("issued")}{new Date(data.issuedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}{t("by")}{truncateAddress(issuer)}
             </p>
           </div>
         </div>
@@ -57,30 +61,45 @@ const TranscriptCard = React.memo(function TranscriptCard({
       </div>
     </GlowCard>;
 });
+interface UniversityOption {
+  universityId: number;
+  name: string;
+  contractAddr: string;
+  deployedAt?: string | null;
+  blockNumber?: string | number | null;
+}
+interface InstitutionReleaseRequest {
+  id: number;
+  institutionName: string;
+  institutionEmail: string;
+  status: string;
+  createdAt: string;
+  recordId: string | null;
+}
 export default function TranscriptsPage() {
   const t = useTranslations("Common");
   const {
     address
   } = useAccount();
   const [registryAddress, setRegistryAddress] = useState("");
-  const [universities, setUniversities] = useState<any[]>([]);
+  const [universities, setUniversities] = useState<UniversityOption[]>([]);
   const [showUniSuggestions, setShowUniSuggestions] = useState(false);
-  const hashValue = address ? studentHash(address) : "0x" as `0x${string}`;
   const {
-    data: recordIds,
+    data: myTranscripts,
     isLoading,
     refetch
-  } = useStudentTranscripts(registryAddress as Address, hashValue);
+  } = useStudentTranscripts(address);
+  const recordIds = myTranscripts?.filter(t => !registryAddress || t.registryAddr === registryAddress.toLowerCase()).map(t => t.recordId as `0x${string}`);
   const [requestLoading, setRequestLoading] = useState(false);
   const [requestResult, setRequestResult] = useState<{
     text: string;
     type: "success" | "info" | "error";
   } | null>(null);
   const [studentEmail, setStudentEmail] = useState("");
-  const [instRequests, setInstRequests] = useState<any[]>([]);
+  const [instRequests, setInstRequests] = useState<InstitutionReleaseRequest[]>([]);
   const [instRequestsLoading, setInstRequestsLoading] = useState(false);
-  const [activeReleaseRequest, setActiveReleaseRequest] = useState<any | null>(null);
-  const [studentTranscripts, setStudentTranscripts] = useState<any[]>([]);
+  const [activeReleaseRequest, setActiveReleaseRequest] = useState<InstitutionReleaseRequest | null>(null);
+  const [studentTranscripts, setStudentTranscripts] = useState<TranscriptRecord[]>([]);
   const [transcriptsLoading, setTranscriptsLoading] = useState(false);
   const [selectedTranscriptId, setSelectedTranscriptId] = useState("");
   const [releaseLoading, setReleaseLoading] = useState(false);
@@ -95,6 +114,20 @@ export default function TranscriptsPage() {
     }).catch(err => console.error("Failed to load universities:", err));
   }, [API_URL]);
 
+  const fetchInstitutionRequests = async (email: string) => {
+    try {
+      setInstRequestsLoading(true);
+      const res = await fetch(`${API_URL}/api/student/institution-requests/${email.toLowerCase()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setInstRequests(data);
+      }
+    } catch (e) {
+      console.error("Failed to load institution requests", e);
+    } finally {
+      setInstRequestsLoading(false);
+    }
+  };
   // Fetch student profile and auto-populate registry address
   useEffect(() => {
     if (!address) return;
@@ -122,27 +155,12 @@ export default function TranscriptsPage() {
     };
     loadProfileAndRequests();
   }, [address, universities, registryAddress, API_URL]);
-  const fetchInstitutionRequests = async (email: string) => {
-    try {
-      setInstRequestsLoading(true);
-      const res = await fetch(`${API_URL}/api/student/institution-requests/${email.toLowerCase()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setInstRequests(data);
-      }
-    } catch (e) {
-      console.error("Failed to load institution requests", e);
-    } finally {
-      setInstRequestsLoading(false);
-    }
-  };
-  const handleOpenReleaseModal = async (req: any) => {
+  const handleOpenReleaseModal = async (req: InstitutionReleaseRequest) => {
     setActiveReleaseRequest(req);
     setSelectedTranscriptId("");
     try {
       setTranscriptsLoading(true);
-      const hashVal = studentHash(address || "0x00");
-      const res = await fetch(`${API_URL}/api/transcripts/by-student/${hashVal}`);
+      const res = await fetch(`${API_URL}/api/transcripts/by-student/${address}`);
       if (res.ok) {
         const data = await res.json();
         setStudentTranscripts(data);

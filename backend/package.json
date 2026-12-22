@@ -6,31 +6,29 @@
   "type": "module",
   "scripts": {
     "start": "node dist/index.js",
-    "build": "tsc"
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/config.test.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.15.1",
   "dependencies": {
-    "@hono/node-server": "^2.0.4",
-    "@pinata/sdk": "^2.1.0",
-    "cors": "^2.8.6",
+    "@hono/node-server": "^2.1.11",
     "dotenv": "^17.4.2",
-    "drizzle-orm": "^0.45.2",
-    "form-data": "^4.0.5",
-    "hono": "^4.12.23",
-    "jose": "^6.2.3",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.23",
+    "jose": "^6.3.0",
     "nodemailer": "^8.0.10",
-    "pg": "^8.21.0",
-    "viem": "^2.51.3"
+    "pg": "^8.23.1",
+    "viem": "^2.58.10"
   },
   "devDependencies": {
     "@types/node": "^25.9.1",
-    "@types/nodemailer": "^8.0.0",
-    "@types/pg": "^8.20.0",
-    "drizzle-kit": "^0.31.10",
-    "ts-node": "^10.9.2",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
     "typescript": "^6.0.3"
   }
 }

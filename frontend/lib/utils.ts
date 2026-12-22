@@ -1,14 +1,11 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
-import { type Address, encodePacked, keccak256 } from "viem"
+import type { User } from "@privy-io/react-auth"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function studentHash(address: Address): `0x${string}` {
-  return keccak256(encodePacked(["address"], [address]))
-}
 
 export function truncateAddress(address: string, chars = 4): string {
   return `${address.slice(0, chars + 2)}...${address.slice(-chars)}`
@@ -48,7 +45,7 @@ export function getHumanError(error: unknown): string {
   return "Something went wrong — please try again"
 }
 
-export function getPrivyEmail(user: any): string | null {
+export function getPrivyEmail(user: User | null | undefined): string | null {
   if (!user) return null
   if (user.email?.address) return user.email.address.toLowerCase()
   if (user.google?.email) return user.google.email.toLowerCase()

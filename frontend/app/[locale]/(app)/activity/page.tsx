@@ -78,6 +78,11 @@ function timeAgo(ts: string | Date | null): string {
   if (h < 24) return `${h}h ago`;
   return `${Math.floor(h / 24)}d ago`;
 }
+async function requestLogs(apiUrl: string): Promise<unknown> {
+  const res = await fetch(`${apiUrl}/api/logs`);
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return res.json();
+}
 export default function ActivityFeedPage() {
   const t = useTranslations("Common");
   const {
@@ -89,28 +94,26 @@ export default function ActivityFeedPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const loadLogs = useCallback(() => requestLogs(API_URL).then(data => {
+    if (Array.isArray(data)) {
+      setEvents(data);
+    }
+  }, (err: unknown) => {
+    setError((err instanceof Error ? err.message : "") || "Failed to load activity feed");
+  }).finally(() => {
+    setLoading(false);
+    setLastRefresh(new Date());
+  }), [API_URL]);
   const fetchLogs = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const res = await fetch(`${API_URL}/api/logs`);
-      if (!res.ok) throw new Error(`API error: ${res.status}`);
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        setEvents(data);
-      }
-    } catch (err: any) {
-      setError(err.message || "Failed to load activity feed");
-    } finally {
-      setLoading(false);
-      setLastRefresh(new Date());
-    }
-  }, [API_URL]);
+    await loadLogs();
+  }, [loadLogs]);
 
-  // Initial load
+  // Initial load: loading/error already start as true/null
   useEffect(() => {
-    fetchLogs();
-  }, [fetchLogs]);
+    loadLogs();
+  }, [loadLogs]);
 
   // Auto-refresh every 30s
   useEffect(() => {

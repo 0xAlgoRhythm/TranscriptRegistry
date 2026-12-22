@@ -10,7 +10,6 @@
     "outDir": "./dist",
     "types": ["node"]
   },
-  "include": ["**/*.ts"],
-  "exclude": ["cleanup-db.ts"]
+  "include": ["**/*.ts"]
 }
 

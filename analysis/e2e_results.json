@@ -1,0 +1,207 @@
+{
+  "ranAt": "2026-12-04T20:54:57.363Z",
+  "passed": 40,
+  "total": 40,
+  "results": [
+    {
+      "name": "contracts deployed to local chain",
+      "ok": true,
+      "detail": "factory 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
+    },
+    {
+      "name": "indexer mirrored 4 registries from UniversityDeployed events",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "public university list exposes no registrar email",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CORS refuses an unknown origin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CORS allows the configured frontend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "signup without authentication is refused",
+      "ok": true,
+      "detail": "status 401"
+    },
+    {
+      "name": "student signs up; wallet taken from identity, not body",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "approval without authentication is refused",
+      "ok": true,
+      "detail": "status 401"
+    },
+    {
+      "name": "a non-registrar cannot approve students",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "a registrar of another institution cannot approve this student",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "the student's own registrar approves",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "a registrar cannot list another registrar's students",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "student search is scoped to the registrar's institution",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upload without a valid file hash is refused (no random fallback)",
+      "ok": true,
+      "detail": "status 400"
+    },
+    {
+      "name": "a registrar cannot upload for another institution's registry",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "registrar uploads metadata",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "pinned content is ciphertext only (no name, ID, GPA)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pin metadata carries no personal data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "holder commitment differs from the plain wallet hash (unlinkable)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "registrar registers on-chain with the returned commitment",
+      "ok": true,
+      "detail": "gas 129304"
+    },
+    {
+      "name": "public verification by record id: VERIFIED from the chain",
+      "ok": true,
+      "detail": "VERIFIED"
+    },
+    {
+      "name": "verification response contains no email or wallet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "QR reference resolves to the on-chain record",
+      "ok": true,
+      "detail": "VERIFIED"
+    },
+    {
+      "name": "tampered database row is detected (not reported verified)",
+      "ok": true,
+      "detail": "INTEGRITY_MISMATCH"
+    },
+    {
+      "name": "unreachable chain gives CHAIN_UNAVAILABLE, never VERIFIED",
+      "ok": true,
+      "detail": "CHAIN_UNAVAILABLE"
+    },
+    {
+      "name": "another user cannot read the transcript metadata",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "the holder can read their metadata; salt is never returned",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lookup by student ID without consent hides details",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "only the holder can create a share link",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "holder's share link grants the verifier full details",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "authorised verifier receives the transcript content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "revoked share link stops working",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "self-bind refuses a caller whose verified email does not match",
+      "ok": true,
+      "detail": "status 404"
+    },
+    {
+      "name": "self-bind succeeds for the verified owner",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "name": "non-registrars cannot request registrar OTPs",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "OTP guessing is cut off (attempt limit / rate limit)",
+      "ok": true,
+      "detail": "400,400,400,400,400,429"
+    },
+    {
+      "name": "stored OTP value is a 64-hex keyed hash, not the code",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "revoked on-chain is reported REVOKED immediately (chain read, not index)",
+      "ok": true,
+      "detail": "REVOKED"
+    },
+    {
+      "name": "audit log is admin-only",
+      "ok": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "platform admin can read the audit log",
+      "ok": true,
+      "detail": "status 200"
+    }
+  ]
+}

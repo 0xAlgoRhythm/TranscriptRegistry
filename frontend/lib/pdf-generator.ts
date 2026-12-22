@@ -131,8 +131,8 @@ export const generateTranscriptPDF = async (data: TranscriptData): Promise<Blob>
     margin: { left: 15, right: 15 },
   })
 
-  // @ts-ignore
-  const finalY = doc.lastAutoTable.finalY || tableStartY + 40
+  const { lastAutoTable } = doc as jsPDF & { lastAutoTable: { finalY: number } }
+  const finalY = lastAutoTable.finalY || tableStartY + 40
 
   // 7. Layout: GPA & Signature
   doc.setFont("helvetica", "bold")

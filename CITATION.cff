@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "BTCVS v2: blockchain transcript verification system"
+type: software
+version: 2.0.0
+license: MIT
+repository-code: "https://github.com/0xAlgoRhythm/TranscriptRegistry"
+authors:
+  - given-names: John
+    family-names: Okyere
+  - given-names: Henry Kwame Tutu
+    family-names: Darko
+  - given-names: Ephrem Kwaw
+    family-names: Aidoo
+keywords:
+  - blockchain
+  - academic credentials
+  - transcript verification
+  - Ethereum
+  - privacy

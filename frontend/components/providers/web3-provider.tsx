@@ -3,17 +3,18 @@
 import { PrivyProvider } from "@privy-io/react-auth"
 import { WagmiProvider, createConfig } from "@privy-io/wagmi"
 import { http } from "wagmi"
-import { sepolia } from "viem/chains"
+import { CHAIN } from "@/lib/contracts"
+import { AuthFetchBridge } from "./auth-fetch"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ReactNode, useEffect } from "react"
 import { useUIStore } from "@/lib/stores/ui-store"
 
-const sepoliaRpc = process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL
+const rpcUrl = process.env.NEXT_PUBLIC_RPC_URL || process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL
 
 const wagmiConfig = createConfig({
-  chains: [sepolia],
+  chains: [CHAIN],
   transports: {
-    [sepolia.id]: http(sepoliaRpc || undefined),
+    [CHAIN.id]: http(rpcUrl || undefined),
   },
 })
 
@@ -77,12 +78,15 @@ export function Web3Provider({ children }: Web3ProviderProps) {
         embeddedWallets: {
           ethereum: { createOnLogin: "users-without-wallets" },
         },
-        defaultChain: sepolia,
-        supportedChains: [sepolia],
+        defaultChain: CHAIN,
+        supportedChains: [CHAIN],
       }}
     >
       <QueryClientProvider client={queryClient}>
-        <WagmiProvider config={wagmiConfig}>{children}</WagmiProvider>
+        <WagmiProvider config={wagmiConfig}>
+          <AuthFetchBridge />
+          {children}
+        </WagmiProvider>
       </QueryClientProvider>
     </PrivyProvider>
   )

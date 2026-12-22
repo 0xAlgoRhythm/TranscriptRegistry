@@ -1,308 +1,137 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.24;
 
-//import "@openzeppelin/contracts/proxy/beacon/UpgradeableBeacon.sol";
-import "../lib/openzeppelin-contracts/contracts/proxy/beacon/UpgradeableBeacon.sol";
-import "../lib/openzeppelin-contracts/contracts/proxy/beacon/BeaconProxy.sol";
-import "../lib/openzeppelin-contracts/contracts/access/Ownable.sol";
-import "./TranscriptRegistryUpgradeable.sol";
+import { UpgradeableBeacon } from "@openzeppelin/contracts/proxy/beacon/UpgradeableBeacon.sol";
+import { BeaconProxy } from "@openzeppelin/contracts/proxy/beacon/BeaconProxy.sol";
+import { Ownable } from "@openzeppelin/contracts/access/Ownable.sol";
+import { Ownable2Step } from "@openzeppelin/contracts/access/Ownable2Step.sol";
+import { TranscriptRegistryUpgradeable } from "./TranscriptRegistryUpgradeable.sol";
 
 /**
- * @title UniversityFactoryBeacon
- * @dev Factory contract using Beacon Proxy pattern for gas-efficient deployments
- * @notice Deploys lightweight proxies that share a single implementation contract
+ * @title UniversityFactoryBeacon (BTCVS v2)
+ * @notice Deploys one BeaconProxy registry per institution; all share one implementation via an
+ *         UpgradeableBeacon owned by this factory. Platform ownership uses two-step transfer.
+ *
+ * Trust note: the factory owner can upgrade the logic of every registry in one transaction.
+ * Institutions, not the platform, hold DEFAULT_ADMIN_ROLE and REGISTRAR_ROLE on their own registry.
+ * In production the owner should be a multisig behind a timelock (see docs/SECURITY.md).
  */
-contract UniversityFactoryBeacon is Ownable {
-    
-    // ============ State Variables ============
-    
-    UpgradeableBeacon public beacon;
-    address public implementation;
-    uint256 public universityCount;
-    
-    // University information
+contract UniversityFactoryBeacon is Ownable2Step {
     struct UniversityInfo {
         string name;
         address proxyAddress;
+        address universityAdmin;
         address registrar;
-        uint256 deployedAt;
+        uint64 deployedAt;
         bool isActive;
     }
-    
-    // ============ Mappings ============
-    
-    mapping(uint256 => UniversityInfo) public universities;
-    mapping(address => uint256) public proxyToUniversityId;
-    mapping(address => bool) public isUniversityProxy;
-    
-    // ============ Events ============
-    
+
+    UpgradeableBeacon public immutable beacon;
+    uint256 public universityCount;
+
+    mapping(uint256 universityId => UniversityInfo) private _universities;
+    mapping(address proxy => uint256) private _idPlusOne; // 0 = not a proxy of this factory
+
     event UniversityDeployed(
         uint256 indexed universityId,
         address indexed proxyAddress,
         string universityName,
         address indexed registrar,
+        address universityAdmin,
         uint256 timestamp
     );
-    
-    event UniversityDeactivated(
-        uint256 indexed universityId,
-        address indexed proxyAddress,
-        string reason
-    );
-    
-    event UniversityReactivated(
-        uint256 indexed universityId,
-        address indexed proxyAddress
-    );
-    
+    event UniversityStatusChanged(uint256 indexed universityId, bool isActive, string reason);
     event ImplementationUpgraded(
-        address indexed oldImplementation,
-        address indexed newImplementation
+        address indexed oldImplementation, address indexed newImplementation
     );
-    
-    // ============ Constructor ============
-    
-    constructor() Ownable(msg.sender) {
-        // Deploy the implementation contract once
-        TranscriptRegistryUpgradeable impl = new TranscriptRegistryUpgradeable();
-        implementation = address(impl);
-        
-        // Deploy the beacon pointing to implementation
-        beacon = new UpgradeableBeacon(implementation, address(this));
+
+    error InvalidInput();
+    error UnknownUniversity(uint256 universityId);
+    error NoStatusChange();
+
+    constructor(address initialOwner, address initialImplementation) Ownable(initialOwner) {
+        if (initialImplementation.code.length == 0) revert InvalidInput();
+        beacon = new UpgradeableBeacon(initialImplementation, address(this));
     }
-    
-    // ============ Core Functions ============
-    
-    /**
-     * @dev Deploy a new university proxy (lightweight, ~200K gas)
-     * @param universityName Name of the university
-     * @param registrar Wallet address of the university registrar
-     * @return universityId Unique ID for the university
-     * @return proxyAddress Address of deployed BeaconProxy
-     */
+
     function deployUniversityProxy(
-        string memory universityName,
+        string calldata universityName,
+        address universityAdmin,
         address registrar
     )
         external
         onlyOwner
         returns (uint256 universityId, address proxyAddress)
     {
-        require(bytes(universityName).length > 0, "Invalid university name");
-        require(registrar != address(0), "Invalid registrar address");
-        
-        // Deploy lightweight BeaconProxy
-        BeaconProxy proxy = new BeaconProxy(
-            address(beacon),
-            abi.encodeWithSelector(
-                TranscriptRegistryUpgradeable.initialize.selector,
-                universityName,
-                registrar,
-                owner() // platform admin
+        if (
+            bytes(universityName).length == 0 || universityAdmin == address(0)
+                || registrar == address(0)
+        ) {
+            revert InvalidInput();
+        }
+        proxyAddress = address(
+            new BeaconProxy(
+                address(beacon),
+                abi.encodeCall(
+                    TranscriptRegistryUpgradeable.initialize,
+                    (universityName, universityAdmin, registrar)
+                )
             )
         );
-        
-        proxyAddress = address(proxy);
-        universityId = universityCount;
-        
-        // Store university information
-        universities[universityId] = UniversityInfo({
+        universityId = universityCount++;
+        _universities[universityId] = UniversityInfo({
             name: universityName,
             proxyAddress: proxyAddress,
+            universityAdmin: universityAdmin,
             registrar: registrar,
-            deployedAt: block.timestamp,
+            deployedAt: uint64(block.timestamp),
             isActive: true
         });
-        
-        proxyToUniversityId[proxyAddress] = universityId;
-        isUniversityProxy[proxyAddress] = true;
-        
-        universityCount++;
-        
+        _idPlusOne[proxyAddress] = universityId + 1;
         emit UniversityDeployed(
-            universityId,
-            proxyAddress,
-            universityName,
-            registrar,
-            block.timestamp
+            universityId, proxyAddress, universityName, registrar, universityAdmin, block.timestamp
         );
-        
-        return (universityId, proxyAddress);
     }
-    
-    /**
-     * @dev Upgrade the implementation for ALL universities at once
-     * @param newImplementation Address of new TranscriptRegistryUpgradeable
-     */
+
+    /// @notice Upgrades the logic of ALL registries at once. Storage is preserved (ERC-7201 namespaces).
     function upgradeImplementation(address newImplementation) external onlyOwner {
-        require(newImplementation != address(0), "Invalid implementation");
-        
-        address oldImplementation = beacon.implementation();
-        beacon.upgradeTo(newImplementation);
-        
-        emit ImplementationUpgraded(oldImplementation, newImplementation);
+        address old = beacon.implementation();
+        beacon.upgradeTo(newImplementation); // reverts if newImplementation has no code
+        emit ImplementationUpgraded(old, newImplementation);
     }
-    
-    /**
-     * @dev Deactivate a university proxy
-     * @param universityId ID of the university
-     * @param reason Reason for deactivation
-     * @notice The factory owner will call deactivate/activate on the registry
-     */
-    function deactivateUniversity(
+
+    /// @notice Directory flag only; an institution pauses its own registry via its admin role.
+    function setUniversityActive(
         uint256 universityId,
-        string memory reason
-    ) external onlyOwner {
-        require(universityId < universityCount, "University does not exist");
-        require(universities[universityId].isActive, "Already deactivated");
-        
-        universities[universityId].isActive = false;
-        
-        // Note: The actual registry deactivation should be done by the platform admin
-        // calling deactivateContract() directly on the registry, since the admin
-        // in the registry is the platform admin, not the factory
-        
-        emit UniversityDeactivated(
-            universityId,
-            universities[universityId].proxyAddress,
-            reason
-        );
+        bool isActive,
+        string calldata reason
+    )
+        external
+        onlyOwner
+    {
+        if (universityId >= universityCount) revert UnknownUniversity(universityId);
+        UniversityInfo storage u = _universities[universityId];
+        if (u.isActive == isActive) revert NoStatusChange();
+        u.isActive = isActive;
+        emit UniversityStatusChanged(universityId, isActive, reason);
     }
-    
-    /**
-     * @dev Reactivate a university proxy
-     * @param universityId ID of the university
-     * @notice The factory owner will call deactivate/activate on the registry
-     */
-    function reactivateUniversity(uint256 universityId) external onlyOwner {
-        require(universityId < universityCount, "University does not exist");
-        require(!universities[universityId].isActive, "Already active");
-        
-        universities[universityId].isActive = true;
-        
-        // Note: The actual registry activation should be done by the platform admin
-        // calling activateContract() directly on the registry
-        
-        emit UniversityReactivated(
-            universityId,
-            universities[universityId].proxyAddress
-        );
-    }
-    
-    // ============ View Functions ============
-    
-    /**
-     * @dev Get current implementation address
-     * @return Address of TranscriptRegistryUpgradeable implementation
-     */
-    function getImplementation() external view returns (address) {
+
+    function implementation() external view returns (address) {
         return beacon.implementation();
     }
-    
-    /**
-     * @dev Get university information by ID
-     * @param universityId ID of the university
-     * @return University info struct
-     */
-    function getUniversity(uint256 universityId)
-        external
-        view
-        returns (UniversityInfo memory)
-    {
-        require(universityId < universityCount, "University does not exist");
-        return universities[universityId];
+
+    function getUniversity(uint256 universityId) external view returns (UniversityInfo memory) {
+        if (universityId >= universityCount) revert UnknownUniversity(universityId);
+        return _universities[universityId];
     }
-    
-    /**
-     * @dev Get university ID from proxy address
-     * @param proxyAddress Address of BeaconProxy
-     * @return universityId ID of the university
-     */
-    function getUniversityIdByProxy(address proxyAddress)
-        external
-        view
-        returns (uint256)
-    {
-        require(isUniversityProxy[proxyAddress], "Not a university proxy");
-        return proxyToUniversityId[proxyAddress];
+
+    function isUniversityProxy(address proxy) external view returns (bool) {
+        return _idPlusOne[proxy] != 0;
     }
-    
-    /**
-     * @dev Get all active universities (paginated)
-     * @param offset Starting index
-     * @param limit Number of results
-     * @return Array of university IDs
-     */
-    function getActiveUniversities(uint256 offset, uint256 limit)
-        external
-        view
-        returns (uint256[] memory)
-    {
-        require(offset < universityCount, "Offset out of bounds");
-        
-        uint256 actualLimit = limit;
-        if (offset + limit > universityCount) {
-            actualLimit = universityCount - offset;
-        }
-        
-        uint256 activeCount = 0;
-        for (uint256 i = offset; i < offset + actualLimit; i++) {
-            if (universities[i].isActive) {
-                activeCount++;
-            }
-        }
-        
-        uint256[] memory result = new uint256[](activeCount);
-        uint256 resultIndex = 0;
-        
-        for (uint256 i = offset; i < offset + actualLimit; i++) {
-            if (universities[i].isActive) {
-                result[resultIndex] = i;
-                resultIndex++;
-            }
-        }
-        
-        return result;
-    }
-    
-    /**
-     * @dev Get platform statistics
-     * @return totalUniversities Total number of universities deployed
-     * @return activeCount Number of active universities
-     */
-    function getPlatformStats()
-        external
-        view
-        returns (uint256 totalUniversities, uint256 activeCount)
-    {
-        totalUniversities = universityCount;
-        
-        for (uint256 i = 0; i < universityCount; i++) {
-            if (universities[i].isActive) {
-                activeCount++;
-            }
-        }
-        
-        return (totalUniversities, activeCount);
-    }
-    
-    /**
-     * @dev Get version of a specific university's implementation
-     * @param universityId ID of the university
-     * @return Version string
-     */
-    function getUniversityVersion(uint256 universityId)
-        external
-        view
-        returns (string memory)
-    {
-        require(universityId < universityCount, "University does not exist");
-        
-        TranscriptRegistryUpgradeable registry = TranscriptRegistryUpgradeable(
-            universities[universityId].proxyAddress
-        );
-        
-        return registry.version();
+
+    function getUniversityIdByProxy(address proxy) external view returns (uint256) {
+        uint256 idp = _idPlusOne[proxy];
+        if (idp == 0) revert InvalidInput();
+        return idp - 1;
     }
 }

@@ -1,4 +1,4 @@
-import { pgTable, serial, integer, text, boolean, timestamp, jsonb, bigint } from "drizzle-orm/pg-core"
+import { pgTable, serial, integer, text, boolean, timestamp, jsonb, bigint, unique } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
 export const universities = pgTable("universities", {
@@ -19,14 +19,16 @@ export const universities = pgTable("universities", {
 export const transcripts = pgTable("transcripts", {
   id: serial("id").primaryKey(),
   recordId: text("record_id").unique().notNull(),
+  // v2: holds the per-record holder commitment keccak256(abi.encode(wallet, salt)); column name kept for compatibility
   studentHash: text("student_hash").notNull(),
   metadataCid: text("metadata_cid").notNull(),
   fileHash: text("file_hash").notNull(),
   issuer: text("issuer").notNull(),
+  supersededBy: text("superseded_by"),
   registryAddr: text("registry_addr").notNull(),
   universityId: integer("university_id").references(() => universities.universityId),
   issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
-  status: text("status").default("Active"), // Active | Revoked | Amended
+  status: text("status").default("Active"), // Active | Revoked | Superseded
   txHash: text("tx_hash"),
   blockNumber: bigint("block_number", { mode: "bigint" }),
 })
@@ -72,6 +74,11 @@ export const ipfsUploads = pgTable("ipfs_uploads", {
   universityName: text("university_name").notNull(),
   uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull(),
   metadataJson: jsonb("metadata_json").notNull(),
+  // v2: the student's wallet and the secret per-record salt of the on-chain holder commitment (never public)
+  studentWallet: text("student_wallet"),
+  holderSalt: text("holder_salt"),
+  registryAddr: text("registry_addr"),
+  encrypted: boolean("encrypted").default(false).notNull(),
 })
 
 export const indexerState = pgTable("indexer_state", {
@@ -196,9 +203,19 @@ export const cohortCodes = pgTable("cohort_codes", {
 export const registrarOtps = pgTable("registrar_otps", {
   id: serial("id").primaryKey(),
   email: text("email").notNull(),
-  otpHash: text("otp_hash").notNull(),
+  otpHash: text("otp_hash").notNull(), // v2: HMAC-SHA256(OTP_PEPPER, otp)
   registrarAddress: text("registrar_address").notNull(),
+  attempts: integer("attempts").default(0).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   isUsed: boolean("is_used").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`).notNull(),
 })
+
+// v2: mirror of on-chain REGISTRAR_ROLE grants (indexed from RoleGranted / RoleRevoked events)
+export const registryRegistrars = pgTable("registry_registrars", {
+  id: serial("id").primaryKey(),
+  registryAddr: text("registry_addr").notNull(),
+  account: text("account").notNull(),
+  active: boolean("active").default(true).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).default(sql`CURRENT_TIMESTAMP`).notNull(),
+}, (t) => ({ uniq: unique("registry_registrar_uniq").on(t.registryAddr, t.account) }))

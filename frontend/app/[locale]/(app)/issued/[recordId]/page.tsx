@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useRouter, useParams } from "next/navigation";
 import { type Address } from "viem";
-import { useTranscript, useUpdateTranscriptStatus, useUniversityName } from "@/hooks/use-transcript-registry";
+import { useTranscript, useRecord, useRevokeTranscript, useUniversityName } from "@/hooks/use-transcript-registry";
 import { formatTimestamp, truncateAddress } from "@/lib/utils";
 import { TRANSCRIPT_STATUS, type TranscriptStatus } from "@/lib/contracts";
 import { GlowCard } from "@/components/ui/glow-card";
@@ -14,6 +14,18 @@ import { HashDisplay } from "@/components/ui/hash-display";
 import { TxPanel } from "@/components/ui/tx-panel";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Edit3, ShieldAlert, Sparkles, UserX, UserCheck, Download, Loader2, FileText, Search, Printer, Eye, X } from "lucide-react";
+interface TranscriptMetadata {
+  studentName?: string;
+  studentId?: string;
+  major?: string;
+  gradYear?: string;
+  gpa?: string;
+  level?: string;
+  universityName?: string;
+  courses?: Parameters<typeof import("@/lib/pdf-generator").generateTranscriptPDF>[0]["courses"];
+}
+type ResolvedTranscript = [recordId: string, metadataCid: string, fileHash: string, issuer: string, issuedAt: bigint, status: number];
+const EMPTY_RESOLVED_TRANSCRIPT: Partial<ResolvedTranscript> = [];
 export default function IssuedDetailPage() {
   const t = useTranslations("Common");
   const params = useParams();
@@ -29,71 +41,58 @@ export default function IssuedDetailPage() {
     data: contractUniName
   } = useUniversityName(registryAddress);
   const {
-    updateStatus,
+    data: onChain
+  } = useRecord(registryAddress, recordId);
+  const {
+    revoke,
     hash: txHash,
     isPending,
     isConfirming,
     isSuccess,
     error
-  } = useUpdateTranscriptStatus();
-
-  // Fallback to DB API transcript lookup if contract isn't populated/fails (e.g. dev mock testing)
-  const [dbTranscript, setDbTranscript] = useState<any>(null);
-  const [dbLoading, setDbLoading] = useState(false);
+  } = useRevokeTranscript();
 
   // Custom status reason form
   const [selectedStatus, setSelectedStatus] = useState<string>("0");
   const [updateReason, setUpdateReason] = useState<string>("");
 
   // IPFS metadata state
-  const [metadata, setMetadata] = useState<any>(null);
+  const [metadata, setMetadata] = useState<TranscriptMetadata | null>(null);
   const [metadataLoading, setMetadataLoading] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
-  useEffect(() => {
-    if (!transcript && recordId) {
-      setDbLoading(true);
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
-      fetch(`${API_URL}/api/transcripts/${recordId}`).then(async res => {
-        if (res.ok) {
-          const data = await res.json();
-          setDbTranscript({
-            transcript: data
-          });
-        }
-      }).catch(e => console.error("DB fallback verify error:", e)).finally(() => setDbLoading(false));
-    }
-  }, [transcript, recordId]);
-  const resolvedTranscript = transcript || (dbTranscript ? [dbTranscript.transcript.recordId, dbTranscript.transcript.metadataCid, dbTranscript.transcript.fileHash, dbTranscript.transcript.issuer || dbTranscript.transcript.registryAddr, BigInt(Math.floor(new Date(dbTranscript.transcript.issuedAt || Date.now()).getTime() / 1000)), dbTranscript.transcript.status === "Active" ? 0 : dbTranscript.transcript.status === "Revoked" ? 1 : 2] : null);
-  const [, metadataCID = "", fileHash = "", issuer = "", timestamp = BigInt(0), status = 0] = resolvedTranscript as any || [];
+  const dbLoading = false;
+  // Index row (CID, file hash, issuer) + authoritative on-chain status (1 Active, 2 Revoked, 3 Superseded).
+  const statusIndexFromDb = (s?: string) => s === "Active" ? 1 : s === "Revoked" ? 2 : s === "Superseded" ? 3 : 0;
+  const resolvedTranscript: ResolvedTranscript | null = transcript ? [transcript.recordId, transcript.metadataCid, transcript.fileHash, transcript.issuer, onChain ? onChain.issuedAt : BigInt(Math.floor(new Date(transcript.issuedAt).getTime() / 1000)), onChain ? onChain.status : statusIndexFromDb(transcript.status)] : null;
+  const [, metadataCID = "", fileHash = "", issuer = "", timestamp = BigInt(0), status = 0] = resolvedTranscript || EMPTY_RESOLVED_TRANSCRIPT;
   const statusStr = resolvedTranscript ? TRANSCRIPT_STATUS[status as TranscriptStatus] : "Unknown";
-  useEffect(() => {
+  const [prevStatus, setPrevStatus] = useState<number | null>(null);
+  if (status !== prevStatus) {
+    setPrevStatus(status);
     if (resolvedTranscript) {
       setSelectedStatus(status.toString());
     }
-  }, [status]);
-  useEffect(() => {
+  }
+  const [prevMetadataCID, setPrevMetadataCID] = useState<string | null>(null);
+  if (metadataCID !== prevMetadataCID) {
+    setPrevMetadataCID(metadataCID);
     if (metadataCID) {
       setMetadataLoading(true);
+    }
+  }
+  useEffect(() => {
+    if (metadataCID) {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
-      // Try Pinata gateway first
-      fetch(`https://gateway.pinata.cloud/ipfs/${metadataCID}`).then(async res => {
+      // The pinned IPFS object is ciphertext; readable metadata comes from the access-controlled API.
+      fetch(`${API_URL}/api/ipfs/metadata/${metadataCID}`).then(async res => {
         if (res.ok) {
-          const data = await res.json();
-          setMetadata(data);
-        } else {
-          throw new Error("Pinata gateway response not ok");
+          const record = await res.json();
+          const m = record.metadataJson || {};
+          setMetadata({ ...m, ...(m.programme || {}), studentName: m.student?.name ?? m.studentName, studentId: m.student?.studentId ?? m.studentId });
         }
-      }).catch(() => {
-        // Fallback to local DB-backed API
-        fetch(`${API_URL}/api/ipfs/metadata/${metadataCID}`).then(async res => {
-          if (res.ok) {
-            const record = await res.json();
-            setMetadata(record.metadataJson);
-          }
-        }).catch(err => console.error("Error fetching metadata:", err));
-      }).finally(() => {
+      }).catch(err => console.error("Error fetching metadata:", err)).finally(() => {
         setMetadataLoading(false);
       });
     }
@@ -122,8 +121,8 @@ export default function IssuedDetailPage() {
   const logoPath = getUniversityLogo(universityDisplayName);
   const handleUpdateStatus = (e: React.FormEvent) => {
     e.preventDefault();
-    const targetStatus = parseInt(selectedStatus);
-    updateStatus(registryAddress, recordId, targetStatus, updateReason || `Status updated to ${TRANSCRIPT_STATUS[targetStatus as TranscriptStatus]}`);
+    // v2: a record can be revoked (terminal) or superseded by issuing a corrected transcript from the Issue page.
+    revoke(registryAddress, recordId, updateReason || "Revoked by registrar");
   };
   const handleGeneratePreview = async () => {
     if (!metadata) return;
@@ -290,11 +289,10 @@ export default function IssuedDetailPage() {
             <form onSubmit={handleUpdateStatus} className="space-y-4 pt-2">
               <div className="space-y-1.5">
                 <label className="text-xs font-mono tracking-wider text-muted-foreground uppercase">{t("targetStatus")}</label>
-                <select value={selectedStatus} onChange={e => setSelectedStatus(e.target.value)} className="w-full rounded-lg border border-border/60 bg-card py-2 px-3 text-xs font-mono text-foreground focus:border-ca-accent focus:outline-none">
-                  <option value="0">{t("active")}</option>
-                  <option value="1">{t("revoked")}</option>
-                  <option value="2">{t("suspended")}</option>
+                <select value="2" disabled className="w-full rounded-lg border border-border/60 bg-card py-2 px-3 text-xs font-mono text-foreground">
+                  <option value="2">{t("revoked")}</option>
                 </select>
+                <p className="text-[10px] text-muted-foreground">Revocation is permanent and public. To correct a transcript, issue a new one from the Issue page; the old record will point to it.</p>
               </div>
 
               <div className="space-y-1.5">
@@ -302,7 +300,7 @@ export default function IssuedDetailPage() {
                 <textarea value={updateReason} onChange={e => setUpdateReason(e.target.value)} placeholder={t("providereasonforaudit")} required rows={3} className="w-full resize-none rounded-lg border border-border/60 bg-card p-3 text-xs font-mono text-foreground focus:border-ca-accent focus:outline-none" />
               </div>
 
-              <Button type="submit" disabled={isPending || isConfirming || selectedStatus === status.toString()} className="w-full bg-ca-accent text-white hover:bg-ca-accent-hover font-mono text-xs py-3 flex items-center justify-center gap-1.5">
+              <Button type="submit" disabled={isPending || isConfirming || Number(status) !== 1} className="w-full bg-ca-accent text-white hover:bg-ca-accent-hover font-mono text-xs py-3 flex items-center justify-center gap-1.5">
                 {isPending ? "CONFIRMING IN WALLET..." : isConfirming ? "MINING STATUS UPDATE..." : <>
                     <Edit3 className="h-4 w-4" />{t("uPDATESTATUSONCHAIN")}</>}
               </Button>

@@ -16,6 +16,39 @@ interface Course {
   credits: number;
   grade: string;
 }
+/** Shape of the `/api/public/verify` response fields this page reads. */
+interface VerifyResult {
+  requestAccessRequired?: boolean;
+  authorizedBy?: string;
+  transcript: {
+    recordId: string;
+    registryAddr: string;
+    fileHash: string;
+    metadataCid?: string;
+    status?: string;
+    issuedAt?: string | number;
+  };
+  student?: {
+    fullName?: string;
+    studentId?: string;
+  };
+  university?: {
+    name?: string;
+    logoUrl?: string;
+    stampUrl?: string;
+  };
+}
+/** Decrypted transcript metadata returned by `/api/ipfs/metadata/:cid`. */
+interface MetaDetails {
+  studentName?: string;
+  studentId?: string;
+  major?: string;
+  gpa?: string;
+  gradYear?: string;
+  university?: string;
+  logoUrl?: string;
+  courses?: Course[];
+}
 function VerifyPageContent() {
   const t = useTranslations("Common");
   const router = useRouter();
@@ -28,8 +61,8 @@ function VerifyPageContent() {
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState("");
   const [errorCode, setErrorCode] = useState("");
-  const [result, setResult] = useState<any>(null);
-  const [metaDetails, setMetaDetails] = useState<any>(null);
+  const [result, setResult] = useState<VerifyResult | null>(null);
+  const [metaDetails, setMetaDetails] = useState<MetaDetails | null>(null);
 
   // Access Request Form
   const [reqName, setReqName] = useState("");
@@ -44,20 +77,6 @@ function VerifyPageContent() {
   const [shareSuccess, setShareSuccess] = useState(false);
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
-  // Load from URL query parameters if present
-  useEffect(() => {
-    const recordId = searchParams.get("recordId");
-    const studentId = searchParams.get("studentId");
-    const token = searchParams.get("token");
-    if (recordId || studentId) {
-      const queryVal = recordId || studentId || "";
-      setSearchQuery(queryVal);
-      if (token) {
-        setTokenInput(token);
-      }
-      triggerVerify(queryVal, token || "");
-    }
-  }, [searchParams]);
   const triggerVerify = async (query: string, token: string) => {
     if (!query) return;
     setLoading(true);
@@ -106,6 +125,26 @@ function VerifyPageContent() {
       console.error("Failed to load metadata CID", cid, e);
     }
   };
+
+  // Load from URL query parameters if present. Syncing the form state and
+  // starting the lookup from the URL is the intent of this effect.
+  useEffect(() => {
+    const recordId = searchParams.get("recordId");
+    const studentId = searchParams.get("studentId");
+    const token = searchParams.get("token");
+    if (recordId || studentId) {
+      const queryVal = recordId || studentId || "";
+      /* eslint-disable react-hooks/set-state-in-effect */
+      setSearchQuery(queryVal);
+      if (token) {
+        setTokenInput(token);
+      }
+      /* eslint-enable react-hooks/set-state-in-effect */
+      triggerVerify(queryVal, token || "");
+    }
+    // triggerVerify only reads stable setters and the API URL constant.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchQuery) return;
@@ -164,7 +203,7 @@ function VerifyPageContent() {
           to: shareEmail,
           recordId: result.transcript.recordId,
           registryAddress: result.transcript.registryAddr,
-          studentName: result.student?.fullName || metaDetails.studentName,
+          studentName: result.student?.fullName || metaDetails.studentName || "",
           studentId: result.student?.studentId || metaDetails.studentId,
           gpa: metaDetails.gpa,
           major: metaDetails.major,
@@ -190,13 +229,13 @@ function VerifyPageContent() {
     try {
       const verifierUrl = `${window.location.origin}/verify/${result.transcript.recordId}?registry=${result.transcript.registryAddr}`;
       const blob = await generateTranscriptPDF({
-        studentName: result.student?.fullName || metaDetails.studentName,
-        studentId: result.student?.studentId || metaDetails.studentId,
-        degree: metaDetails.major,
-        graduationDate: metaDetails.gradYear,
+        studentName: result.student?.fullName || metaDetails.studentName || "",
+        studentId: result.student?.studentId || metaDetails.studentId || "",
+        degree: metaDetails.major ?? "",
+        graduationDate: metaDetails.gradYear ?? "",
         courses: metaDetails.courses || [],
         gpa: parseFloat(metaDetails.gpa || "0"),
-        universityName: result.university?.name || metaDetails.university,
+        universityName: result.university?.name || metaDetails.university || "",
         logoUrl: result.university?.logoUrl || metaDetails.logoUrl,
         stampUrl: result.university?.stampUrl,
         recordId: result.transcript.recordId,
@@ -363,7 +402,7 @@ function VerifyPageContent() {
                       <div className="space-y-1">
                         <span className="text-[10px] uppercase text-muted-foreground/60 block">{t("cumulativeGPA")}</span>
                         <span className="text-ca-success font-bold text-sm">
-                          {metaDetails ? `${parseFloat(metaDetails.gpa).toFixed(2)} / 4.00` : "Loading..."}
+                          {metaDetails ? `${parseFloat(metaDetails.gpa ?? "0").toFixed(2)} / 4.00` : "Loading..."}
                         </span>
                       </div>
                       <div className="space-y-1">
@@ -396,7 +435,7 @@ function VerifyPageContent() {
                       </div>
                       <div className="space-y-1.5 overflow-hidden">
                         <span className="text-[10px] uppercase text-muted-foreground/60 block">{t("iPFSMetadataCIDv1")}</span>
-                        <HashDisplay hash={result.transcript?.metadataCid} explorerUrl={`https://gateway.pinata.cloud/ipfs/${result.transcript?.metadataCid}`} chars={8} className="w-full" />
+                        <HashDisplay hash={result.transcript?.metadataCid ?? ""} explorerUrl={`https://gateway.pinata.cloud/ipfs/${result.transcript?.metadataCid}`} chars={8} className="w-full" />
                       </div>
                       <div className="space-y-1">
                         <span className="text-[10px] uppercase text-muted-foreground/60 block">{t("onChainIssuanceDate")}</span>
@@ -405,7 +444,7 @@ function VerifyPageContent() {
                       year: "numeric",
                       month: "short",
                       day: "numeric"
-                    }) : formatTimestamp(result.transcript.issuedAt) : "N/A"}
+                    }) : formatTimestamp(BigInt(Math.trunc(Number(result.transcript.issuedAt)))) : "N/A"}
                         </span>
                       </div>
                     </div>

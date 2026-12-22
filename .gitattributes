@@ -1,0 +1,12 @@
+# Normalise line endings so Windows and CI checkouts agree (forge fmt, tsc, lint).
+* text=auto eol=lf
+
+# Published measurement data: keep bytes exactly as recorded.
+analysis/** -text
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,9 @@
+[
+  {
+    "id": "ce931d008fc907fdaadcaca584465b133acef2091700ca6269f93e6ce565340f",
+    "check": "reentrancy-events",
+    "impact": "Low",
+    "confidence": "Medium",
+    "description": "Reentrancy in UniversityFactoryBeacon.upgradeImplementation(address) (src/UniversityFactoryBeacon.sol#97-101):\n\tExternal calls:\n\t- beacon.upgradeTo(newImplementation) (src/UniversityFactoryBeacon.sol#99)\n\tEvent emitted after the call(s):\n\t- ImplementationUpgraded(old,newImplementation) (src/UniversityFactoryBeacon.sol#100)\n"
+  }
+]

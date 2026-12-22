@@ -31,7 +31,7 @@ export function DocsTranscriptAPI() {
         <EndpointBadge method="GET" path="/api/transcripts/by-student/:studentHash" />
         <p>
           Returns all transcripts for a student identified by their{" "}
-          <code>studentHash</code> (keccak256 of the student's wallet address).
+          <code>studentHash</code> (keccak256 of the student&apos;s wallet address).
         </p>
         <Callout type="info">
           Compute <code>studentHash</code>:{" "}

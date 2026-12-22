@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useId, useState } from "react"
 
 interface CodeBlockProps {
   code: string
@@ -9,6 +9,7 @@ interface CodeBlockProps {
 
 export function CodeBlock({ code, lang = "bash", label }: CodeBlockProps) {
   const [copied, setCopied] = useState(false)
+  const fallbackId = useId()
 
   const copy = () => {
     navigator.clipboard.writeText(code)
@@ -21,7 +22,7 @@ export function CodeBlock({ code, lang = "bash", label }: CodeBlockProps) {
       {label && <div className="code-block-label">{label}</div>}
       <div className="code-block-header">
         <span className="code-lang">{lang}</span>
-        <button id={`copy-${label?.replace(/\s/g, '-').toLowerCase() || Math.random()}`} className="code-copy" onClick={copy}>
+        <button id={`copy-${label?.replace(/\s/g, '-').toLowerCase() || fallbackId}`} className="code-copy" onClick={copy}>
           {copied ? "✓ Copied" : "Copy"}
         </button>
       </div>

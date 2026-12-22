@@ -2,21 +2,48 @@
 
 import { useTranslations } from "next-intl";
 import React, { useState, useEffect } from "react";
-import { type Address, keccak256, encodePacked, isAddress } from "viem";
+import { type Address, isAddress } from "viem";
 import { useAccount } from "wagmi";
-import { useTranscript, useCheckAccess, useVerifyTranscript } from "@/hooks/use-transcript-registry";
+import { useTranscript, useRecord, useVerifyDocument, STATUS_NAMES } from "@/hooks/use-transcript-registry";
 import { useFileHash } from "@/hooks/use-file-hash";
 import { formatTimestamp, truncateAddress, cn } from "@/lib/utils";
-import { TRANSCRIPT_STATUS, type TranscriptStatus } from "@/lib/contracts";
 import { GlowCard } from "@/components/ui/glow-card";
 import { SectionLabel } from "@/components/ui/section-label";
 import { AddressInput } from "@/components/ui/address-input";
 import { FileDropZone } from "@/components/ui/file-drop-zone";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { HashDisplay } from "@/components/ui/hash-display";
-import { TxPanel } from "@/components/ui/tx-panel";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Search, FileText, CheckCircle2, AlertTriangle, HelpCircle } from "lucide-react";
+interface UniversityOption {
+  universityId: number;
+  name: string;
+  contractAddr: string;
+}
+interface StudentSuggestion {
+  id: number;
+  fullName: string;
+  studentId: string;
+  email: string;
+  universityId: number;
+  walletAddress: string | null;
+}
+interface StudentTranscriptRow {
+  id: number;
+  recordId: string;
+  universityId?: number | null;
+  status?: string | null;
+  issuedAt?: string | null;
+}
+interface BatchResult {
+  id: string;
+  status: string | undefined;
+  valid: boolean;
+}
+/** A query ending in "(studentId)" is a picked suggestion, so it is not searched again. */
+function shouldSearchStudents(query: string): boolean {
+  return query.trim().length >= 2 && !query.match(/\(([^)]+)\)$/);
+}
 export default function VerifyPage() {
   const t = useTranslations("Common");
   const {
@@ -34,18 +61,18 @@ export default function VerifyPage() {
     calculateHash,
     reset: resetHash
   } = useFileHash();
-  const [universities, setUniversities] = useState<any[]>([]);
+  const [universities, setUniversities] = useState<UniversityOption[]>([]);
   const [showUniSuggestions, setShowUniSuggestions] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [inputValue, setInputValue] = useState("");
-  const [studentSuggestions, setStudentSuggestions] = useState<any[]>([]);
+  const [studentSuggestions, setStudentSuggestions] = useState<StudentSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
-  const [studentTranscripts, setStudentTranscripts] = useState<any[]>([]);
+  const [studentTranscripts, setStudentTranscripts] = useState<StudentTranscriptRow[]>([]);
   const [transcriptsLoading, setTranscriptsLoading] = useState(false);
   const [verifyMode, setVerifyMode] = useState<"single" | "batch">("single");
   const [batchInput, setBatchInput] = useState("");
-  const [batchResults, setBatchResults] = useState<any[]>([]);
+  const [batchResults, setBatchResults] = useState<BatchResult[]>([]);
   const [isBatchVerifying, setIsBatchVerifying] = useState(false);
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
@@ -67,39 +94,40 @@ export default function VerifyPage() {
   }, [inputValue]);
 
   // Search students when searchQuery changes
-  useEffect(() => {
-    if (searchQuery.trim().length >= 2) {
-      const match = searchQuery.match(/\(([^)]+)\)$/);
-      if (match) {
-        setSearchLoading(false);
-        return;
-      }
+  const [prevSearchQuery, setPrevSearchQuery] = useState(searchQuery);
+  if (searchQuery !== prevSearchQuery) {
+    setPrevSearchQuery(searchQuery);
+    if (shouldSearchStudents(searchQuery)) {
       setSearchLoading(true);
-      fetch(`${API_URL}/api/students/search?q=${encodeURIComponent(searchQuery)}`).then(res => res.json()).then(data => {
-        if (Array.isArray(data)) {
-          setStudentSuggestions(data);
-        }
-      }).catch(err => console.error("Error searching students:", err)).finally(() => setSearchLoading(false));
     } else {
-      setStudentSuggestions([]);
+      if (searchQuery.trim().length < 2) setStudentSuggestions([]);
       setSearchLoading(false);
     }
+  }
+  useEffect(() => {
+    if (!shouldSearchStudents(searchQuery)) return;
+    fetch(`${API_URL}/api/students/search?q=${encodeURIComponent(searchQuery)}`).then(res => res.json()).then(data => {
+      if (Array.isArray(data)) {
+        setStudentSuggestions(data);
+      }
+    }).catch(err => console.error("Error searching students:", err)).finally(() => setSearchLoading(false));
   }, [searchQuery, API_URL]);
   const {
     data: transcript,
     isLoading: transcriptLoading
   } = useTranscript(registryAddress as Address, recordId as `0x${string}`);
+  // Authoritative on-chain state of the looked-up record.
   const {
-    data: hasAccess
-  } = useCheckAccess(registryAddress as Address, recordId as `0x${string}`, address ?? "0x0000000000000000000000000000000000000000" as Address);
+    data: onChain
+  } = useRecord(registryAddress as Address, recordId as `0x${string}`);
+  // Document check: the browser hashes the PDF and asks the contract directly (read-only, free, no backend trust).
+  const [checkHash, setCheckHash] = useState<`0x${string}` | undefined>(undefined);
   const {
-    verify,
-    hash: txHash,
-    isPending,
-    isConfirming,
-    isSuccess,
-    error
-  } = useVerifyTranscript();
+    data: docResult,
+    isLoading: docChecking,
+    error: docError
+  } = useVerifyDocument(registryAddress as Address, checkHash);
+  const hasAccess = true; // v2: anyone holding the document may verify it; no on-chain permission needed
   useEffect(() => {
     if (selectedFile) {
       calculateHash(selectedFile);
@@ -114,8 +142,8 @@ export default function VerifyPage() {
     }
   };
   const handleVerify = () => {
-    if (!registryAddress || !recordId || !calculatedFileHash) return;
-    verify(registryAddress as Address, recordId as `0x${string}`, calculatedFileHash);
+    if (!registryAddress || !calculatedFileHash) return;
+    setCheckHash(calculatedFileHash);
   };
   const handleBatchVerify = async () => {
     if (!batchInput.trim()) return;
@@ -124,20 +152,21 @@ export default function VerifyPage() {
     const ids = batchInput.split("\n").map(id => id.trim()).filter(id => id.length === 66 && id.startsWith("0x"));
     
     const BATCH_SIZE = 20;
-    let allResults: any[] = [];
+    let allResults: BatchResult[] = [];
     
     try {
       for (let i = 0; i < ids.length; i += BATCH_SIZE) {
         const chunk = ids.slice(i, i + BATCH_SIZE);
         const results = await Promise.all(chunk.map(async id => {
           try {
-            const res = await fetch(`${API_URL}/api/transcripts/${id}`);
-            if (!res.ok) throw new Error("Not found");
+            // The public verifier re-reads each record from the chain.
+            const res = await fetch(`${API_URL}/api/public/verify?recordId=${id}`);
             const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Not found");
             return {
               id,
-              status: data.status,
-              valid: data.status === "Active"
+              status: data.verdict || data.transcript?.status,
+              valid: data.verified === true
             };
           } catch (e) {
             return { id, status: "Unknown / Invalid", valid: false };
@@ -212,9 +241,8 @@ export default function VerifyPage() {
 
                     // Automatically lookup the transcript record ID for this student
                     if (s.walletAddress) {
-                      const hashVal = keccak256(encodePacked(["address"], [s.walletAddress as Address]));
                       try {
-                        const res = await fetch(`${API_URL}/api/transcripts/by-student/${hashVal}`);
+                        const res = await fetch(`${API_URL}/api/transcripts/by-student/${s.walletAddress}`);
                         if (res.ok) {
                           const txList = await res.json();
                           if (Array.isArray(txList)) {
@@ -306,7 +334,7 @@ export default function VerifyPage() {
           </GlowCard>
 
           {/* Verification Actions */}
-          {looked && transcript && hasAccess && <GlowCard className="p-6 md:p-8 space-y-5 animate-fade-in">
+          {looked && registryAddress && <GlowCard className="p-6 md:p-8 space-y-5 animate-fade-in">
               <div className="flex items-center gap-3 border-b border-border/40 pb-4">
                 <div className="p-2 bg-ca-teal/10 rounded-lg text-ca-teal">
                   <ShieldCheck className="h-5 w-5" />
@@ -327,10 +355,20 @@ export default function VerifyPage() {
                     <HashDisplay hash={calculatedFileHash} chars={12} />
                   </div>}
 
-                <Button onClick={handleVerify} disabled={isPending || isConfirming || !calculatedFileHash} className="w-full bg-ca-success text-white hover:opacity-90 font-mono tracking-wider text-xs py-3.5 flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4" />{t("eXECUTEONCHAINVERIFICATION")}</Button>
+                <Button onClick={handleVerify} disabled={docChecking || !calculatedFileHash} className="w-full bg-ca-success text-white hover:opacity-90 font-mono tracking-wider text-xs py-3.5 flex items-center justify-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4" />CHECK DOCUMENT ON-CHAIN</Button>
 
-                <TxPanel status={isPending ? "signing" : isConfirming ? "pending" : isSuccess ? "success" : error ? "error" : "idle"} hash={txHash} error={error ? error.message : undefined} title="Verify Transcript Transaction" />
+                {checkHash && docResult && (() => {
+                  const [foundId, rec] = docResult;
+                  const status = STATUS_NAMES[rec.status] ?? "None";
+                  const matchesRecord = !recordId || foundId.toLowerCase() === recordId.toLowerCase();
+                  const ok = status === "Active" && matchesRecord;
+                  return <div className={cn("rounded-lg border p-4 text-xs font-mono space-y-1", ok ? "border-ca-success/40 bg-ca-success/10 text-ca-success" : "border-ca-danger/40 bg-ca-danger/10 text-ca-danger")}>
+                      <p className="font-bold">{ok ? "AUTHENTIC: this exact document is registered and active." : status === "None" ? "NOT REGISTERED: no record exists for this document. It may have been altered." : !matchesRecord ? "MISMATCH: this document belongs to a different record." : `NOT VALID: record status is ${status.toUpperCase()}.`}</p>
+                      {status !== "None" && <p className="text-[10px] text-muted-foreground">Record {foundId.slice(0, 18)}… issued {new Date(Number(rec.issuedAt) * 1000).toLocaleDateString()}{rec.status === 3 ? ` · superseded by ${rec.supersededBy.slice(0, 12)}…` : ""}</p>}
+                    </div>;
+                })()}
+                {docError && <p className="text-xs text-ca-danger">{docError.message}</p>}
               </div>
             </GlowCard>}
         </div>
@@ -352,19 +390,19 @@ export default function VerifyPage() {
                 </div> : <div className="space-y-4 font-mono text-xs text-muted-foreground">
                   <div>
                     <span className="text-[9px] uppercase tracking-wider text-muted-foreground block">{t("verificationStatus")}</span>
-                    <StatusBadge status={TRANSCRIPT_STATUS[transcript[5] as TranscriptStatus]} />
+                    <StatusBadge status={onChain ? STATUS_NAMES[onChain.status] ?? "None" : transcript.status} />
                   </div>
                   <div>
                     <span className="text-[9px] uppercase tracking-wider text-muted-foreground block">{t("registrationTime")}</span>
-                    <span className="text-foreground">{formatTimestamp(transcript[4])}</span>
+                    <span className="text-foreground">{onChain ? formatTimestamp(onChain.issuedAt) : new Date(transcript.issuedAt).toLocaleString()}</span>
                   </div>
                   <div>
                     <span className="text-[9px] uppercase tracking-wider text-muted-foreground block">{t("issuerRegistrar")}</span>
-                    <span className="text-foreground truncate block">{truncateAddress(transcript[3])}</span>
+                    <span className="text-foreground truncate block">{truncateAddress(transcript.issuer)}</span>
                   </div>
                   <div>
                     <span className="text-[9px] uppercase tracking-wider text-muted-foreground block">{t("hashedRegistryCID")}</span>
-                    <span className="text-foreground truncate block">{transcript[1]}</span>
+                    <span className="text-foreground truncate block">{transcript.metadataCid}</span>
                   </div>
 
                   <div className="pt-4 border-t border-border/40">

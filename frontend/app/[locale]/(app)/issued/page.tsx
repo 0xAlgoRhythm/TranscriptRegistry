@@ -16,11 +16,30 @@ import { TRANSCRIPT_STATUS, type TranscriptStatus } from "@/lib/contracts";
 import { formatTimestamp, truncateAddress, cn } from "@/lib/utils";
 import { ListFilter, ChevronRight, School, RefreshCw } from "lucide-react";
 import { Link } from "@/i18n/routing";
+interface IssuedTranscript {
+  recordId: string;
+  studentHash: string;
+  metadataCid?: string | null;
+  status?: string | null;
+  issuedAt?: string | null;
+  createdAt?: string | null;
+}
+interface RegistrarUniversity {
+  universityId: number;
+  name: string;
+  contractAddr: string;
+  registrar: string;
+  deployedAt?: string | null;
+  blockNumber?: string | number | null;
+}
+function isRegistryAddress(value: string): boolean {
+  return value.length === 42 && value.startsWith("0x");
+}
 function IssuedRow({
   transcript,
   registryAddress
 }: {
-  transcript: any;
+  transcript: IssuedTranscript;
   registryAddress: string;
 }) {
   const t = useTranslations("Common");
@@ -33,7 +52,7 @@ function IssuedRow({
             {transcript.status || "Active"}
           </span>
         </div>
-        <p className="text-[10px] text-muted-foreground">{t("studentHash")}{transcript.studentHash.slice(0, 12)}{t("date")}{new Date(transcript.issuedAt || transcript.createdAt).toISOString().split('T')[0]}
+        <p className="text-[10px] text-muted-foreground">{t("studentHash")}{transcript.studentHash.slice(0, 12)}{t("date")}{new Date(transcript.issuedAt || transcript.createdAt || 0).toISOString().split('T')[0]}
         </p>
       </div>
       <div className="flex items-center gap-4">
@@ -49,9 +68,9 @@ export default function IssuedPage() {
     address
   } = useAccount();
   const [registryAddress, setRegistryAddress] = useState("");
-  const [transcripts, setTranscripts] = useState<any[]>([]);
+  const [transcripts, setTranscripts] = useState<IssuedTranscript[]>([]);
   const [transcriptsLoading, setTranscriptsLoading] = useState(false);
-  const [universities, setUniversities] = useState<any[]>([]);
+  const [universities, setUniversities] = useState<RegistrarUniversity[]>([]);
   const [showUniSuggestions, setShowUniSuggestions] = useState(false);
 
   // Fetch universities
@@ -65,14 +84,12 @@ export default function IssuedPage() {
   }, []);
 
   // Auto-populate registry address for logged-in registrar
-  useEffect(() => {
-    if (address && universities.length > 0 && !registryAddress) {
-      const myUni = universities.find(u => u.registrar.toLowerCase() === address.toLowerCase());
-      if (myUni) {
-        setRegistryAddress(myUni.contractAddr);
-      }
+  if (address && universities.length > 0 && !registryAddress) {
+    const myUni = universities.find(u => u.registrar.toLowerCase() === address.toLowerCase());
+    if (myUni && myUni.contractAddr) {
+      setRegistryAddress(myUni.contractAddr);
     }
-  }, [address, universities, registryAddress]);
+  }
   const {
     data: stats,
     isLoading: statsLoading,
@@ -80,26 +97,27 @@ export default function IssuedPage() {
   } = useRegistryStats(registryAddress as Address);
   const totalCount = stats ? Number(stats[0]) : 0;
   const verificationCount = stats ? Number(stats[1]) : 0;
-  useEffect(() => {
-    if (registryAddress && registryAddress.length === 42 && registryAddress.startsWith("0x")) {
-      const fetchTranscripts = async () => {
-        setTranscriptsLoading(true);
-        try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/transcripts/by-registry/${registryAddress}`);
-          if (res.ok) {
-            const data = await res.json();
-            setTranscripts(data);
-          }
-        } catch (e) {
-          console.error("Failed to fetch transcripts:", e);
-        } finally {
-          setTranscriptsLoading(false);
-        }
-      };
-      fetchTranscripts();
+  const [prevRegistryAddress, setPrevRegistryAddress] = useState<string | null>(null);
+  if (registryAddress !== prevRegistryAddress) {
+    setPrevRegistryAddress(registryAddress);
+    if (registryAddress && isRegistryAddress(registryAddress)) {
+      setTranscriptsLoading(true);
     } else {
       setTranscripts([]);
     }
+  }
+  useEffect(() => {
+    if (!registryAddress || !isRegistryAddress(registryAddress)) return;
+    fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/transcripts/by-registry/${registryAddress}`).then(async res => {
+      if (res.ok) {
+        const data = await res.json();
+        setTranscripts(data);
+      }
+    }).catch((e: unknown) => {
+      console.error("Failed to fetch transcripts:", e);
+    }).finally(() => {
+      setTranscriptsLoading(false);
+    });
   }, [registryAddress]);
   return <div className="mx-auto max-w-5xl space-y-10 animate-fade-in pb-16">
       {/* Header */}

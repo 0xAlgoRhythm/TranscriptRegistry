@@ -81,7 +81,7 @@ export function DocsTokenAPI() {
       </p>
       <CodeBlock lang="bash" label="Verify with token" code={`curl "https://credaxis.app/api/public/verify?studentId=UG/CS/2021/001&token=ct_x8k2m4n7p9r1j3w5l8q0v1641234567"`} />
       <p>
-        This grants full access to the student's transcript details (name, GPA,
+        This grants full access to the student&apos;s transcript details (name, GPA,
         major, etc.) without requiring individual student consent — the token
         represents institutional-level trust.
       </p>

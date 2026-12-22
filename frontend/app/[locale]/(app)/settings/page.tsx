@@ -9,6 +9,28 @@ import { SectionLabel } from "@/components/ui/section-label";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, User, Mail, Wallet, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { truncateAddress, getPrivyEmail } from "@/lib/utils";
+interface StudentProfile {
+  fullName: string;
+  studentId: string;
+  email: string;
+  walletAddress: string | null;
+}
+async function requestStudentProfile(apiUrl: string, address: string, userEmail: string | null | undefined): Promise<StudentProfile | null | undefined> {
+  const res = await fetch(`${apiUrl}/api/students/profile/${address.toLowerCase()}`);
+  if (res.ok) {
+    return res.json();
+  }
+  // Might be logged in with a different wallet that is not bound yet
+  // Let's see if we can find them by email if we have user.email
+  if (userEmail) {
+    const res2 = await fetch(`${apiUrl}/api/students/search?q=${encodeURIComponent(userEmail)}`);
+    if (res2.ok) {
+      const data2: StudentProfile[] = await res2.json();
+      if (data2.length > 0) return data2[0];
+    }
+  }
+  return undefined;
+}
 export default function SettingsPage() {
   const t = useTranslations("Common");
   const {
@@ -19,7 +41,7 @@ export default function SettingsPage() {
     linkWallet,
     linkEmail
   } = usePrivy();
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<StudentProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [migrateLoading, setMigrateLoading] = useState(false);
   const [message, setMessage] = useState({
@@ -27,35 +49,35 @@ export default function SettingsPage() {
     type: ""
   });
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const loadProfile = async () => {
+    if (!address) return;
+    await requestStudentProfile(API_URL, address, getPrivyEmail(user)).then(found => {
+      if (found !== undefined) setProfile(found);
+    }).catch((err: unknown) => {
+      console.error(err);
+    }).finally(() => {
+      setLoading(false);
+    });
+  };
   const fetchProfile = async () => {
     if (!address) return;
-    try {
-      setLoading(true);
-      const res = await fetch(`${API_URL}/api/students/profile/${address.toLowerCase()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setProfile(data);
-      } else {
-        // Might be logged in with a different wallet that is not bound yet
-        // Let's see if we can find them by email if we have user.email
-        const userEmail = getPrivyEmail(user);
-        if (userEmail) {
-          const res2 = await fetch(`${API_URL}/api/students/search?q=${encodeURIComponent(userEmail)}`);
-          if (res2.ok) {
-            const data2 = await res2.json();
-            if (data2.length > 0) setProfile(data2[0]);
-          }
-        }
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
+    setLoading(true);
+    await loadProfile();
   };
+  const [profileDeps, setProfileDeps] = useState({
+    address,
+    user
+  });
+  if (profileDeps.address !== address || profileDeps.user !== user) {
+    setProfileDeps({
+      address,
+      user
+    });
+    if (address) setLoading(true);
+  }
   useEffect(() => {
     if (address || user) {
-      fetchProfile();
+      loadProfile();
     }
   }, [address, user]);
   const handleMigrateWallet = async () => {

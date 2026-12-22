@@ -1,10 +1,23 @@
 // In production, NEXT_PUBLIC_API_URL is intentionally empty ("").
 // All /api/* requests are relative and get proxied by Vercel → Render backend.
 // In local dev, falls back to localhost:3001.
-const API_URL =
+export const API_URL =
   process.env.NEXT_PUBLIC_API_URL !== undefined
     ? process.env.NEXT_PUBLIC_API_URL
     : ""
+
+/** True for requests addressed to the BTCVS backend (absolute API_URL, same-origin /api, or local dev port). */
+export function isBackendUrl(url: string): boolean {
+  try {
+    const u = new URL(url, typeof window !== "undefined" ? window.location.origin : "http://localhost")
+    if (!u.pathname.startsWith("/api/") && u.pathname !== "/api") return false
+    const apiOrigin = API_URL ? new URL(API_URL, "http://localhost").origin : null
+    const sameOrigin = typeof window !== "undefined" && u.origin === window.location.origin
+    return sameOrigin || u.origin === apiOrigin || u.origin === "http://localhost:3001"
+  } catch {
+    return false
+  }
+}
 
 export async function fetchPlatformStats() {
   const res = await fetch(`${API_URL}/api/stats/platform`)
@@ -24,8 +37,8 @@ export async function fetchUniversityByAddress(address: string) {
   return res.json()
 }
 
-export async function fetchTranscriptsByStudent(studentHash: string) {
-  const res = await fetch(`${API_URL}/api/transcripts/by-student/${studentHash}`)
+export async function fetchTranscriptsByStudent(wallet: string) {
+  const res = await fetch(`${API_URL}/api/transcripts/by-student/${wallet}`)
   if (!res.ok) throw new Error("Failed to fetch student transcripts")
   return res.json()
 }
@@ -36,26 +49,27 @@ export async function fetchTranscriptsByRegistrar(registrarAddress: string) {
   return res.json()
 }
 
-export async function uploadToIPFS(
-  fileHash: string,
-  studentAddress: string,
-  universityName: string,
-  registryAddress: string,
-  token: string
-) {
+/**
+ * Uploads transcript metadata. The backend encrypts it before pinning and returns the holder commitment
+ * to register on-chain. Authentication is added by AuthFetchBridge.
+ */
+export async function uploadToIPFS(body: {
+  fileHash: string
+  studentAddress: string
+  registryAddress: string
+  tempRecordId?: string
+  major?: string
+  level?: string
+  gradYear?: string
+  gpa?: string
+  courses?: unknown[]
+}): Promise<{ cid: string; fileHash: string; holderCommitment: `0x${string}`; reference: string; recordId: `0x${string}` }> {
   const res = await fetch(`${API_URL}/api/ipfs/upload`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      fileHash,
-      studentAddress,
-      universityName,
-      registryAddress,
-    }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   })
-  if (!res.ok) throw new Error("Failed to upload to IPFS")
-  return res.json()
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || "Failed to upload metadata")
+  return data
 }

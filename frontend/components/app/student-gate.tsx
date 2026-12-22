@@ -117,26 +117,29 @@ export function StudentGate({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const fetchUniversities = async () => {
-    try {
-      const res = await fetch(`${API_URL}/api/universities`)
-      if (res.ok) {
-        const data = await res.json()
-        const unique = Array.from(new Map(data.map((item: University) => [item.name, item])).values()) as University[]
-        setUniversities(unique.filter((u: University) => u.isActive))
-      }
-    } catch (e) {
-      console.error("Error fetching universities:", e)
-    }
+  const isStudentSession = Boolean(address) && role === "student"
+  if (!isStudentSession && loading) {
+    setLoading(false)
   }
 
   useEffect(() => {
-    if (address && role === "student") {
-      fetchProfile(address)
-      fetchUniversities()
-    } else {
-      setLoading(false)
+    if (!address || role !== "student") return
+
+    const fetchUniversities = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/universities`)
+        if (res.ok) {
+          const data = await res.json()
+          const unique = Array.from(new Map(data.map((item: University) => [item.name, item])).values()) as University[]
+          setUniversities(unique.filter((u: University) => u.isActive))
+        }
+      } catch (e) {
+        console.error("Error fetching universities:", e)
+      }
     }
+
+    fetchProfile(address)
+    fetchUniversities()
   }, [address, role, user])
 
   const handleRefresh = async () => {
@@ -217,7 +220,7 @@ export function StudentGate({ children }: { children: React.ReactNode }) {
           setError(errData.error || "Failed to submit onboarding profile.")
         })
       }
-    } catch (err: any) {
+    } catch {
       startTransition(() => {
         setError("Network error. Please try again.")
       })
@@ -272,7 +275,7 @@ export function StudentGate({ children }: { children: React.ReactNode }) {
               Student Registration
             </h2>
             <p className="text-xs text-muted-foreground">
-              Please link your identity details to onboard into your university's blockchain credential registry.
+              Please link your identity details to onboard into your university&apos;s blockchain credential registry.
             </p>
           </div>
 

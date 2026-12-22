@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+import {Script} from "forge-std/Script.sol";
+import "../src/TranscriptRegistryUpgradeable.sol";
+import "../src/UniversityFactoryBeacon.sol";
+
+/// Same workload as the v2 benchmark, against the original (v1) contracts at commit e7e1ebf.
+contract BenchmarkV1 is Script {
+    string constant CID = "bafkreigh2akiscaildcqabsyg3dfr6chu3fgpregiymsck7e7aqa4s52zy";
+
+    function run() external {
+        address me = msg.sender;
+        vm.startBroadcast();
+        TranscriptRegistryUpgradeable implAlone = new TranscriptRegistryUpgradeable(); // standalone impl deploy
+        UniversityFactoryBeacon f = new UniversityFactoryBeacon(); // deploys its own impl + beacon
+        (, address p) = f.deployUniversityProxy("Institution A (benchmark)", me);
+        f.deployUniversityProxy("Institution B (benchmark)", me);
+        f.deployUniversityProxy("Institution C (benchmark)", me);
+        TranscriptRegistryUpgradeable reg = TranscriptRegistryUpgradeable(p);
+        bytes32 ownHash = keccak256(abi.encodePacked(me));
+        bytes32 first;
+        for (uint256 i; i < 20; ++i) {
+            bytes32 sh = i == 0 ? ownHash : keccak256(abi.encode("holder", i));
+            bytes32 id = reg.registerTranscript(sh, CID, sha256(abi.encode("single", i)));
+            if (i == 0) first = id;
+        }
+        vm.stopBroadcast();
+    }
+}

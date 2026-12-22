@@ -7,10 +7,20 @@ import { GlowCard } from "@/components/ui/glow-card";
 import { StatCard } from "@/components/ui/stat-card";
 import { cn } from "@/lib/utils";
 import { BarChart, Landmark, ShieldCheck, TrendingUp, Users, Loader2 } from "lucide-react";
+interface PlatformStats {
+  totalTranscripts?: number;
+  totalVerifications?: number;
+  activeUniversities?: number;
+  totalUniversities?: number;
+}
+interface UniversityShare {
+  name: string;
+  count: number;
+}
 export default function AdminAnalyticsPage() {
   const t = useTranslations("Common");
-  const [dbStats, setDbStats] = useState<any>(null);
-  const [uniShares, setUniShares] = useState<any[]>([]);
+  const [dbStats, setDbStats] = useState<PlatformStats | null>(null);
+  const [uniShares, setUniShares] = useState<UniversityShare[]>([]);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     const fetchAnalytics = async () => {
@@ -31,7 +41,7 @@ export default function AdminAnalyticsPage() {
           const unisData = await resUnis.json();
 
           // Fetch count of transcripts for each registry to get shares
-          const shares = [];
+          const shares: UniversityShare[] = [];
           for (const uni of unisData) {
             const resTx = await fetch(`${API_URL}/api/transcripts/by-registry/${uni.contractAddr}`);
             if (resTx.ok) {

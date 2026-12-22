@@ -9,6 +9,22 @@ import { Button } from "@/components/ui/button";
 import { HashDisplay } from "@/components/ui/hash-display";
 import { truncateAddress } from "@/lib/utils";
 import { Building2, Mail, User, Wallet, Send, FileText, CheckCircle2, Clock, XCircle, Loader2, ShieldAlert, Edit3, Save, ExternalLink, Settings } from "lucide-react";
+interface InstitutionProfile {
+  id: number;
+  name: string;
+  email: string;
+  walletAddress: string;
+  status: string;
+  createdAt: string;
+}
+interface InstitutionRequest {
+  id: number;
+  studentName: string;
+  studentId: string;
+  studentEmail: string;
+  status: string;
+  recordId: string | null;
+}
 export default function InstitutionPage() {
   const t = useTranslations("Common");
   const {
@@ -16,7 +32,7 @@ export default function InstitutionPage() {
   } = useAccount();
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
   const [loading, setLoading] = useState(true);
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<InstitutionProfile | null>(null);
 
   // Registration Form States
   const [regName, setRegName] = useState("");
@@ -35,7 +51,7 @@ export default function InstitutionPage() {
   } | null>(null);
 
   // Requests List
-  const [requests, setRequests] = useState<any[]>([]);
+  const [requests, setRequests] = useState<InstitutionRequest[]>([]);
   const [requestsLoading, setRequestsLoading] = useState(false);
 
   // Settings Edit States
@@ -47,13 +63,11 @@ export default function InstitutionPage() {
     text: string;
     type: "success" | "error";
   } | null>(null);
-  const fetchProfile = async () => {
+  const loadProfile = async () => {
     if (!address) return;
-    try {
-      setLoading(true);
-      const res = await fetch(`${API_URL}/api/institutions/profile/${address.toLowerCase()}`);
+    await fetch(`${API_URL}/api/institutions/profile/${address.toLowerCase()}`).then(async res => {
       if (res.ok) {
-        const data = await res.json();
+        const data: InstitutionProfile | null = await res.json();
         if (data && data.status !== "not_registered") {
           setProfile(data);
           setEditName(data.name || "");
@@ -66,11 +80,16 @@ export default function InstitutionPage() {
           setProfile(null);
         }
       }
-    } catch (e) {
+    }).catch((e: unknown) => {
       console.error("Failed to load institution profile", e);
-    } finally {
+    }).finally(() => {
       setLoading(false);
-    }
+    });
+  };
+  const fetchProfile = async () => {
+    if (!address) return;
+    setLoading(true);
+    await loadProfile();
   };
   const fetchRequests = async () => {
     if (!address) return;
@@ -87,8 +106,13 @@ export default function InstitutionPage() {
       setRequestsLoading(false);
     }
   };
+  const [profileAddress, setProfileAddress] = useState(address);
+  if (address !== profileAddress) {
+    setProfileAddress(address);
+    if (address) setLoading(true);
+  }
   useEffect(() => {
-    fetchProfile();
+    loadProfile();
   }, [address]);
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();

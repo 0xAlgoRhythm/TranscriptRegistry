@@ -88,8 +88,8 @@ export function DocsPlayground() {
       setResponseStatus(res.status)
       const data = await res.json()
       setResponseBody(JSON.stringify(data, null, 2))
-    } catch (err: any) {
-      setResponseBody(JSON.stringify({ error: err.message || "Request failed" }, null, 2))
+    } catch (err) {
+      setResponseBody(JSON.stringify({ error: (err instanceof Error && err.message) || "Request failed" }, null, 2))
     } finally {
       setLoading(false)
     }

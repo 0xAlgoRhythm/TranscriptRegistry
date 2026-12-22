@@ -2,9 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import React, { useState, useEffect, useCallback, useTransition } from "react";
-import { type Address, keccak256, encodePacked } from "viem";
+import { type Address } from "viem";
 import { useAccount } from "wagmi";
-import { useRegisterTranscript, useUniversityName, useUpdateTranscriptStatus } from "@/hooks/use-transcript-registry";
+import { useRegisterTranscript, useUniversityName, useSupersedeTranscript } from "@/hooks/use-transcript-registry";
+import { useBalance } from "wagmi";
+import { uploadToIPFS as uploadMetadata } from "@/lib/api";
 import { useFileHash } from "@/hooks/use-file-hash";
 import { StepWizard } from "@/components/ui/step-wizard";
 import { AddressInput } from "@/components/ui/address-input";
@@ -18,6 +20,24 @@ import { useWallets } from "@privy-io/react-auth";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, ArrowRight, ShieldCheck, CloudUpload, Loader2, ExternalLink, CheckCircle2, AlertTriangle, FileSignature, Download, Eye, X } from "lucide-react";
+interface RegistryUniversity {
+  universityId: number;
+  name: string;
+  contractAddr: string;
+  registrar: string;
+  deployedAt: string | null;
+  blockNumber: string | number | null;
+}
+interface StudentProfile {
+  id: number;
+  studentId: string;
+  fullName: string;
+  email: string;
+  walletAddress: string | null;
+  status: "pending" | "approved" | "rejected";
+  faculty: string | null;
+  department: string | null;
+}
 export default function IssuePage() {
   const t = useTranslations("Common");
   const {
@@ -27,7 +47,9 @@ export default function IssuePage() {
     wallets
   } = useWallets();
   const activeWallet = wallets.find(w => w.address.toLowerCase() === address?.toLowerCase());
-  const isEmbeddedWallet = activeWallet?.walletClientType === "privy";
+  // Registrars sign issuance transactions themselves; any wallet works if it holds gas (no gas sponsorship in v2).
+  const { data: balance } = useBalance({ address });
+  const isEmbeddedWallet = !!balance && balance.value === BigInt(0);
   const [isPendingTransition, startTransition] = useTransition();
   const [currentStep, setCurrentStep] = useState(1);
   const [showPdfModal, setShowPdfModal] = useState(false);
@@ -79,11 +101,11 @@ export default function IssuePage() {
     credits: 4,
     grade: "A"
   }]);
-  const [gpa, setGpa] = useState("");
   const [major, setMajor] = useState("");
   const [level, setLevel] = useState("Undergraduate");
   const [gradYear, setGradYear] = useState("");
   const [tempRecordId, setTempRecordId] = useState("");
+  const [holderCommitment, setHolderCommitment] = useState<`0x${string}` | "">("");
   const [hasOldTranscript, setHasOldTranscript] = useState(false);
   const [oldTranscriptRecordId, setOldTranscriptRecordId] = useState("");
   const [shouldAmendOld, setShouldAmendOld] = useState(true);
@@ -92,7 +114,9 @@ export default function IssuePage() {
   // Track if this issuance completes a pending request
   const searchParams = useSearchParams();
   const [requestIdToComplete, setRequestIdToComplete] = useState<string | null>(null);
-  useEffect(() => {
+  const [appliedSearchParams, setAppliedSearchParams] = useState<typeof searchParams | null>(null);
+  if (searchParams !== appliedSearchParams) {
+    setAppliedSearchParams(searchParams);
     const paramStudentId = searchParams.get("studentId");
     const paramRequestId = searchParams.get("requestId");
     if (paramStudentId) {
@@ -101,7 +125,7 @@ export default function IssuePage() {
     if (paramRequestId) {
       setRequestIdToComplete(paramRequestId);
     }
-  }, [searchParams]);
+  }
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const {
@@ -140,10 +164,7 @@ export default function IssuePage() {
     });
     return totalCredits > 0 ? weightedPoints / totalCredits : 0;
   };
-  useEffect(() => {
-    const computed = calculateGPA(courses);
-    setGpa(computed.toFixed(2));
-  }, [courses]);
+  const gpa = calculateGPA(courses).toFixed(2);
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
   const {
     register,
@@ -153,14 +174,16 @@ export default function IssuePage() {
     isSuccess,
     error
   } = useRegisterTranscript();
+  // Correcting a transcript is one transaction in v2: the new record is registered and the old one is marked
+  // Superseded with a pointer to it.
   const {
-    updateStatus,
+    supersede,
     hash: updateTxHash,
     isPending: updateIsPending,
     isConfirming: updateIsConfirming,
     isSuccess: updateIsSuccess,
     error: updateError
-  } = useUpdateTranscriptStatus();
+  } = useSupersedeTranscript();
   useEffect(() => {
     if (isSuccess && requestIdToComplete) {
       fetch(`${API_URL}/api/registrar/requests/${requestIdToComplete}/complete`, {
@@ -174,8 +197,7 @@ export default function IssuePage() {
   }, [isSuccess, requestIdToComplete, API_URL]);
   const checkExistingTranscript = useCallback(async (walletAddr: string) => {
     try {
-      const hashVal = keccak256(encodePacked(["address"], [walletAddr as Address]));
-      const tRes = await fetch(`${API_URL}/api/transcripts/by-student/${hashVal}`);
+      const tRes = await fetch(`${API_URL}/api/transcripts/by-student/${walletAddr}`);
       if (tRes.ok) {
         const txList = await tRes.json();
         if (Array.isArray(txList) && txList.length > 0) {
@@ -183,7 +205,8 @@ export default function IssuePage() {
           const metaRes = await fetch(`${API_URL}/api/ipfs/metadata/${latestTx.metadataCid}`);
           if (metaRes.ok) {
             const metaData = await metaRes.json();
-            const oldRecord = metaData.metadataJson;
+            const m = metaData.metadataJson;
+            const oldRecord = m ? { ...m, ...(m.programme || {}) } : null;
             if (oldRecord) {
               setMajor(oldRecord.major || oldRecord.degree || "");
               setGradYear(oldRecord.gradYear || oldRecord.graduationDate || "");
@@ -208,11 +231,11 @@ export default function IssuePage() {
   }, [API_URL]);
 
   // Auto-suggestion / Auto-complete states
-  const [universities, setUniversities] = useState<any[]>([]);
+  const [universities, setUniversities] = useState<RegistryUniversity[]>([]);
   const [showUniSuggestions, setShowUniSuggestions] = useState(false);
-  const [studentSuggestions, setStudentSuggestions] = useState<any[]>([]);
+  const [studentSuggestions, setStudentSuggestions] = useState<StudentProfile[]>([]);
   const [showStudentSuggestions, setShowStudentSuggestions] = useState(false);
-  const [allStudents, setAllStudents] = useState<any[]>([]);
+  const [allStudents, setAllStudents] = useState<StudentProfile[]>([]);
   const [facultyFilter, setFacultyFilter] = useState("All");
   const [departmentFilter, setDepartmentFilter] = useState("All");
   const [studentSearchQuery, setStudentSearchQuery] = useState("");
@@ -236,16 +259,28 @@ export default function IssuePage() {
   }, [API_URL]);
 
   // Auto-populate registry address for logged-in registrar
-  useEffect(() => {
-    if (address && universities.length > 0) {
-      const myUni = universities.find(u => u.registrar.toLowerCase() === address.toLowerCase());
-      if (myUni && !registryAddress) {
-        setRegistryAddress(myUni.contractAddr);
-      }
+  if (address && universities.length > 0 && !registryAddress) {
+    const myUni = universities.find(u => u.registrar.toLowerCase() === address.toLowerCase());
+    if (myUni?.contractAddr) {
+      setRegistryAddress(myUni.contractAddr);
     }
-  }, [address, universities, registryAddress]);
+  }
 
   // ─── Auto-check student profile & suggestions ──────────────────────────────
+  const [checkedStudentId, setCheckedStudentId] = useState(studentId);
+  if (studentId !== checkedStudentId) {
+    setCheckedStudentId(studentId);
+    if (studentId.length >= 3) {
+      setStudentStatus("checking");
+      setStudentStatusMsg("Verifying student profile status...");
+    } else if (studentId.length < 2) {
+      setStudentStatus("idle");
+      setStudentStatusMsg("");
+      setStudentName("");
+      setStudentAddress("");
+      setStudentSuggestions([]);
+    }
+  }
   useEffect(() => {
     if (studentId && studentId.length >= 2) {
       // 1. Fetch matching search suggestions
@@ -259,8 +294,6 @@ export default function IssuePage() {
 
       // 2. Perform direct verify lookup
       if (studentId.length >= 3) {
-        setStudentStatus("checking");
-        setStudentStatusMsg("Verifying student profile status...");
         fetch(`${API_URL}/api/students/profile-by-id/${encodeURIComponent(studentId)}`).then(async res => {
           if (res.ok) {
             const profile = await res.json();
@@ -292,15 +325,9 @@ export default function IssuePage() {
           setStudentStatusMsg("Error connecting to backend server.");
         });
       }
-    } else {
-      setStudentStatus("idle");
-      setStudentStatusMsg("");
-      setStudentName("");
-      setStudentAddress("");
-      setStudentSuggestions([]);
     }
   }, [studentId, API_URL, checkExistingTranscript]);
-  const handleSelectStudent = (s: any) => {
+  const handleSelectStudent = (s: StudentProfile) => {
     if (!s.walletAddress) {
       setStudentStatus("pending");
       setStudentStatusMsg("Student found but has no bound wallet address. Please bind a wallet in the dashboard first.");
@@ -330,7 +357,7 @@ export default function IssuePage() {
     setStudentSuggestions([]);
     setShowStudentSuggestions(false);
   };
-  const handleCourseChange = (index: number, field: keyof Course, value: any) => {
+  const handleCourseChange = (index: number, field: keyof Course, value: string) => {
     const newCourses = [...courses];
     newCourses[index] = {
       ...newCourses[index],
@@ -386,9 +413,10 @@ export default function IssuePage() {
       }
       setLogoUrl(fetchedLogoUrl);
 
-      // Determine a pseudo recordId based on current data
-      const studentHashVal = keccak256(encodePacked(["address"], [studentAddress as Address]));
-      const tempId = "0x" + studentHashVal.substring(2, 10) + Date.now().toString(16);
+      // Random public reference printed in the QR code. It is not derived from the student's identity, and the
+      // on-chain record id cannot be printed because it depends on the hash of this very PDF.
+      const rnd = crypto.getRandomValues(new Uint8Array(16));
+      const tempId = "0x" + Array.from(rnd, b => b.toString(16).padStart(2, "0")).join("");
       setTempRecordId(tempId);
       const verifierUrl = `${window.location.origin}/verify/${tempId}?registry=${registryAddress}`;
 
@@ -444,35 +472,23 @@ export default function IssuePage() {
     setMetadataCID("");
     setIpfsGatewayUrl("");
     try {
-      const res = await fetch(`${API_URL}/api/ipfs/upload`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer credaxis-registrar"
-        },
-        body: JSON.stringify({
-          studentAddress,
-          studentName,
-          studentId,
-          universityName: typeof uniName === "string" ? uniName : "University",
-          registryAddress,
-          gpa,
-          major,
-          level,
-          gradYear,
-          fileHash: calculatedFileHash,
-          logoUrl,
-          tempRecordId,
-          courses
-        })
+      const data = await uploadMetadata({
+        studentAddress,
+        registryAddress,
+        major,
+        level,
+        gradYear,
+        gpa,
+        fileHash: calculatedFileHash,
+        tempRecordId,
+        courses
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
+      setHolderCommitment(data.holderCommitment);
       setMetadataCID(data.cid);
-      setIpfsGatewayUrl(data.gateway || `https://gateway.pinata.cloud/ipfs/${data.cid}`);
+      setIpfsGatewayUrl(`https://gateway.pinata.cloud/ipfs/${data.cid}`);
       setIpfsStatus("success");
-    } catch (err: any) {
-      setIpfsError(err.message || "Failed to upload to IPFS");
+    } catch (err: unknown) {
+      setIpfsError((err instanceof Error ? err.message : "") || "Failed to upload to IPFS");
       setIpfsStatus("error");
     }
   }, [gpa, major, level, gradYear, calculatedFileHash, studentAddress, studentName, studentId, registryAddress, uniName, logoUrl, API_URL, tempRecordId]);
@@ -513,10 +529,12 @@ export default function IssuePage() {
     }
   };
   const handleIssue = () => {
-    if (!registryAddress || !studentAddress || !calculatedFileHash || !metadataCID) return;
-    const studentHashVal = keccak256(encodePacked(["address"], [studentAddress as Address]));
-    // The NFT will be minted to the student automatically!
-    register(registryAddress as Address, studentHashVal, metadataCID, calculatedFileHash, studentAddress as Address);
+    if (!registryAddress || !holderCommitment || !calculatedFileHash || !metadataCID) return;
+    register(registryAddress as Address, holderCommitment as `0x${string}`, calculatedFileHash, metadataCID);
+  };
+  const handleSupersede = () => {
+    if (!registryAddress || !holderCommitment || !calculatedFileHash || !metadataCID || !oldTranscriptRecordId) return;
+    supersede(registryAddress as Address, oldTranscriptRecordId as `0x${string}`, holderCommitment as `0x${string}`, calculatedFileHash, metadataCID, `Corrected transcript issued (reference ${tempRecordId})`);
   };
 
   // ─── Render ────────────────────────────────────────────────────────────────
@@ -628,7 +646,7 @@ export default function IssuePage() {
                     <option value="Economics">{t("economics")}</option>
                   </select>
                 </div>
-                
+
                 <div className="rounded-lg border border-border/60 overflow-hidden bg-card font-mono text-xs max-h-64 overflow-y-auto">
                   <table className="w-full text-left">
                     <thead className="bg-muted/40 sticky top-0">
@@ -724,7 +742,7 @@ export default function IssuePage() {
             }} className="font-mono text-[10px] px-3 h-8 bg-ca-accent text-white hover:bg-ca-accent/90 w-full md:w-auto animate-pulse">{t("updateProceed")}</Button>
                 </div>
               </div>}
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1.5 md:col-span-1">
                 <label className="text-xs font-mono tracking-wider text-muted-foreground uppercase">{t("degreeMajor")}</label>
@@ -817,7 +835,7 @@ export default function IssuePage() {
 
             {isCalculating && <div className="flex items-center gap-2 text-xs font-mono text-ca-accent animate-pulse">
                 <Loader2 className="h-4 w-4 animate-spin" />{t("computingSHA256fingerprint")}</div>}
-            
+
             {calculatedFileHash && !isCalculating && pdfBlob && <div className="rounded-lg border border-ca-success/30 bg-ca-success/5 p-4 font-mono text-xs space-y-3">
                 <div className="flex items-center justify-between text-ca-success font-bold uppercase">
                   <div className="flex items-center gap-2">
@@ -906,11 +924,11 @@ export default function IssuePage() {
                       <span>{t("step1DeactivatePrevious")}</span>
                       {updateIsSuccess && <span className="text-ca-success font-bold">{t("cOMPLETED")}</span>}
                     </div>
-                    <Button type="button" size="lg" className="w-full font-mono text-sm tracking-wider uppercase h-12" variant={updateIsSuccess ? "outline" : "default"} disabled={!isStepValid() || updateIsPending || updateIsConfirming || updateIsSuccess || isEmbeddedWallet} onClick={() => updateStatus(registryAddress as Address, oldTranscriptRecordId as `0x${string}`, 2, `Amended by new transcript: ${tempRecordId}`)}>
+                    <Button type="button" size="lg" className="w-full font-mono text-sm tracking-wider uppercase h-12" variant={updateIsSuccess ? "outline" : "default"} disabled={!isStepValid() || updateIsPending || updateIsConfirming || updateIsSuccess || isEmbeddedWallet} onClick={handleSupersede}>
                       {updateIsPending || updateIsConfirming ? <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />{t("confirmingDeactivation")}</> : updateIsSuccess ? "Previous Record Deactivated ✓" : "Deactivate Previous Record"}
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />{t("confirmingDeactivation")}</> : updateIsSuccess ? "Corrected Transcript Issued ✓" : "Issue Correction (supersedes previous)"}
                     </Button>
-                    {updateTxHash && <TxPanel hash={updateTxHash as string} status={updateError ? "error" : updateIsSuccess ? "success" : updateIsConfirming ? "pending" : updateIsPending ? "signing" : "idle"} error={updateError?.message || undefined} title="Deactivate Previous Transcript Transaction" />}
+                    {updateTxHash && <TxPanel hash={updateTxHash as string} status={updateError ? "error" : updateIsSuccess ? "success" : updateIsConfirming ? "pending" : updateIsPending ? "signing" : "idle"} error={updateError?.message || undefined} title="Supersede Transaction" />}
                   </div>
 
                   {/* Step B: Issue new record */}
@@ -919,7 +937,7 @@ export default function IssuePage() {
                       <span>{t("step2IssueNew")}</span>
                       {isSuccess && <span className="text-ca-success font-bold">{t("cOMPLETED")}</span>}
                     </div>
-                    <Button type="button" size="lg" className="w-full font-mono text-sm tracking-wider uppercase h-14 bg-ca-accent hover:bg-ca-accent/90 text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" disabled={!isStepValid() || !updateIsSuccess || isPending || isConfirming || isEmbeddedWallet} onClick={handleIssue}>
+                    <Button type="button" size="lg" className="w-full font-mono text-sm tracking-wider uppercase h-14 bg-ca-accent hover:bg-ca-accent/90 text-white shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" disabled={true} onClick={handleIssue}>
                       {isPending || isConfirming ? <>
                           <Loader2 className="mr-2 h-5 w-5 animate-spin" />{t("waitingforConfirmations")}</> : isSuccess ? "Transcript Successfully Issued ✓" : "Issue Official Transcript"}
                     </Button>

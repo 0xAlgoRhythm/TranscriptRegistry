@@ -1,7 +1,9 @@
-import { type Address } from "viem"
-import { sepolia } from "viem/chains"
+import { type Address, type Chain } from "viem"
+import { baseSepolia, base, sepolia, foundry } from "viem/chains"
 
-export const CHAIN = sepolia
+/** Network selected by NEXT_PUBLIC_CHAIN_ID (default 84532 = Base Sepolia). Must match the backend's CHAIN_ID. */
+const CHAINS: Record<number, Chain> = { [baseSepolia.id]: baseSepolia, [base.id]: base, [sepolia.id]: sepolia, [foundry.id]: foundry }
+export const CHAIN: Chain = CHAINS[Number(process.env.NEXT_PUBLIC_CHAIN_ID || baseSepolia.id)] ?? baseSepolia
 
 export const CONTRACT_ADDRESSES = {
   universityFactory: (process.env.NEXT_PUBLIC_REGISTRY_FACTORY_ADDRESS ??
@@ -9,9 +11,10 @@ export const CONTRACT_ADDRESSES = {
 } as const
 
 export const TRANSCRIPT_STATUS = {
-  0: "Active",
-  1: "Revoked",
-  2: "Amended",
+  0: "None",
+  1: "Active",
+  2: "Revoked",
+  3: "Superseded",
 } as const
 
 export type TranscriptStatus = keyof typeof TRANSCRIPT_STATUS

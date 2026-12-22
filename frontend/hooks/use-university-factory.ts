@@ -1,18 +1,22 @@
 "use client"
 
 import { useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi"
+import { useQuery } from "@tanstack/react-query"
 import { isAddress, type Address } from "viem"
 import { universityFactoryAbi, CONTRACT_ADDRESSES, CHAIN } from "@/lib/contracts"
+import { API_URL } from "@/lib/api"
 
 const factoryAddress = CONTRACT_ADDRESSES.universityFactory
 
+/** [totalUniversities, activeUniversities] from the backend index. */
 export function usePlatformStats() {
-  return useReadContract({
-    address: factoryAddress,
-    abi: universityFactoryAbi,
-    functionName: "getPlatformStats",
-    chainId: CHAIN.id,
-    query: { enabled: !!factoryAddress },
+  return useQuery({
+    queryKey: ["platform-stats"],
+    queryFn: async () => {
+      const r = await fetch(`${API_URL}/api/stats/platform`)
+      const d = await r.json()
+      return [BigInt(d.totalUniversities ?? 0), BigInt(d.activeUniversities ?? 0)] as const
+    },
   })
 }
 
@@ -43,18 +47,17 @@ export function useUniversity(universityId: bigint) {
     functionName: "getUniversity",
     args: [universityId],
     chainId: CHAIN.id,
-    query: { enabled: !!factoryAddress },
-  })
-}
-
-export function useActiveUniversities(offset: bigint, limit: bigint) {
-  return useReadContract({
-    address: factoryAddress,
-    abi: universityFactoryAbi,
-    functionName: "getActiveUniversities",
-    args: [offset, limit],
-    chainId: CHAIN.id,
-    query: { enabled: !!factoryAddress },
+    query: {
+      enabled: !!factoryAddress,
+      select: (u) => ({
+        name: u.name,
+        contractAddress: u.proxyAddress,
+        registrar: u.registrar,
+        universityAdmin: u.universityAdmin,
+        isActive: u.isActive,
+        deployedAt: u.deployedAt,
+      }),
+    },
   })
 }
 
@@ -69,16 +72,20 @@ export function useIsUniversityContract(address: Address) {
   })
 }
 
+/**
+ * Deploys a registry for an institution. `universityAdmin` controls the registry (adds/removes registrars, pauses);
+ * it should be an institution-controlled wallet. If omitted, the registrar wallet is used for both roles.
+ */
 export function useDeployUniversity() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
 
-  function deploy(universityName: string, registrar: Address) {
+  function deploy(universityName: string, registrar: Address, universityAdmin?: Address) {
     writeContract({
       address: factoryAddress,
       abi: universityFactoryAbi,
       functionName: "deployUniversityProxy",
-      args: [universityName, registrar],
+      args: [universityName, universityAdmin ?? registrar, registrar],
       chainId: CHAIN.id,
     })
   }
@@ -86,36 +93,27 @@ export function useDeployUniversity() {
   return { deploy, hash, isPending, isConfirming, isSuccess, error }
 }
 
-export function useDeactivateUniversity() {
+function useSetUniversityActive() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
-
-  function deactivate(universityId: bigint, reason: string) {
+  function set(universityId: bigint, isActive: boolean, reason: string) {
     writeContract({
       address: factoryAddress,
       abi: universityFactoryAbi,
-      functionName: "deactivateUniversity",
-      args: [universityId, reason],
+      functionName: "setUniversityActive",
+      args: [universityId, isActive, reason],
       chainId: CHAIN.id,
     })
   }
+  return { set, hash, isPending, isConfirming, isSuccess, error }
+}
 
-  return { deactivate, hash, isPending, isConfirming, isSuccess, error }
+export function useDeactivateUniversity() {
+  const h = useSetUniversityActive()
+  return { ...h, deactivate: (id: bigint, reason: string) => h.set(id, false, reason) }
 }
 
 export function useReactivateUniversity() {
-  const { writeContract, data: hash, isPending, error } = useWriteContract()
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
-
-  function reactivate(universityId: bigint) {
-    writeContract({
-      address: factoryAddress,
-      abi: universityFactoryAbi,
-      functionName: "reactivateUniversity",
-      args: [universityId],
-      chainId: CHAIN.id,
-    })
-  }
-
-  return { reactivate, hash, isPending, isConfirming, isSuccess, error }
+  const h = useSetUniversityActive()
+  return { ...h, reactivate: (id: bigint) => h.set(id, true, "Reactivated by platform administrator") }
 }

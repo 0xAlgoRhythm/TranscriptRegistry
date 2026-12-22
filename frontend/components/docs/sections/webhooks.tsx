@@ -29,7 +29,7 @@ export function DocsWebhooks() {
           <h4>Application Approved</h4>
           <p>
             <strong>Recipient:</strong> Student<br />
-            <strong>Trigger:</strong> Registrar clicks "Approve" (email or dashboard)<br />
+            <strong>Trigger:</strong> Registrar clicks &quot;Approve&quot; (email or dashboard)<br />
             <strong>Contains:</strong> Confirmation with link to student dashboard.
           </p>
         </div>
@@ -39,7 +39,7 @@ export function DocsWebhooks() {
           <h4>Application Rejected</h4>
           <p>
             <strong>Recipient:</strong> Student<br />
-            <strong>Trigger:</strong> Registrar clicks "Reject"<br />
+            <strong>Trigger:</strong> Registrar clicks &quot;Reject&quot;<br />
             <strong>Contains:</strong> Rejection notice with guidance to contact admin.
           </p>
         </div>
@@ -50,7 +50,7 @@ export function DocsWebhooks() {
           <p>
             <strong>Recipient:</strong> Student<br />
             <strong>Trigger:</strong> Student requests transcript and an active one exists on-chain<br />
-            <strong>Contains:</strong> Transcript details (name, major, GPA) with a "View Transcript" link.
+            <strong>Contains:</strong> Transcript details (name, major, GPA) with a &quot;View Transcript&quot; link.
           </p>
         </div>
 
@@ -60,7 +60,7 @@ export function DocsWebhooks() {
           <p>
             <strong>Recipient:</strong> Registrar<br />
             <strong>Trigger:</strong> Student requests transcript but none exists on-chain<br />
-            <strong>Contains:</strong> Student details with "Issue Transcript Now" button.
+            <strong>Contains:</strong> Student details with &quot;Issue Transcript Now&quot; button.
           </p>
         </div>
 

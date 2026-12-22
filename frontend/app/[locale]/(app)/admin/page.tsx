@@ -8,6 +8,7 @@ import { transcriptRegistryAbi, CHAIN } from "@/lib/contracts";
 import { useRoleStore } from "@/lib/stores/role-store";
 import { useWallets } from "@privy-io/react-auth";
 import { usePlatformStats, usePlatformAdmin, useUniversityCount, useUniversity, useDeployUniversity, useDeactivateUniversity, useReactivateUniversity } from "@/hooks/use-university-factory";
+import { REGISTRAR_ROLE } from "@/hooks/use-transcript-registry";
 import { StatCard } from "@/components/ui/stat-card";
 import { GlowCard } from "@/components/ui/glow-card";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -32,9 +33,8 @@ function ActivityLogs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-  const fetchLogs = async () => {
+  const loadLogs = async () => {
     try {
-      setLoading(true);
       const res = await fetch(`${API_URL}/api/logs`);
       if (res.ok) {
         const data = await res.json();
@@ -48,8 +48,15 @@ function ActivityLogs() {
       setLoading(false);
     }
   };
+  const fetchLogs = () => {
+    setLoading(true);
+    return loadLogs();
+  };
   React.useEffect(() => {
-    fetchLogs();
+    const loadInitialLogs = async () => {
+      await loadLogs();
+    };
+    loadInitialLogs();
   }, []);
   return <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -311,13 +318,12 @@ function PendingGovernanceApprovals() {
     writeContractAsync
   } = useWriteContract();
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-  const fetchRequests = async () => {
+  const loadRequests = async () => {
     try {
-      setLoading(true);
       const res = await fetch(`${API_URL}/api/governance/requests`);
       if (res.ok) {
         const data = await res.json();
-        setRequests(data.filter((r: any) => r.status === "pending"));
+        setRequests(data.filter((r: GovernanceRequest) => r.status === "pending"));
       } else {
         setError("Failed to fetch pending requests.");
       }
@@ -327,21 +333,29 @@ function PendingGovernanceApprovals() {
       setLoading(false);
     }
   };
+  const fetchRequests = () => {
+    setLoading(true);
+    return loadRequests();
+  };
   React.useEffect(() => {
-    fetchRequests();
+    const loadInitialRequests = async () => {
+      await loadRequests();
+    };
+    loadInitialRequests();
   }, []);
   const handleApprove = async (req: GovernanceRequest) => {
     try {
       setProcessingId(req.id);
 
-      // If it is a wallet update, we must execute the on-chain txn
+      // v2: registrar changes are made by the INSTITUTION's admin (DEFAULT_ADMIN_ROLE on its registry), not by the
+      // platform owner. This call succeeds only if the connected wallet is that institution admin; otherwise it reverts.
       if (req.type === "wallet") {
-        console.log("Signing wallet update on-chain for registry:", req.contractAddr);
+        console.log("Granting REGISTRAR_ROLE on registry:", req.contractAddr);
         const hash = await writeContractAsync({
           address: req.contractAddr as Address,
           abi: transcriptRegistryAbi,
-          functionName: "updateRegistrar",
-          args: [req.newValue as Address],
+          functionName: "grantRole",
+          args: [REGISTRAR_ROLE, req.newValue as Address],
           chainId: CHAIN.id
         });
         console.log("On-chain update registrar txn submitted:", hash);
@@ -356,9 +370,9 @@ function PendingGovernanceApprovals() {
       } else {
         alert("Failed to approve request in database.");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert(err.message || "Action failed.");
+      alert((err instanceof Error ? err.message : "") || "Action failed.");
     } finally {
       setProcessingId(null);
     }
@@ -374,9 +388,9 @@ function PendingGovernanceApprovals() {
       } else {
         alert("Failed to reject request.");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert(err.message || "Action failed.");
+      alert((err instanceof Error ? err.message : "") || "Action failed.");
     } finally {
       setProcessingId(null);
     }

@@ -34,7 +34,7 @@ export function DocsQuickstart() {
             <h3>Verify a Transcript by Record ID (Public)</h3>
             <p>
               This is the simplest integration — just call the public verify
-              endpoint with the transcript's record ID (a 66-character{" "}
+              endpoint with the transcript&apos;s record ID (a 66-character{" "}
               <code>0x</code> hash from the blockchain).
             </p>
             <CodeBlock

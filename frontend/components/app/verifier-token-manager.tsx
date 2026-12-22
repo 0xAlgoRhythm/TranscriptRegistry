@@ -35,18 +35,30 @@ export function VerifierTokenManager({ role }: VerifierTokenManagerProps) {
 
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"
 
+  const [tokensFetchedAt, setTokensFetchedAt] = useState(0)
+  const [tokenQuery, setTokenQuery] = useState({ address, role })
+  if (tokenQuery.address !== address || tokenQuery.role !== role) {
+    setTokenQuery({ address, role })
+    if (address) setLoading(true)
+  }
+
+  const requestTokens = async (issuerAddress: string): Promise<VerifierToken[] | null> => {
+    const res = await fetch(`${API_URL}/api/tokens?issuerAddress=${issuerAddress.toLowerCase()}&role=${role}`, {
+      headers: {
+        Authorization: "Bearer credaxis-registrar"
+      }
+    })
+    return res.ok ? res.json() : null
+  }
+
   const fetchTokens = async () => {
     if (!address) return
     try {
       setLoading(true)
-      const res = await fetch(`${API_URL}/api/tokens?issuerAddress=${address.toLowerCase()}&role=${role}`, {
-        headers: {
-          Authorization: "Bearer credaxis-registrar"
-        }
-      })
-      if (res.ok) {
-        const data = await res.json()
+      const data = await requestTokens(address)
+      if (data) {
         setTokens(data)
+        setTokensFetchedAt(Date.now())
       }
     } catch (err) {
       console.error("Failed to load tokens:", err)
@@ -56,7 +68,21 @@ export function VerifierTokenManager({ role }: VerifierTokenManagerProps) {
   }
 
   useEffect(() => {
-    fetchTokens()
+    if (!address) return
+    const loadTokensForIssuer = async () => {
+      try {
+        const data = await requestTokens(address)
+        if (data) {
+          setTokens(data)
+          setTokensFetchedAt(Date.now())
+        }
+      } catch (err) {
+        console.error("Failed to load tokens:", err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadTokensForIssuer()
   }, [address, role])
 
   const handleIssue = async (e: React.FormEvent) => {
@@ -226,7 +252,7 @@ export function VerifierTokenManager({ role }: VerifierTokenManagerProps) {
                 </div>
 
                 {tokens.map((tok) => {
-                  const isExpired = tok.expiresAt ? new Date(tok.expiresAt).getTime() < Date.now() : false
+                  const isExpired = tok.expiresAt ? new Date(tok.expiresAt).getTime() < tokensFetchedAt : false
                   const status = !tok.isActive ? "revoked" : isExpired ? "expired" : "active"
                   const displayToken = `${tok.token.slice(0, 5)}...${tok.token.slice(-5)}`
 
