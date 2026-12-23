@@ -1,0 +1,358 @@
+{
+  "pbtResults": {
+    "3.2 Write a property test for Property 1: metadata-only changes are accepted": {
+      "status": "passed",
+      "lastRunTimestamp": 1798022621518
+    },
+    "3.3 Write a property test for Property 2: changes outside digests or length changes are rejected": {
+      "status": "passed",
+      "lastRunTimestamp": 1798022810271
+    },
+    "3.4 Write a property test for Property 3: comparison is symmetric and reflexive": {
+      "status": "passed",
+      "lastRunTimestamp": 1798023263579
+    }
+  },
+  "executionHistory": {
+    "1.1 Write `v2-inputs/tests/explore-gas-limit.ps1`": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021480864
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021526896
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021575388
+      }
+    ],
+    "1.2 Run the exploration test with the reference forge (1.7.1) and confirm it fails": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021481424
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021581375
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022000526
+      }
+    ],
+    "2.1 Write `v2-inputs/tests/preserve-checks.ps1` using the reference forge": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021482078
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022004364
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022053303
+      }
+    ],
+    "2.2 Run the preservation checks on the unfixed code and confirm they pass": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021482701
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022057389
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022423063
+      }
+    ],
+    "3.1 Implement `scripts/compare-bytecode.py`": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021483828
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022432669
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022507254
+      }
+    ],
+    "3.2 Write a property test for Property 1: metadata-only changes are accepted": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021484282
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022513378
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022635221
+      }
+    ],
+    "3.3 Write a property test for Property 2: changes outside digests or length changes are rejected": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021484590
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022639785
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022825438
+      }
+    ],
+    "3.4 Write a property test for Property 3: comparison is symmetric and reflexive": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021484804
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022849895
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798023278745
+      }
+    ],
+    "3.5 Write example tests for the real Foundry builds": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021485152
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798023283170
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798023339638
+      }
+    ],
+    "4.1 Create `v2-inputs/deploy-v2.functions.ps1`": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021486433
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798023345470
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024080529
+      }
+    ],
+    "4.2 Wire the functions into `v2-inputs/deploy-v2.ps1`": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021488259
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024087601
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024272762
+      }
+    ],
+    "4.3 Write example tests for the failure handling: `v2-inputs/tests/failure-handling.ps1`": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021488502
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024276521
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024345725
+      }
+    ],
+    "5.1 Update the README \"Deploy and verify v2\" section": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021489161
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024349949
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024388621
+      }
+    ],
+    "5.2 Add a gas-cost note to the \"v2 on-chain deployment\" section of `docs/evidence/README.md`": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021491855
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024396747
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024584050
+      }
+    ],
+    "6.1 Run the exploration test with the deploy forge (1.10.1) and confirm it now passes": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021492146
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024593086
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798025708280
+      }
+    ],
+    "6.2 Re-run the preservation checks and the failure-handling tests, and confirm both pass": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021503375
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798025713482
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798027348023
+      }
+    ],
+    "6.3 Run `deploy-v2.ps1 -DryRun` against Sepolia": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021504584
+      },
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798027356744
+      }
+    ],
+    "7.1 Commit `scripts/compare-bytecode.py`, `scripts/requirements-dev.txt`, `scripts/test/`, `README.md` and `docs/evidence/README.md` on a branch, open a PR, wait for all CI checks, and merge with a merge commit": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021507450
+      }
+    ],
+    "8.1 The user runs `powershell -ExecutionPolicy Bypass -File C:\\Users\\user\\Desktop\\v2-inputs\\deploy-v2.ps1` and enters the `btcvs-v2-owner` password": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021511054
+      }
+    ],
+    "8.2 Record the deployment in the repository": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798021511805
+      }
+    ],
+    "1. Write the bug exploration test (must fail on the unfixed toolchain)": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022000838
+      }
+    ],
+    "2. Write preservation checks (must pass on the unfixed code)": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798022423235
+      }
+    ],
+    "3. Implement and test the bytecode comparison helper": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798023339762
+      }
+    ],
+    "4. Implement the fix in the deployment wrapper": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024346022
+      }
+    ],
+    "5. Update documentation": [
+      {
+        "executionId": "783a3369-0757-46b1-ad88-c4ae9c94746a",
+        "chatSessionId": "sess_d5956a7d-6c2b-4158-a603-e650bea856b1",
+        "timestamp": 1798024584428
+      }
+    ]
+  }
+}
