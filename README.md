@@ -16,6 +16,10 @@ Version 2 is a security and privacy rework of the version described in the autho
 | **v2** | [`v2.0.0`](https://github.com/0xAlgoRhythm/TranscriptRegistry/releases/tag/v2.0.0) | current (`main`) | to be deployed (see below) | Privacy and trust rework described in the manuscript |
 | **v1** | [`v1.0.0`](https://github.com/0xAlgoRhythm/TranscriptRegistry/releases/tag/v1.0.0) | archived | Ethereum Sepolia | Original system from the 2026 thesis (source commit `e7e1ebf`) |
 
+Archived on Zenodo. Cite all versions with [10.5281/zenodo.25551513](https://doi.org/10.5281/zenodo.25551513),
+v2.0.0 with [10.5281/zenodo.25551538](https://doi.org/10.5281/zenodo.25551538), and v1.0.0 with
+[10.5281/zenodo.25551514](https://doi.org/10.5281/zenodo.25551514).
+
 To browse or build v1: `git checkout v1.0.0 && git submodule update --init --recursive`. v1 documents are kept in
 `docs/archive/v1/`. Raw output of every test, coverage run, static analysis and gas measurement for both
 versions is in [`docs/evidence/`](docs/evidence/README.md).
