@@ -63,6 +63,19 @@ v2 is a new deployment (new storage layout); it is not an upgrade of the v1 cont
 - Dependency updates within the current major versions; unused backend dependencies removed.
 - One-off v1 scripts, tracked build output and v1 broadcast runs removed; v1 documents moved to `docs/archive/v1/`.
 - Added `LICENSE` (MIT), `SECURITY.md`, `CONTRIBUTING.md`, `CITATION.cff`, `.editorconfig`, `.gitattributes`.
+- nodemailer upgraded 8 → 10 (clears the high-severity advisories); Next.js 16.1.6 → 16.5.0; Tailwind CSS 4.3.5;
+  the frontend now needs Node.js 22.12 or later.
+- Admin UI allowlists read from `NEXT_PUBLIC_ADMIN_EMAILS` / `NEXT_PUBLIC_ADMIN_WALLETS` instead of hardcoded
+  addresses; server logs no longer contain emails or names.
+- `.claude/` and the stale `bun.lock` are no longer tracked.
+- `docs/evidence/` holds the raw output of every test, coverage run, Slither run, end-to-end run and gas benchmark
+  for v1 and v2, with checksums.
+
+## [1.0.0] — v1, original system (source commit `e7e1ebf`)
+
+The system described in the authors' 2026 undergraduate thesis, deployed on Ethereum Sepolia (factory
+`0x3828Ddf3dC3bdB4f9F838e498e4B5536bb74230e`). Tagged retrospectively as `v1.0.0` at commit `e7e1ebf`, the last
+commit before the v2 rework. The entries below are the v1 development history.
 
 
 ## [2026-06-11] — Privy Auth Edge Case Fix
