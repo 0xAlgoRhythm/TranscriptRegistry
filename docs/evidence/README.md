@@ -28,7 +28,7 @@ forge-std `1801b05`, openzeppelin-contracts `fcbae53`, openzeppelin-contracts-up
 | Gas benchmark (39 transactions, local EVM) | published receipts in `analysis/raw/` | re-run reproduces 22 of 23 rows exactly; see below |
 | Dependency audit, backend | n/a | 0 critical, 0 high, 1 moderate, 2 low |
 | Dependency audit, MCP server | n/a | 0 critical, 0 high, 0 moderate, 1 low |
-| Dependency audit, frontend | n/a | 2 critical, 38 high (build-time and transitive; see below) |
+| Dependency audit, frontend | n/a | 0 vulnerabilities after the fix in PR #18; 2 critical / 38 high in the v2.0.0 archive (see below) |
 
 The v1 suite is larger because v1 contained four contracts (two of them legacy, non-upgradeable) plus `Counter`.
 v2 removed those, so the counts measure different code and should not be compared directly.
@@ -50,7 +50,8 @@ v2 removed those, so the counts measure different code and should not be compare
 | `benchmark-forge-script.txt` | `forge script script/Benchmark.s.sol:Benchmark --broadcast --slow` on Anvil | 39 transactions, all succeeded |
 | `benchmark_v2_receipts_rerun.json` | receipts from that run | raw `gasUsed` per transaction |
 | `gas_results_rerun.csv`, `gas_summary_stdout.txt` | `python analysis/gas_summary.py ...` | compare with `analysis/gas_results.csv` |
-| `audit-backend.json`, `audit-frontend.json`, `audit-mcp.json` | `pnpm audit --json` / `npm audit --json` | dependency advisories |
+| `audit-backend.json`, `audit-frontend.json`, `audit-mcp.json` | `pnpm audit --json` / `npm audit --json` | dependency advisories at v2.0.0 |
+| `audit-frontend-after-fix.json` | `pnpm audit --json` after PR #18 | 0 vulnerabilities |
 
 ### The 56 contract tests
 
@@ -189,9 +190,18 @@ the exact source that was deployed.
 Not deployed yet. See the "Deploy and verify v2" section of the top-level README. When it is deployed, its
 addresses and Sourcify links belong in this section.
 
-## Frontend audit: what remains and why
+## Frontend audit
 
-Every finding is in a transitive dependency. Most come in through `shadcn`, whose CLI pulls in
+**After the fix (`v2/audit-frontend-after-fix.json`): 0 vulnerabilities at every severity.** The fix moved Next.js to
+16.5.3, updated the direct dependencies within their majors, and added `pnpm` overrides in
+`frontend/pnpm-workspace.yaml`. Each override moves a vulnerable transitive package to its patched release and stays
+within one major: es-toolkit `^1.53.1`, minimatch `^11.0.8`, semver `^7.8.6`, ws `^8.23.0`, zod `^4.6.6`. zod 3 has
+no patched release, so packages that asked for zod 3 now get zod 4. The only one that runs in the browser,
+`@reown/appkit-wallet`, was checked: its 81 zod schemas load and validate under zod 4.6.7. minimatch 11 reaches
+build tools only (ts-morph through the shadcn CLI, typescript-eslint).
+
+**In the v2.0.0 archive (`v2/audit-frontend.json`): 2 critical, 38 high.** Every finding there is in a transitive
+dependency. Most come in through `shadcn`, whose CLI pulls in
 `@modelcontextprotocol/sdk`, `express`, `ts-morph` and `cosmiconfig`; the app imports only its stylesheet
 (`shadcn/tailwind.css`). Others come through wallet SDKs (`@privy-io/react-auth` → WalletConnect, `ws`) and
 `jspdf` → `dompurify`. The two critical advisories are `proxy-addr` (through shadcn → express) and `cross-spawn`
