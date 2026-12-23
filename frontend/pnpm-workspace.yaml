@@ -1,0 +1,12 @@
+# Security overrides for transitive dependencies (from `pnpm audit --fix`, bounded to one major each).
+# Review these when the direct dependencies that pull them in are upgraded; remove an entry once
+# every dependent already requires a patched version.
+#
+# zod 3 has no patched release; zod 4 was checked against @reown/appkit-wallet's 81 schemas.
+# minimatch 10 -> 11 affects build tools only (ts-morph via the shadcn CLI, typescript-eslint).
+overrides:
+  es-toolkit@>=1.26.0 <1.53.1: ^1.53.1
+  minimatch@>=7.0.0 <=11.0.7: ^11.0.8
+  semver@>=7.0.0 <7.8.6: ^7.8.6
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  zod@<4.6.6: ^4.6.6
