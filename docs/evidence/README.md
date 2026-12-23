@@ -187,6 +187,16 @@ the exact source that was deployed.
 
 ### v2 on-chain deployment
 
+**Gas on Sepolia differs from the published figures.** The transaction-cost figures above come from a local EVM
+with the `cancun` rules (Foundry 1.7.1). Sepolia now uses a gas schedule that prices contract creation much higher.
+On 23 December 2026, Sepolia's `eth_estimateGas` returned 12,876,829 for the implementation creation (local:
+1,820,987) and about 10.3 million for the factory creation (local: 1,500,291). Foundry 1.10.1's dry run of the
+whole deployment came to 37,489,142 gas. A deployment attempt with Foundry 1.7.1 ran out of gas on its first
+transaction (`0xab9722332f30e38ef94b18d93aac456c6058e4bf0ca49cab4f9218c10819b19d`, block 12395582) and deployed
+nothing. Live deployments therefore use Foundry 1.10.1. Its build of the release contracts was compared byte for
+byte with the 1.7.1 build: the registry is identical, and the factory differs only in 96 bytes, all inside its
+three metadata digests (`scripts/compare-bytecode.py`). The published local measurements are unaffected.
+
 Not deployed yet. See the "Deploy and verify v2" section of the top-level README. When it is deployed, its
 addresses and Sourcify links belong in this section.
 

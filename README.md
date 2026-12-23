@@ -104,18 +104,35 @@ for the frontend):
 
 ### Deploy and verify v2 next to v1 (Ethereum Sepolia)
 
-Deploy from a clean checkout of the `v2.0.0` tag so the verified source matches the release. Keep the deployer
-key in a Foundry keystore instead of a plain `.env` file:
+**Use Foundry 1.10.1 or later for live deployments.** Sepolia's current gas schedule makes contract creation about
+7 times more expensive than Foundry 1.7.1 simulates. For example, the implementation creation costs 12,876,829 gas
+on Sepolia, while 1.7.1 estimates 1,820,987, so 1.7.1's gas limits make the deployment run out of gas. CI and
+`docs/evidence/` stay on 1.7.1, because that version produced the published local measurements.
+
+Deploy from a clean checkout of `main`, whose contract sources are identical to the `v2.0.0` release. Its deploy
+script supports a keystore signer. Keep the deployer key in a Foundry keystore, not a plain `.env` file. Foundry
+loads `.env` from the working directory, so run these commands where there is none:
 
 ```bash
-git checkout v2.0.0 && git submodule update --init --recursive
+git checkout main && git submodule update --init --recursive
+git diff --exit-code v2.0.0 -- src lib foundry.toml       # must print nothing: same contracts as the release
+forge --version                                           # 1.10.1 or later
+# Optional: confirm this Foundry builds the release code (only metadata digests may differ from the 1.7.1 build)
+~/.foundry/v171/forge inspect UniversityFactoryBeacon bytecode > /tmp/ref.hex
+forge inspect UniversityFactoryBeacon bytecode > /tmp/dep.hex
+python scripts/compare-bytecode.py /tmp/ref.hex /tmp/dep.hex   # exit 0 = release code
 cast wallet import btcvs-deployer --interactive          # paste the key once; stored encrypted
 export PILOT_REGISTRAR=0x<registrar wallet>               # optional: creates three "Institution A/B/C (pilot)" registries
+forge script script/DeployBeacon.s.sol:DeployBeacon --rpc-url https://ethereum-sepolia-rpc.publicnode.com \
+  --sender 0x<deployer address>                           # dry run first: sends nothing
 forge script script/DeployBeacon.s.sol:DeployBeacon \
   --rpc-url https://ethereum-sepolia-rpc.publicnode.com \
   --account btcvs-deployer --sender 0x<deployer address> \
   --broadcast --slow --verify --verifier sourcify
 ```
+
+`scripts/compare-bytecode.py` exits 0 when two bytecodes differ only inside Solidity metadata digests. Its tests
+run with `pip install -r scripts/requirements-dev.txt && python -m pytest scripts/test`.
 
 The script prints the implementation, factory and beacon addresses. Record them in `docs/evidence/README.md`
 ("v2 on-chain deployment"). Then confirm each one is verified:
