@@ -4,6 +4,18 @@ title: "BTCVS v2: blockchain transcript verification system"
 type: software
 version: 2.0.0
 license: MIT
+date-released: 2026-12-23
+doi: 10.5281/zenodo.25551538
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25551513
+    description: "Concept DOI: all versions of BTCVS"
+  - type: doi
+    value: 10.5281/zenodo.25551538
+    description: "BTCVS v2.0.0"
+  - type: doi
+    value: 10.5281/zenodo.25551514
+    description: "BTCVS v1.0.0 (original system)"
 repository-code: "https://github.com/0xAlgoRhythm/TranscriptRegistry"
 authors:
   - given-names: John

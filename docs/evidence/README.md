@@ -6,8 +6,10 @@ from the run recorded on 22 December 2026. The commands are listed so anyone can
 
 | Version | Git tag | Source commit | What it is |
 | --- | --- | --- | --- |
-| v1 | `v1.0.0` | `e7e1ebf` | Original system described in the 2026 thesis (Ethereum Sepolia) |
-| v2 | `v2.0.0` | merge of PR #15 | Privacy and trust rework described in the manuscript |
+| v1 | `v1.0.0` ([10.5281/zenodo.25551514](https://doi.org/10.5281/zenodo.25551514)) | `e7e1ebf` | Original system described in the 2026 thesis (Ethereum Sepolia) |
+| v2 | `v2.0.0` ([10.5281/zenodo.25551538](https://doi.org/10.5281/zenodo.25551538)) | `fd024f2` (merge of PRs #15 and #16) | Privacy and trust rework described in the manuscript |
+
+All versions: [10.5281/zenodo.25551513](https://doi.org/10.5281/zenodo.25551513).
 
 Toolchain for both: Foundry `forge 1.7.1` (the version pinned in CI), solc 0.8.24, optimizer on (200 runs),
 EVM `cancun`; Node.js 22; PostgreSQL 16; Slither 0.11.3. Library pins are identical in v1 and v2:
