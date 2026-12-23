@@ -1,0 +1,150 @@
+Warning: optimizer settings and `viaIR` have been disabled for accurate coverage reports.
+If you encounter "stack too deep" errors, consider using `--ir-minimum` which enables `viaIR` with minimum optimization resolving most of the errors.
+See more: https://book.getfoundry.sh/guides/best-practices/stack-too-deep
+Compiling 50 files with Solc 0.8.24
+Solc 0.8.24 finished in 32.60s
+Compiler run successful!
+Analysing contracts...
+Running tests...
+
+Ran 3 tests for test/TranscriptRegistry.t.sol:RegistryInitTest
+[PASS] test_cannotReinitialize() (gas: 22989)
+[PASS] test_implementationLocked() (gas: 23657)
+[PASS] test_initialState() (gas: 61411)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 35.42ms (18.08ms CPU time)
+
+Ran 7 tests for test/TranscriptRegistry.t.sol:RegistryEdgeTest
+[PASS] test_computeRecordId_isRegistrySpecific() (gas: 15576)
+[PASS] test_getBatch_andCounts() (gas: 86158)
+[PASS] test_initialize_rejectsZeroInputs() (gas: 2372113)
+[PASS] test_pausedBlocksBatchAndAnchor() (gas: 64098)
+[PASS] test_revokeLeaf_unknownBatch() (gas: 26889)
+[PASS] test_supersede_cannotReuseSameDocument() (gas: 141264)
+[PASS] test_supersede_requiresActive() (gas: 162234)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 257.46ms (180.00ms CPU time)
+
+Ran 6 tests for test/TranscriptRegistry.t.sol:RegistryMerkleTest
+[PASS] test_anchorAndVerifyEveryLeaf() (gas: 152763)
+[PASS] test_anchor_validation() (gas: 59258)
+[PASS] test_duplicateRootRejected() (gas: 81546)
+[PASS] test_revokeLeaf_badProof() (gas: 89376)
+[PASS] test_revokeSingleLeaf() (gas: 160199)
+[PASS] test_wrongProofOrDataFails() (gas: 116430)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 289.44ms (26.27ms CPU time)
+
+Ran 9 tests for test/TranscriptRegistry.t.sol:RegistryIssueTest
+[PASS] test_additionalRegistrarGrantedByInstitution() (gas: 169565)
+[PASS] test_batchRegister() (gas: 300359)
+[PASS] test_batchRegister_atomicOnDuplicate() (gas: 129465)
+[PASS] test_batchRegister_lengthMismatch() (gas: 30738)
+[PASS] test_platformCannotGrantRegistrar() (gas: 27677)
+[PASS] test_register_onlyRegistrar() (gas: 39154)
+[PASS] test_register_rejectsDuplicateDocument() (gas: 139786)
+[PASS] test_register_rejectsZeroAndEmpty() (gas: 74436)
+[PASS] test_register_storesRecordAndEmits() (gas: 150707)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 335.18ms (225.15ms CPU time)
+
+Ran 1 test for test/TranscriptRegistry.t.sol:RegistryUpgradeTest
+[PASS] test_upgradePreservesStateForAllInstitutions() (gas: 3373148)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 257.24ms (235.18ms CPU time)
+
+Ran 3 tests for test/TranscriptRegistry.t.sol:RegistryFuzzTest
+[PASS] testFuzz_otherDocumentsNeverVerify(bytes32,bytes32) (runs: 256, μ: 146438, ~: 146438)
+[PASS] testFuzz_registerThenVerify(bytes32,address,bytes32) (runs: 256, μ: 140562, ~: 140562)
+[PASS] testFuzz_strangersCannotIssue(address) (runs: 256, μ: 36343, ~: 36343)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 920.46ms (2.12s CPU time)
+
+Ran 11 tests for test/TranscriptRegistry.t.sol:RegistryLifecycleTest
+[PASS] test_isHolder() (gas: 152416)
+[PASS] test_pauseBlocksIssuanceButNotVerification() (gas: 241940)
+[PASS] test_pause_onlyAdmin() (gas: 22078)
+[PASS] test_revoke() (gas: 148311)
+[PASS] test_revoke_onlyRegistrar() (gas: 140014)
+[PASS] test_revoke_twiceFails() (gas: 145910)
+[PASS] test_revoke_unknown() (gas: 26125)
+[PASS] test_supersede_linksOldToNew() (gas: 254284)
+[PASS] test_tamperedDocumentDoesNotVerify() (gas: 146924)
+[PASS] test_verifyDocument_anyoneCanCall() (gas: 142986)
+[PASS] test_verifyDocument_unknownIsNone() (gas: 27450)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 15.79s (58.17ms CPU time)
+
+Ran 13 tests for test/UniversityFactoryBeacon.t.sol:FactoryTest
+[PASS] testFuzz_deployManyNames(string) (runs: 256, μ: 458739, ~: 416132)
+[PASS] test_constructor() (gas: 23793)
+[PASS] test_constructor_rejectsNonContractImplementation() (gas: 72967)
+[PASS] test_deploy_onlyOwner() (gas: 20362)
+[PASS] test_deploy_recordsAndInitialises() (gas: 428876)
+[PASS] test_deploy_validation() (gas: 33915)
+[PASS] test_proxiesAreIndependent() (gas: 898651)
+[PASS] test_setUniversityActive() (gas: 429494)
+[PASS] test_twoStepOwnership() (gas: 35078)
+[PASS] test_unknownLookups() (gas: 22217)
+[PASS] test_upgrade_emits() (gas: 2729635)
+[PASS] test_upgrade_onlyOwner() (gas: 2709404)
+[PASS] test_upgrade_rejectsNonContract() (gas: 27550)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 16.03s (1.94s CPU time)
+
+Ran 3 tests for test/Invariant.t.sol:RegistryInvariantTest
+[PASS] invariant_everyRecordVerifiesByItsDocument() (runs: 256, calls: 3840, reverts: 0)
+
+╭----------+---------------+-------+---------+----------╮
+| Contract | Selector      | Calls | Reverts | Discards |
++=======================================================+
+| Handler  | issue         | 909   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | outsiderIssue | 969   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | revoke        | 985   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | supersede     | 977   | 0       | 0        |
+╰----------+---------------+-------+---------+----------╯
+
+[PASS] invariant_onlyRegistrarIssues() (runs: 256, calls: 3840, reverts: 0)
+
+╭----------+---------------+-------+---------+----------╮
+| Contract | Selector      | Calls | Reverts | Discards |
++=======================================================+
+| Handler  | issue         | 909   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | outsiderIssue | 969   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | revoke        | 985   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | supersede     | 977   | 0       | 0        |
+╰----------+---------------+-------+---------+----------╯
+
+[PASS] invariant_recordCountMatchesIssued() (runs: 256, calls: 3840, reverts: 0)
+
+╭----------+---------------+-------+---------+----------╮
+| Contract | Selector      | Calls | Reverts | Discards |
++=======================================================+
+| Handler  | issue         | 909   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | outsiderIssue | 969   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | revoke        | 985   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | supersede     | 977   | 0       | 0        |
+╰----------+---------------+-------+---------+----------╯
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 28.58s (53.07s CPU time)
+
+Ran 9 test suites in 29.77s (62.50s CPU time): 56 tests passed, 0 failed, 0 skipped (56 total tests)
+
+╭---------------------------------------+------------------+------------------+----------------+-----------------╮
+| File                                  | % Lines          | % Statements     | % Branches     | % Funcs         |
++================================================================================================================+
+| script/Benchmark.s.sol                | 0.00% (0/39)     | 0.00% (0/59)     | 100.00% (0/0)  | 0.00% (0/2)     |
+|---------------------------------------+------------------+------------------+----------------+-----------------|
+| script/DeployBeacon.s.sol             | 0.00% (0/29)     | 0.00% (0/40)     | 0.00% (0/2)    | 0.00% (0/2)     |
+|---------------------------------------+------------------+------------------+----------------+-----------------|
+| src/TranscriptRegistryUpgradeable.sol | 100.00% (98/98)  | 98.20% (109/111) | 86.67% (13/15) | 100.00% (24/24) |
+|---------------------------------------+------------------+------------------+----------------+-----------------|
+| src/UniversityFactoryBeacon.sol       | 100.00% (34/34)  | 100.00% (37/37)  | 100.00% (6/6)  | 100.00% (8/8)   |
+|---------------------------------------+------------------+------------------+----------------+-----------------|
+| test/Invariant.t.sol                  | 90.91% (30/33)   | 93.75% (30/32)   | 100.00% (7/7)  | 83.33% (5/6)    |
+|---------------------------------------+------------------+------------------+----------------+-----------------|
+| test/TranscriptRegistry.t.sol         | 100.00% (15/15)  | 100.00% (13/13)  | 100.00% (0/0)  | 100.00% (5/5)   |
+|---------------------------------------+------------------+------------------+----------------+-----------------|
+| Total                                 | 71.37% (177/248) | 64.73% (189/292) | 86.67% (26/30) | 89.36% (42/47)  |
+╰---------------------------------------+------------------+------------------+----------------+-----------------╯

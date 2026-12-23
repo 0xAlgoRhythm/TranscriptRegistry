@@ -1,0 +1,23 @@
+operation,version,n,median,min,max,per_record,calldata_bytes,note
+Implementation deployment,v1,1,1629271,1629271,1629271,,7389,
+Factory deployment (incl. implementation + beacon),v1,1,3480463,3480463,3480463,,,
+Institution registry (BeaconProxy) deployment,v1,3,429842,427042,429842,,132,
+Register one transcript (one tx),v1,19,268403,268391,268403,,196,first registration excluded (cold counters)
+Grant verifier access (on-chain),v1,1,126022,126022,126022,,,
+Grant verifier access (on-chain),v1,1,126238,126238,126238,,,
+Verify a transcript,v1,1,67574,67574,67574,,,state-changing transaction in v1
+Revoke / change status,v1,1,41644,41644,41644,,,
+Upgrade all registries,v1,1,42693,42693,42693,,,
+Implementation deployment,v2,1,1820987,1820987,1820987,,8272,
+Factory deployment (incl. beacon),v2,1,1500267,1500267,1500267,,,
+Institution registry (BeaconProxy) deployment,v2,3,367404,367404,384504,,164,
+Register one transcript (one tx),v2,19,112204,112192,112204,,196,first registration excluded (cold counters)
+"Register 10 transcripts (one tx, per-record storage)",v2,1,775210,775210,775210,77521,2116,
+"Register 50 transcripts (one tx, per-record storage)",v2,1,3711845,3711845,3711845,74237,9796,
+"Register 100 transcripts (one tx, per-record storage)",v2,1,7383287,7383287,7383287,73833,19396,
+Anchor one Merkle root (any batch size),v2,5,66936,66936,84036,,196,per-record cost = this / batch size
+Revoke / change status,v2,1,41293,41293,41293,,,
+Supersede with corrected transcript,v2,1,143873,143873,143873,,,
+Revoke one transcript inside a Merkle batch,v2,1,62316,62316,62316,,,
+Upgrade all registries,v2,1,40412,40412,40412,,,
+Verify a transcript,v2,1,0,0,0,,,free read (eth_call); no transaction

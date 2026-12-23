@@ -1,0 +1,150 @@
+Compiling 74 files with Solc 0.8.24
+Solc 0.8.24 finished in 33.66s
+Compiler run successful with warnings:
+Warning (2072): Unused local variable.
+   --> test/UniversityFactoryBeacon.t.sol:135:12:
+    |
+135 |         (, address proxy1) = factory.deployUniversityProxy(uniName1, registrar1);
+    |            ^^^^^^^^^^^^^^
+
+Warning (2072): Unused local variable.
+   --> test/UniversityFactoryBeacon.t.sol:138:12:
+    |
+138 |         (, address proxy2) = factory.deployUniversityProxy(uniName2, registrar2);
+    |            ^^^^^^^^^^^^^^
+
+Warning (2072): Unused local variable.
+   --> test/UniversityFactoryBeacon.t.sol:140:9:
+    |
+140 |         address impl = factory.getImplementation();
+    |         ^^^^^^^^^^^^
+
+Warning (2018): Function state mutability can be restricted to view
+  --> test/TranscriptRegistry.t.sol:84:5:
+   |
+84 |     function test_Initialize_SetsCorrectValues() public {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+  --> test/TranscriptUpgradeable.t.sol:88:5:
+   |
+88 |     function test_Initialize_SetsCorrectValues() public {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+   --> test/TranscriptUpgradeable.t.sol:444:5:
+    |
+444 |     function test_Version_ReturnsCorrectVersion() public {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+  --> test/UniversityFactory.t.sol:49:5:
+   |
+49 |     function test_Constructor_SetsPlatformAdmin() public {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+  --> test/UniversityFactoryBeacon.t.sol:53:5:
+   |
+53 |     function test_Constructor_SetsPlatformAdmin() public {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+  --> test/UniversityFactoryBeacon.t.sol:58:5:
+   |
+58 |     function test_Constructor_DeploysImplementationAndBeacon() public {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+  --> test/UniversityFactoryBeacon.t.sol:64:5:
+   |
+64 |     function test_Constructor_BeaconOwnerIsFactory() public {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to view
+   --> test/UniversityFactoryBeacon.t.sol:342:5:
+    |
+342 |     function test_GetImplementation_ReturnsCorrectAddress() public {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+╭-------------------------------+------------------+-------------------+--------------------+---------------------╮
+| Contract                      | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++=================================================================================================================+
+| Address                       | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| BeaconProxy                   | 283              | 1,367             | 24,293             | 47,785              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| Bytes                         | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| Clones                        | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| Counter                       | 236              | 264               | 24,340             | 48,888              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| Create2                       | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| ERC1967Proxy                  | 163              | 937               | 24,413             | 48,215              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| ERC1967Utils                  | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| ERC721Utils                   | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| Errors                        | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| LowLevelCall                  | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| Math                          | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| Panic                         | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| SafeCast                      | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| SignedMath                    | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| StorageSlot                   | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| Strings                       | 85               | 135               | 24,491             | 49,017              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| TranscriptRegistry            | 11,294           | 11,521            | 13,282             | 37,631              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| TranscriptRegistryUpgradeable | 7,169            | 7,389             | 17,407             | 41,763              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| UniversityFactory             | 4,364            | 16,034            | 20,212             | 33,118              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| UniversityFactoryBeacon       | 7,043            | 15,858            | 17,533             | 33,294              |
+|-------------------------------+------------------+-------------------+--------------------+---------------------|
+| UpgradeableBeacon             | 644              | 1,057             | 23,932             | 48,095              |
+╰-------------------------------+------------------+-------------------+--------------------+---------------------╯
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src\TranscriptRegistryUpgradeable.sol:241:32
+    │
+241 │             access.isActive && block.timestamp < access.expiresAt,
+    │                                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src\TranscriptRegistry.sol:318:33
+    │
+318 │         if (!access.isActive || block.timestamp >= access.expiresAt) {
+    │                                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src\TranscriptRegistryUpgradeable.sol:286:35
+    │
+286 │         return access.isActive && block.timestamp < access.expiresAt;
+    │                                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src\TranscriptRegistry.sol:379:35
+    │
+379 │         return access.isActive && block.timestamp < access.expiresAt;
+    │                                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://book.getfoundry.sh/reference/forge/forge-lint#block-timestamp
+

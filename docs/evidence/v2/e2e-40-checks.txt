@@ -1,0 +1,42 @@
+PASS  contracts deployed to local chain  — factory 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+PASS  indexer mirrored 4 registries from UniversityDeployed events
+PASS  public university list exposes no registrar email
+PASS  CORS refuses an unknown origin
+PASS  CORS allows the configured frontend
+PASS  signup without authentication is refused  — status 401
+PASS  student signs up; wallet taken from identity, not body  — status 200
+PASS  approval without authentication is refused  — status 401
+PASS  a non-registrar cannot approve students  — status 403
+PASS  a registrar of another institution cannot approve this student  — status 403
+PASS  the student's own registrar approves  — status 200
+PASS  a registrar cannot list another registrar's students  — status 403
+PASS  student search is scoped to the registrar's institution
+PASS  upload without a valid file hash is refused (no random fallback)  — status 400
+PASS  a registrar cannot upload for another institution's registry  — status 403
+PASS  registrar uploads metadata  — status 200
+PASS  pinned content is ciphertext only (no name, ID, GPA)
+PASS  pin metadata carries no personal data
+PASS  holder commitment differs from the plain wallet hash (unlinkable)
+PASS  registrar registers on-chain with the returned commitment  — gas 129304
+PASS  public verification by record id: VERIFIED from the chain  — VERIFIED
+PASS  verification response contains no email or wallet
+PASS  QR reference resolves to the on-chain record  — VERIFIED
+PASS  tampered database row is detected (not reported verified)  — INTEGRITY_MISMATCH
+PASS  unreachable chain gives CHAIN_UNAVAILABLE, never VERIFIED  — CHAIN_UNAVAILABLE
+PASS  another user cannot read the transcript metadata  — status 403
+PASS  the holder can read their metadata; salt is never returned
+PASS  lookup by student ID without consent hides details
+PASS  only the holder can create a share link  — status 403
+PASS  holder's share link grants the verifier full details
+PASS  authorised verifier receives the transcript content
+PASS  revoked share link stops working  — status 403
+PASS  self-bind refuses a caller whose verified email does not match  — status 404
+PASS  self-bind succeeds for the verified owner  — status 200
+PASS  non-registrars cannot request registrar OTPs  — status 403
+PASS  OTP guessing is cut off (attempt limit / rate limit)  — 400,400,400,400,400,429
+PASS  stored OTP value is a 64-hex keyed hash, not the code
+PASS  revoked on-chain is reported REVOKED immediately (chain read, not index)  — REVOKED
+PASS  audit log is admin-only  — status 403
+PASS  platform admin can read the audit log  — status 200
+
+40/40 checks passed

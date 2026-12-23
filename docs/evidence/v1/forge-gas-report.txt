@@ -1,0 +1,392 @@
+No files changed, compilation skipped
+
+Ran 26 tests for test/UniversityFactory.t.sol:UniversityFactoryTest
+[PASS] test_CompleteWorkflow_DeployRegisterVerify() (gas: 896580)
+[PASS] test_Constructor_SetsPlatformAdmin() (gas: 15349)
+[PASS] test_DeactivateUniversity_RevertsIfAlreadyDeactivated() (gas: 599996)
+[PASS] test_DeactivateUniversity_RevertsIfDoesNotExist() (gas: 35494)
+[PASS] test_DeactivateUniversity_RevertsIfNotPlatformAdmin() (gas: 568154)
+[PASS] test_DeactivateUniversity_Success() (gas: 642046)
+[PASS] test_DeployUniversityContract_CreatesUniqueContracts() (gas: 950123)
+[PASS] test_DeployUniversityContract_DeploysWorkingRegistry() (gas: 592351)
+[PASS] test_DeployUniversityContract_IncrementsUniversityCount() (gas: 961569)
+[PASS] test_DeployUniversityContract_RevertsIfNotPlatformAdmin() (gas: 42816)
+[PASS] test_DeployUniversityContract_RevertsWithEmptyName() (gas: 35262)
+[PASS] test_DeployUniversityContract_RevertsWithZeroRegistrarAddress() (gas: 40757)
+[PASS] test_DeployUniversityContract_Success() (gas: 602910)
+[PASS] test_GetActiveUniversities_HandlesOutOfBounds() (gas: 549318)
+[PASS] test_GetActiveUniversities_ReturnsCorrectList() (gas: 2047966)
+[PASS] test_GetActiveUniversities_RevertsIfOffsetOutOfBounds() (gas: 547470)
+[PASS] test_GetActiveUniversities_WithPagination() (gas: 5276606)
+[PASS] test_GetPlatformStats_ReturnsCorrectCounts() (gas: 2707624)
+[PASS] test_GetUniversityIdByContract_ReturnsCorrectId() (gas: 547555)
+[PASS] test_GetUniversityIdByContract_RevertsIfNotUniversityContract() (gas: 10793)
+[PASS] test_GetUniversity_ReturnsCorrectInfo() (gas: 575488)
+[PASS] test_GetUniversity_RevertsIfDoesNotExist() (gas: 13366)
+[PASS] test_ReactivateUniversity_RevertsIfAlreadyActive() (gas: 569305)
+[PASS] test_ReactivateUniversity_RevertsIfDoesNotExist() (gas: 34291)
+[PASS] test_ReactivateUniversity_RevertsIfNotPlatformAdmin() (gas: 596649)
+[PASS] test_ReactivateUniversity_Success() (gas: 720388)
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 97.38ms (117.22ms CPU time)
+
+Ran 2 tests for test/Counter.t.sol:CounterTest
+[PASS] testFuzz_SetNumber(uint256) (runs: 256, μ: 51443, ~: 51675)
+[PASS] test_Increment() (gas: 51512)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 156.91ms (150.40ms CPU time)
+
+Ran 40 tests for test/TranscriptRegistry.t.sol:TranscriptRegistryTest
+[PASS] test_ActivateContract_RevertsIfNotAdmin() (gas: 61325)
+[PASS] test_ActivateContract_Success() (gas: 101496)
+[PASS] test_CheckAccess_ReturnsFalseIfExpired() (gas: 512949)
+[PASS] test_DeactivateContract_RevertsIfNotAdmin() (gas: 36840)
+[PASS] test_DeactivateContract_Success() (gas: 47738)
+[PASS] test_GetContractStats_ReturnsCorrectValues() (gas: 559954)
+[PASS] test_GetStudentTranscripts_ReturnsCorrectArray() (gas: 606219)
+[PASS] test_GetTranscript_RevertsIfDoesNotExist() (gas: 15788)
+[PASS] test_GetTranscript_Success() (gas: 379452)
+[PASS] test_GrantAccess_RevertsIfNotTranscriptOwner() (gas: 382907)
+[PASS] test_GrantAccess_RevertsIfTranscriptDoesNotExist() (gas: 40042)
+[PASS] test_GrantAccess_RevertsWithInvalidDuration() (gas: 407595)
+[PASS] test_GrantAccess_RevertsWithInvalidVerifierAddress() (gas: 376422)
+[PASS] test_GrantAccess_Success() (gas: 489530)
+[PASS] test_Initialize_CannotBeCalledTwice() (gas: 41347)
+[PASS] test_Initialize_RevertsWithZeroAdminAddress() (gas: 2709377)
+[PASS] test_Initialize_RevertsWithZeroRegistrarAddress() (gas: 2707387)
+[PASS] test_Initialize_SetsCorrectValues() (gas: 70804)
+[PASS] test_RegisterTranscript_AddsToStudentTranscriptsList() (gas: 593304)
+[PASS] test_RegisterTranscript_IncrementsCount() (gas: 616384)
+[PASS] test_RegisterTranscript_RevertsIfContractInactive() (gas: 74773)
+[PASS] test_RegisterTranscript_RevertsIfNotRegistrar() (gas: 48072)
+[PASS] test_RegisterTranscript_RevertsWithEmptyMetadataCID() (gas: 47522)
+[PASS] test_RegisterTranscript_RevertsWithInvalidFileHash() (gas: 47772)
+[PASS] test_RegisterTranscript_RevertsWithInvalidStudentHash() (gas: 47758)
+[PASS] test_RegisterTranscript_Success() (gas: 393988)
+[PASS] test_RevokeAccess_RevertsIfAccessNotGranted() (gas: 382956)
+[PASS] test_RevokeAccess_RevertsIfNotTranscriptOwner() (gas: 504570)
+[PASS] test_RevokeAccess_Success() (gas: 545476)
+[PASS] test_UpdateRegistrar_RevertsIfNotAdmin() (gas: 37171)
+[PASS] test_UpdateRegistrar_RevertsIfSameAsCurrentRegistrar() (gas: 41425)
+[PASS] test_UpdateRegistrar_RevertsWithZeroAddress() (gas: 37194)
+[PASS] test_UpdateRegistrar_Success() (gas: 53362)
+[PASS] test_UpdateTranscriptStatus_RevertsIfNotRegistrar() (gas: 379222)
+[PASS] test_UpdateTranscriptStatus_RevertsIfSameStatus() (gas: 379608)
+[PASS] test_UpdateTranscriptStatus_Success() (gas: 408621)
+[PASS] test_VerifyTranscript_ReturnsFalseForWrongHash() (gas: 516800)
+[PASS] test_VerifyTranscript_RevertsIfAccessDenied() (gas: 387416)
+[PASS] test_VerifyTranscript_RevertsIfAccessExpired() (gas: 509870)
+[PASS] test_VerifyTranscript_Success() (gas: 543314)
+Suite result: ok. 40 passed; 0 failed; 0 skipped; finished in 371.68ms (137.33ms CPU time)
+
+Ran 31 tests for test/UniversityFactoryBeacon.t.sol:UniversityFactoryBeaconTest
+[PASS] testFuzz_DeployUniversityProxy_DifferentNames(string) (runs: 256, μ: 503243, ~: 460183)
+[PASS] test_CompleteWorkflow_DeployRegisterVerify() (gas: 829355)
+[PASS] test_Constructor_BeaconOwnerIsFactory() (gas: 15345)
+[PASS] test_Constructor_DeploysImplementationAndBeacon() (gas: 35965)
+[PASS] test_Constructor_SetsPlatformAdmin() (gas: 17415)
+[PASS] test_DeactivateUniversity_RevertsIfAlreadyDeactivated() (gas: 594468)
+[PASS] test_DeactivateUniversity_RevertsIfDoesNotExist() (gas: 37599)
+[PASS] test_DeactivateUniversity_RevertsIfNotOwner() (gas: 563907)
+[PASS] test_DeactivateUniversity_Success() (gas: 689580)
+[PASS] test_DeployUniversityProxy_AllProxiesShareImplementation() (gas: 994516)
+[PASS] test_DeployUniversityProxy_CreatesUniqueProxies() (gas: 982001)
+[PASS] test_DeployUniversityProxy_DeploysWorkingRegistry() (gas: 622655)
+[PASS] test_DeployUniversityProxy_IncrementsUniversityCount() (gas: 993371)
+[PASS] test_DeployUniversityProxy_RevertsIfNotOwner() (gas: 44973)
+[PASS] test_DeployUniversityProxy_RevertsWithEmptyName() (gas: 37424)
+[PASS] test_DeployUniversityProxy_RevertsWithZeroRegistrarAddress() (gas: 43053)
+[PASS] test_DeployUniversityProxy_Success() (gas: 596735)
+[PASS] test_GetActiveUniversities_ReturnsCorrectList() (gas: 2235697)
+[PASS] test_GetImplementation_ReturnsCorrectAddress() (gas: 25923)
+[PASS] test_GetPlatformStats_ReturnsCorrectCounts() (gas: 2674105)
+[PASS] test_GetUniversityIdByProxy_ReturnsCorrectId() (gas: 541273)
+[PASS] test_GetUniversityIdByProxy_RevertsIfNotUniversityProxy() (gas: 10790)
+[PASS] test_GetUniversityVersion_ReturnsCorrectVersion() (gas: 557388)
+[PASS] test_GetUniversity_ReturnsCorrectInfo() (gas: 569325)
+[PASS] test_ReactivateUniversity_RevertsIfAlreadyActive() (gas: 565241)
+[PASS] test_ReactivateUniversity_RevertsIfNotOwner() (gas: 591110)
+[PASS] test_ReactivateUniversity_Success() (gas: 781875)
+[PASS] test_UpgradeImplementation_RevertsIfNotOwner() (gas: 1698002)
+[PASS] test_UpgradeImplementation_RevertsWithZeroAddress() (gas: 34487)
+[PASS] test_UpgradeImplementation_Success() (gas: 1752172)
+[PASS] test_UpgradeImplementation_UpdatesAllProxies() (gas: 3103701)
+Suite result: ok. 31 passed; 0 failed; 0 skipped; finished in 673.42ms (800.92ms CPU time)
+
+Ran 32 tests for test/TranscriptUpgradeable.t.sol:TranscriptRegistryUpgradeableTest
+[PASS] testFuzz_GrantAccess_DifferentDurations(uint256) (runs: 256, μ: 421879, ~: 421883)
+[PASS] testFuzz_RegisterTranscript_DifferentInputs(bytes32,string,bytes32) (runs: 256, μ: 293177, ~: 270680)
+[PASS] test_ActivateContract_Success() (gas: 110151)
+[PASS] test_CheckAccess_ReturnsFalseIfExpired() (gas: 449950)
+[PASS] test_CompleteWorkflow_RegisterGrantVerify() (gas: 550746)
+[PASS] test_DeactivateContract_Success() (gas: 54157)
+[PASS] test_GetContractStats_ReturnsCorrectValues() (gas: 499129)
+[PASS] test_GrantAccess_RevertsIfNotTranscriptOwner() (gas: 313714)
+[PASS] test_GrantAccess_RevertsWithInvalidDuration() (gas: 342702)
+[PASS] test_GrantAccess_RevertsWithInvalidVerifierAddress() (gas: 309174)
+[PASS] test_GrantAccess_Success() (gas: 424410)
+[PASS] test_Implementation_CannotBeInitialized() (gas: 37402)
+[PASS] test_Initialize_CannotBeCalledTwice() (gas: 42567)
+[PASS] test_Initialize_RevertsWithZeroAdminAddress() (gas: 1822748)
+[PASS] test_Initialize_RevertsWithZeroRegistrarAddress() (gas: 1822715)
+[PASS] test_Initialize_SetsCorrectValues() (gas: 98012)
+[PASS] test_RegisterTranscript_AddsToStudentTranscriptsList() (gas: 471491)
+[PASS] test_RegisterTranscript_RevertsIfContractInactive() (gas: 76687)
+[PASS] test_RegisterTranscript_RevertsIfNotRegistrar() (gas: 47841)
+[PASS] test_RegisterTranscript_RevertsWithEmptyMetadataCID() (gas: 47238)
+[PASS] test_RegisterTranscript_RevertsWithInvalidFileHash() (gas: 47604)
+[PASS] test_RegisterTranscript_RevertsWithInvalidStudentHash() (gas: 47496)
+[PASS] test_RegisterTranscript_Success() (gas: 326877)
+[PASS] test_RevokeAccess_RevertsIfNotTranscriptOwner() (gas: 439533)
+[PASS] test_RevokeAccess_Success() (gas: 484655)
+[PASS] test_UpdateRegistrar_RevertsIfNotAdmin() (gas: 39428)
+[PASS] test_UpdateRegistrar_Success() (gas: 57625)
+[PASS] test_UpdateTranscriptStatus_Success() (gas: 340402)
+[PASS] test_VerifyTranscript_ReturnsFalseForWrongHash() (gas: 453756)
+[PASS] test_VerifyTranscript_RevertsIfAccessDenied() (gas: 318097)
+[PASS] test_VerifyTranscript_Success() (gas: 480279)
+[PASS] test_Version_ReturnsCorrectVersion() (gas: 14784)
+Suite result: ok. 32 passed; 0 failed; 0 skipped; finished in 696.51ms (782.58ms CPU time)
+
+╭-------------------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------╮
+| lib/openzeppelin-contracts/contracts/proxy/ERC1967/ERC1967Proxy.sol:ERC1967Proxy Contract |                 |        |        |        |         |
++==================================================================================================================================================+
+| Deployment Cost                                                                           | Deployment Size |        |        |        |         |
+|-------------------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                                                    243810 |            1225 |        |        |        |         |
+|-------------------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                                                           |                 |        |        |        |         |
+|-------------------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| Function Name                                                                             | Min             | Avg    | Median | Max    | # Calls |
+|-------------------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| fallback                                                                                  |            5506 | 128018 | 122947 | 305310 |    1363 |
+╰-------------------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------╯
+
+╭----------------------------------------------------------------------------------------+-----------------+-------+--------+--------+---------╮
+| lib/openzeppelin-contracts/contracts/proxy/beacon/BeaconProxy.sol:BeaconProxy Contract |                 |       |        |        |         |
++==============================================================================================================================================+
+| Deployment Cost                                                                        | Deployment Size |       |        |        |         |
+|----------------------------------------------------------------------------------------+-----------------+-------+--------+--------+---------|
+|                                                                                      0 |            1655 |       |        |        |         |
+|----------------------------------------------------------------------------------------+-----------------+-------+--------+--------+---------|
+|                                                                                        |                 |       |        |        |         |
+|----------------------------------------------------------------------------------------+-----------------+-------+--------+--------+---------|
+| Function Name                                                                          | Min             | Avg   | Median | Max    | # Calls |
+|----------------------------------------------------------------------------------------+-----------------+-------+--------+--------+---------|
+| fallback                                                                               |            8572 | 24842 |  10349 | 240098 |      22 |
+╰----------------------------------------------------------------------------------------+-----------------+-------+--------+--------+---------╯
+
+╭----------------------------------------------------------------------------------------------------+-----------------+------+--------+------+---------╮
+| lib/openzeppelin-contracts/contracts/proxy/beacon/UpgradeableBeacon.sol:UpgradeableBeacon Contract |                 |      |        |      |         |
++=======================================================================================================================================================+
+| Deployment Cost                                                                                    | Deployment Size |      |        |      |         |
+|----------------------------------------------------------------------------------------------------+-----------------+------+--------+------+---------|
+|                                                                                                  0 |            1121 |      |        |      |         |
+|----------------------------------------------------------------------------------------------------+-----------------+------+--------+------+---------|
+|                                                                                                    |                 |      |        |      |         |
+|----------------------------------------------------------------------------------------------------+-----------------+------+--------+------+---------|
+| Function Name                                                                                      | Min             | Avg  | Median | Max  | # Calls |
+|----------------------------------------------------------------------------------------------------+-----------------+------+--------+------+---------|
+| implementation                                                                                     |             307 | 1358 |   2307 | 2307 |     607 |
+|----------------------------------------------------------------------------------------------------+-----------------+------+--------+------+---------|
+| owner                                                                                              |            2361 | 2361 |   2361 | 2361 |       1 |
+╰----------------------------------------------------------------------------------------------------+-----------------+------+--------+------+---------╯
+
+╭----------------------------------+-----------------+-------+--------+-------+---------╮
+| src/Counter.sol:Counter Contract |                 |       |        |       |         |
++=======================================================================================+
+| Deployment Cost                  | Deployment Size |       |        |       |         |
+|----------------------------------+-----------------+-------+--------+-------+---------|
+|                           104479 |             264 |       |        |       |         |
+|----------------------------------+-----------------+-------+--------+-------+---------|
+|                                  |                 |       |        |       |         |
+|----------------------------------+-----------------+-------+--------+-------+---------|
+| Function Name                    | Min             | Avg   | Median | Max   | # Calls |
+|----------------------------------+-----------------+-------+--------+-------+---------|
+| increment                        |           43401 | 43401 |  43401 | 43401 |       1 |
+|----------------------------------+-----------------+-------+--------+-------+---------|
+| number                           |            2281 |  2281 |   2281 |  2281 |     258 |
+|----------------------------------+-----------------+-------+--------+-------+---------|
+| setNumber                        |           23579 | 43145 |  43527 | 43863 |     259 |
+╰----------------------------------+-----------------+-------+--------+-------+---------╯
+
+╭--------------------------------------------------------+-----------------+--------+--------+--------+---------╮
+| src/TranscriptRegistry.sol:TranscriptRegistry Contract |                 |        |        |        |         |
++===============================================================================================================+
+| Deployment Cost                                        | Deployment Size |        |        |        |         |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                2521892 |           11521 |        |        |        |         |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                        |                 |        |        |        |         |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| Function Name                                          | Min             | Avg    | Median | Max    | # Calls |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| activateContract                                       |            2368 |  17090 |  24451 |  24451 |       3 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| admin                                                  |            2467 |   2467 |   2467 |   2467 |       2 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| checkAccess                                            |           11442 |  11452 |  11455 |  11455 |       5 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| deactivateContract                                     |            2390 |   6984 |   7367 |   7367 |      13 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getContractStats                                       |            6650 |   6650 |   6650 |   6650 |       2 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getStudentTranscripts                                  |            2746 |   5772 |   7285 |   7285 |       3 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getTranscript                                          |            2589 |  12461 |  14929 |  14929 |       5 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| grantAccess                                            |            2643 |  60365 |  96115 |  96115 |      13 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| initialize                                             |            3375 | 187279 | 159822 | 248660 |      80 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| isActive                                               |            2410 |   2410 |   2410 |   2410 |      10 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| registerTranscript                                     |            3056 | 229750 | 280902 | 280902 |      30 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| registrar                                              |            2404 |   2404 |   2404 |   2404 |       3 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| revokeAccess                                           |            4996 |   8201 |   7280 |  12328 |       3 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| transcriptCount                                        |            2383 |   2383 |   2383 |   2383 |       5 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| universityName                                         |            3337 |   5478 |   5478 |   7620 |       2 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| updateRegistrar                                        |            2591 |   4834 |   3702 |   9343 |       4 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| updateTranscriptStatus                                 |            2906 |   6667 |   5372 |  11723 |       3 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| verificationCount                                      |            2407 |   2407 |   2407 |   2407 |       3 |
+|--------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| verifyTranscript                                       |           11297 |  22248 |  13546 |  37541 |       5 |
+╰--------------------------------------------------------+-----------------+--------+--------+--------+---------╯
+
+╭------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------╮
+| src/TranscriptRegistryUpgradeable.sol:TranscriptRegistryUpgradeable Contract |                 |        |        |        |         |
++=====================================================================================================================================+
+| Deployment Cost                                                              | Deployment Size |        |        |        |         |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                                      1629271 |            7389 |        |        |        |         |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                                              |                 |        |        |        |         |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| Function Name                                                                | Min             | Avg    | Median | Max    | # Calls |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| activateContract                                                             |           24517 |  24517 |  24517 |  24517 |       2 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| admin                                                                        |            2467 |   2467 |   2467 |   2467 |       2 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| checkAccess                                                                  |           11386 |  11398 |  11399 |  11399 |     263 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| deactivateContract                                                           |            7344 |   7344 |   7344 |   7344 |       5 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getContractStats                                                             |            6605 |   6605 |   6605 |   6605 |       2 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getStudentTranscripts                                                        |            7262 |   7262 |   7262 |   7262 |       1 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getTranscript                                                                |           14929 |  16870 |  14929 |  21460 |     260 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| grantAccess                                                                  |            2810 |  94806 |  96186 |  96186 |     269 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| initialize                                                                   |            3326 | 131527 | 113852 | 180436 |     324 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| isActive                                                                     |            2399 |   2399 |   2399 |   2399 |      11 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| registerTranscript                                                           |            2939 | 217297 | 209466 | 276726 |     536 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| registrar                                                                    |            2359 |   2359 |   2359 |   2359 |       3 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| revokeAccess                                                                 |            5020 |   9862 |  12283 |  12283 |       3 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| transcriptCount                                                              |            2416 |   2416 |   2416 |   2416 |       3 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| universityName                                                               |            3226 |   5373 |   5373 |   7521 |       2 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| updateRegistrar                                                              |            2700 |   6032 |   6032 |   9365 |       2 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| updateTranscriptStatus                                                       |           11375 |  11375 |  11375 |  11375 |       1 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| verificationCount                                                            |            2307 |   2307 |   2307 |   2307 |       4 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| verifyTranscript                                                             |           11344 |  27493 |  37530 |  37530 |       5 |
+|------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| version                                                                      |             616 |    616 |    616 |    616 |      10 |
+╰------------------------------------------------------------------------------+-----------------+--------+--------+--------+---------╯
+
+╭------------------------------------------------------+-----------------+--------+--------+--------+---------╮
+| src/UniversityFactory.sol:UniversityFactory Contract |                 |        |        |        |         |
++=============================================================================================================+
+| Deployment Cost                                      | Deployment Size |        |        |        |         |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                              3500375 |           16034 |        |        |        |         |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                      |                 |        |        |        |         |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| Function Name                                        | Min             | Avg    | Median | Max    | # Calls |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| contractToUniversityId                               |            2605 |   2605 |   2605 |   2605 |       1 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| deactivateUniversity                                 |           22544 |  34500 |  38053 |  38858 |      11 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| deployUniversityContract                             |           22299 | 460984 | 522797 | 525141 |      40 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getActiveUniversities                                |            2431 |  12328 |  17369 |  17786 |       5 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getPlatformStats                                     |            2459 |   9055 |   9622 |  14519 |       4 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getUniversity                                        |            2571 |  16429 |  18739 |  18739 |       7 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getUniversityIdByContract                            |            2661 |   4132 |   4868 |   4868 |       3 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| isUniversityContract                                 |            2595 |   2595 |   2595 |   2595 |       4 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| platformAdmin                                        |             303 |    303 |    303 |    303 |       1 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| reactivateUniversity                                 |           21537 |  37732 |  24769 |  79852 |       4 |
+|------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| universityCount                                      |            2360 |   2360 |   2360 |   2360 |       5 |
+╰------------------------------------------------------+-----------------+--------+--------+--------+---------╯
+
+╭------------------------------------------------------------------+-----------------+--------+--------+--------+---------╮
+| src/UniversityFactoryBeacon.sol:UniversityFactoryBeacon Contract |                 |        |        |        |         |
++=========================================================================================================================+
+| Deployment Cost                                                  | Deployment Size |        |        |        |         |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                          3480451 |           15858 |        |        |        |         |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+|                                                                  |                 |        |        |        |         |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| Function Name                                                    | Min             | Avg    | Median | Max    | # Calls |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| beacon                                                           |            2425 |   2425 |   2425 |   2425 |       7 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| deactivateUniversity                                             |           24598 |  30557 |  31928 |  32084 |      11 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| deployUniversityProxy                                            |           24513 | 465174 | 426886 | 562041 |     291 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getActiveUniversities                                            |           17432 |  17432 |  17432 |  17432 |       1 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getImplementation                                                |            7630 |   7630 |   7630 |   7630 |       4 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getPlatformStats                                                 |            2557 |   9172 |   9741 |  14652 |       4 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getUniversity                                                    |           14491 |  16514 |  14491 |  20997 |     263 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getUniversityIdByProxy                                           |            2662 |   4085 |   4797 |   4797 |       3 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| getUniversityVersion                                             |           16885 |  16885 |  16885 |  16885 |       1 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| implementation                                                   |            2447 |   2447 |   2447 |   2447 |       2 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| isUniversityProxy                                                |            2590 |   2590 |   2590 |   2590 |       4 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| owner                                                            |            2440 |   2440 |   2440 |   2440 |       1 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| proxyToUniversityId                                              |            2576 |   2576 |   2576 |   2576 |       1 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| reactivateUniversity                                             |           23658 |  34498 |  28036 |  51801 |       3 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| universityCount                                                  |            2339 |   2339 |   2339 |   2339 |       5 |
+|------------------------------------------------------------------+-----------------+--------+--------+--------+---------|
+| upgradeImplementation                                            |           23886 |  33327 |  33366 |  42693 |       4 |
+╰------------------------------------------------------------------+-----------------+--------+--------+--------+---------╯
+
+
+Ran 5 test suites in 2.05s (2.00s CPU time): 131 tests passed, 0 failed, 0 skipped (131 total tests)

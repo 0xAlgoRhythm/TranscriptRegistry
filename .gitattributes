@@ -3,6 +3,8 @@
 
 # Published measurement data: keep bytes exactly as recorded.
 analysis/** -text
+docs/evidence/** -text
+docs/evidence/README.md text eol=lf
 
 *.png binary
 *.jpg binary
