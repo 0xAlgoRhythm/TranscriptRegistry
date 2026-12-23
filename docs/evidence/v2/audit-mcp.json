@@ -1,0 +1,53 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "hono": {
+      "name": "hono",
+      "severity": "low",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1254461,
+          "name": "hono",
+          "dependency": "hono",
+          "title": "Hono: AWS Lambda adapters put the `Host` header into the request URL without a check, leading to path confusion behind an Application Load Balancer",
+          "url": "https://github.com/advisories/GHSA-fchq-xxfc-3c5m",
+          "severity": "low",
+          "cwe": [
+            "CWE-20",
+            "CWE-1286"
+          ],
+          "cvss": {
+            "score": 3.7,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N"
+          },
+          "range": "<4.13.26"
+        }
+      ],
+      "effects": [],
+      "range": "<4.13.26",
+      "nodes": [
+        "node_modules/hono"
+      ],
+      "fixAvailable": true
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 1,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 1
+    },
+    "dependencies": {
+      "prod": 108,
+      "dev": 40,
+      "optional": 28,
+      "peer": 5,
+      "peerOptional": 0,
+      "total": 153
+    }
+  }
+}

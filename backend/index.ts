@@ -9,7 +9,7 @@ import { serve } from "@hono/node-server"
 import dotenv from "dotenv"
 import path from "path"
 import { fileURLToPath } from "url"
-import nodemailer from "nodemailer"
+import nodemailer, { type Transporter } from "nodemailer"
 import { isAddress, getAddress, keccak256, toBytes, type Address, type Hex } from "viem"
 import { applyPolicies, assertEveryRouteHasPolicy, currentUser, isRegistrarForUniversity, isRegistrarForRegistry, studentForUser } from "./lib/auth.js"
 import { encryptMetadata, randomHex32, randomToken, generateOtp, hashOtp, otpMatches } from "./lib/crypto.js"
@@ -25,7 +25,7 @@ const app = new Hono()
 
 
 // Set up Nodemailer transport
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 const smtpHost = process.env.SMTP_HOST;
 const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT) : 587;
 const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER;

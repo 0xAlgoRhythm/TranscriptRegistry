@@ -6,6 +6,7 @@ import { useRoleStore, UserRole } from "@/lib/stores/role-store"
 import { usePlatformAdmin } from "@/hooks/use-university-factory"
 import { usePrivy } from "@privy-io/react-auth"
 import { getPrivyEmail } from "@/lib/utils"
+import { hasConfiguredAdminWallet, isConfiguredAdminEmail } from "@/lib/admin-config"
 
 interface RBACContextType {
   resolvedRole: UserRole | null
@@ -29,20 +30,16 @@ export function RBACProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // 0. Check Hardcoded Platform Admin Email (Instant local check)
     const userEmail = getPrivyEmail(user)
-    if (userEmail) {
-      const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL || "johnokyere282@icloud.com"
-      if (userEmail === ADMIN_EMAIL.toLowerCase() || userEmail === "johnotchere282@gmail.com") {
-        // Synchronous local check that avoids a flash of the wrong role.
-        /* eslint-disable react-hooks/set-state-in-effect */
-        setRole("admin")
-        setResolving(false)
-        /* eslint-enable react-hooks/set-state-in-effect */
-        return
-      }
+    if (isConfiguredAdminEmail(userEmail)) {
+      // Synchronous local check that avoids a flash of the wrong role.
+      /* eslint-disable react-hooks/set-state-in-effect */
+      setRole("admin")
+      setResolving(false)
+      /* eslint-enable react-hooks/set-state-in-effect */
+      return
     }
 
-    // 0b. Check Hardcoded Platform Admin Wallet (Instant local check)
-    const ADMIN_WALLET = "0x31eEE44788ea5AE0C65DBdCb1D1C3ea1D8A4e592".toLowerCase()
+    // 0b. Check configured platform admin wallets (instant local check)
     const localAddresses: string[] = []
     if (address) localAddresses.push(address.toLowerCase())
     if (user?.linkedAccounts) {
@@ -52,7 +49,7 @@ export function RBACProvider({ children }: { children: React.ReactNode }) {
         }
       })
     }
-    if (localAddresses.includes(ADMIN_WALLET)) {
+    if (hasConfiguredAdminWallet(localAddresses)) {
       setRole("admin")
       setResolving(false)
       return
@@ -76,9 +73,8 @@ export function RBACProvider({ children }: { children: React.ReactNode }) {
         setResolving(true)
         try {
           // Keep as fallback
-          const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL || "johnokyere282@icloud.com"
           const userEmail = getPrivyEmail(user)
-          if (userEmail && (userEmail === ADMIN_EMAIL.toLowerCase() || userEmail === "johnotchere282@gmail.com")) {
+          if (isConfiguredAdminEmail(userEmail)) {
             setRole("admin")
             setResolving(false)
             return

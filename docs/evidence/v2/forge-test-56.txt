@@ -1,0 +1,125 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/TranscriptRegistry.t.sol:RegistryUpgradeTest
+[PASS] test_upgradePreservesStateForAllInstitutions() (gas: 2289918)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 97.65ms (16.51ms CPU time)
+
+Ran 7 tests for test/TranscriptRegistry.t.sol:RegistryEdgeTest
+[PASS] test_computeRecordId_isRegistrySpecific() (gas: 14051)
+[PASS] test_getBatch_andCounts() (gas: 79883)
+[PASS] test_initialize_rejectsZeroInputs() (gas: 1400495)
+[PASS] test_pausedBlocksBatchAndAnchor() (gas: 60419)
+[PASS] test_revokeLeaf_unknownBatch() (gas: 25022)
+[PASS] test_supersede_cannotReuseSameDocument() (gas: 134773)
+[PASS] test_supersede_requiresActive() (gas: 151364)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 89.54ms (23.50ms CPU time)
+
+Ran 3 tests for test/TranscriptRegistry.t.sol:RegistryInitTest
+[PASS] test_cannotReinitialize() (gas: 21416)
+[PASS] test_implementationLocked() (gas: 21938)
+[PASS] test_initialState() (gas: 51834)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 109.28ms (22.35ms CPU time)
+
+Ran 6 tests for test/TranscriptRegistry.t.sol:RegistryMerkleTest
+[PASS] test_anchorAndVerifyEveryLeaf() (gas: 134573)
+[PASS] test_anchor_validation() (gas: 54940)
+[PASS] test_duplicateRootRejected() (gas: 77911)
+[PASS] test_revokeLeaf_badProof() (gas: 85218)
+[PASS] test_revokeSingleLeaf() (gas: 145680)
+[PASS] test_wrongProofOrDataFails() (gas: 107260)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 118.60ms (36.86ms CPU time)
+
+Ran 11 tests for test/TranscriptRegistry.t.sol:RegistryLifecycleTest
+[PASS] test_isHolder() (gas: 142266)
+[PASS] test_pauseBlocksIssuanceButNotVerification() (gas: 227953)
+[PASS] test_pause_onlyAdmin() (gas: 21248)
+[PASS] test_revoke() (gas: 140393)
+[PASS] test_revoke_onlyRegistrar() (gas: 135411)
+[PASS] test_revoke_twiceFails() (gas: 139186)
+[PASS] test_revoke_unknown() (gas: 24567)
+[PASS] test_supersede_linksOldToNew() (gas: 240671)
+[PASS] test_tamperedDocumentDoesNotVerify() (gas: 140198)
+[PASS] test_verifyDocument_anyoneCanCall() (gas: 136389)
+[PASS] test_verifyDocument_unknownIsNone() (gas: 24105)
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 128.45ms (50.38ms CPU time)
+
+Ran 9 tests for test/TranscriptRegistry.t.sol:RegistryIssueTest
+[PASS] test_additionalRegistrarGrantedByInstitution() (gas: 162848)
+[PASS] test_batchRegister() (gas: 285927)
+[PASS] test_batchRegister_atomicOnDuplicate() (gas: 123679)
+[PASS] test_batchRegister_lengthMismatch() (gas: 27986)
+[PASS] test_platformCannotGrantRegistrar() (gas: 25543)
+[PASS] test_register_onlyRegistrar() (gas: 35859)
+[PASS] test_register_rejectsDuplicateDocument() (gas: 133903)
+[PASS] test_register_rejectsZeroAndEmpty() (gas: 69127)
+[PASS] test_register_storesRecordAndEmits() (gas: 142282)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 135.35ms (51.98ms CPU time)
+
+Ran 3 tests for test/TranscriptRegistry.t.sol:RegistryFuzzTest
+[PASS] testFuzz_otherDocumentsNeverVerify(bytes32,bytes32) (runs: 256, μ: 139768, ~: 139768)
+[PASS] testFuzz_registerThenVerify(bytes32,address,bytes32) (runs: 256, μ: 132033, ~: 132033)
+[PASS] testFuzz_strangersCannotIssue(address) (runs: 256, μ: 33768, ~: 33768)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 770.38ms (1.39s CPU time)
+
+Ran 13 tests for test/UniversityFactoryBeacon.t.sol:FactoryTest
+[PASS] testFuzz_deployManyNames(string) (runs: 256, μ: 423512, ~: 381611)
+[PASS] test_constructor() (gas: 22098)
+[PASS] test_constructor_rejectsNonContractImplementation() (gas: 70530)
+[PASS] test_deploy_onlyOwner() (gas: 18503)
+[PASS] test_deploy_recordsAndInitialises() (gas: 389737)
+[PASS] test_deploy_validation() (gas: 30196)
+[PASS] test_proxiesAreIndependent() (gas: 824939)
+[PASS] test_setUniversityActive() (gas: 389853)
+[PASS] test_twoStepOwnership() (gas: 33711)
+[PASS] test_unknownLookups() (gas: 19488)
+[PASS] test_upgrade_emits() (gas: 1702562)
+[PASS] test_upgrade_onlyOwner() (gas: 1683684)
+[PASS] test_upgrade_rejectsNonContract() (gas: 26011)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 4.65s (768.10ms CPU time)
+
+Ran 3 tests for test/Invariant.t.sol:RegistryInvariantTest
+[PASS] invariant_everyRecordVerifiesByItsDocument() (runs: 256, calls: 3840, reverts: 0)
+
+╭----------+---------------+-------+---------+----------╮
+| Contract | Selector      | Calls | Reverts | Discards |
++=======================================================+
+| Handler  | issue         | 975   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | outsiderIssue | 926   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | revoke        | 980   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | supersede     | 959   | 0       | 0        |
+╰----------+---------------+-------+---------+----------╯
+
+[PASS] invariant_onlyRegistrarIssues() (runs: 256, calls: 3840, reverts: 0)
+
+╭----------+---------------+-------+---------+----------╮
+| Contract | Selector      | Calls | Reverts | Discards |
++=======================================================+
+| Handler  | issue         | 975   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | outsiderIssue | 926   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | revoke        | 980   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | supersede     | 959   | 0       | 0        |
+╰----------+---------------+-------+---------+----------╯
+
+[PASS] invariant_recordCountMatchesIssued() (runs: 256, calls: 3840, reverts: 0)
+
+╭----------+---------------+-------+---------+----------╮
+| Contract | Selector      | Calls | Reverts | Discards |
++=======================================================+
+| Handler  | issue         | 975   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | outsiderIssue | 926   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | revoke        | 980   | 0       | 0        |
+|----------+---------------+-------+---------+----------|
+| Handler  | supersede     | 959   | 0       | 0        |
+╰----------+---------------+-------+---------+----------╯
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 11.80s (20.70s CPU time)
+
+Ran 9 test suites in 11.87s (17.90s CPU time): 56 tests passed, 0 failed, 0 skipped (56 total tests)

@@ -1,0 +1,77 @@
+'forge config --json' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 --version' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 @openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/ @openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/ erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/ forge-std/=lib/forge-std/src/ halmos-cheatcodes/=lib/openzeppelin-contracts/lib/halmos-cheatcodes/src/ openzeppelin-contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/ openzeppelin-contracts/=lib/openzeppelin-contracts/ src\Counter.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --optimize --optimize-runs 200 --evm-version cancun --allow-paths .,C:\Users\user\AppData\Local\Temp\btcvs-v1lf\src' running
+'forge config --json' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 --version' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 @openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/ @openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/ erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/ forge-std/=lib/forge-std/src/ halmos-cheatcodes/=lib/openzeppelin-contracts/lib/halmos-cheatcodes/src/ openzeppelin-contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/ openzeppelin-contracts/=lib/openzeppelin-contracts/ src\TranscriptRegistry.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --optimize --optimize-runs 200 --evm-version cancun --allow-paths .,C:\Users\user\AppData\Local\Temp\btcvs-v1lf\src' running
+'forge config --json' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 --version' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 @openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/ @openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/ erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/ forge-std/=lib/forge-std/src/ halmos-cheatcodes/=lib/openzeppelin-contracts/lib/halmos-cheatcodes/src/ openzeppelin-contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/ openzeppelin-contracts/=lib/openzeppelin-contracts/ src\TranscriptRegistryUpgradeable.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --optimize --optimize-runs 200 --evm-version cancun --allow-paths .,C:\Users\user\AppData\Local\Temp\btcvs-v1lf\src' running
+'forge config --json' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 --version' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 @openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/ @openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/ erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/ forge-std/=lib/forge-std/src/ halmos-cheatcodes/=lib/openzeppelin-contracts/lib/halmos-cheatcodes/src/ openzeppelin-contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/ openzeppelin-contracts/=lib/openzeppelin-contracts/ src\UniversityFactory.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --optimize --optimize-runs 200 --evm-version cancun --allow-paths .,C:\Users\user\AppData\Local\Temp\btcvs-v1lf\src' running
+'forge config --json' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 --version' running
+'C:/Users/user/.solc-select/artifacts/solc-0.8.24/solc-0.8.24 @openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/ @openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/ erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/ forge-std/=lib/forge-std/src/ halmos-cheatcodes/=lib/openzeppelin-contracts/lib/halmos-cheatcodes/src/ openzeppelin-contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/ openzeppelin-contracts/=lib/openzeppelin-contracts/ src\UniversityFactoryBeacon.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --optimize --optimize-runs 200 --evm-version cancun --allow-paths .,C:\Users\user\AppData\Local\Temp\btcvs-v1lf\src' running
+
+Version constraint ^0.8.13 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess
+	- StorageWriteRemovalBeforeConditionalTermination
+	- AbiReencodingHeadOverflowWithStaticArrayCleanup
+	- DirtyBytesArrayToStorage
+	- InlineAssemblyMemorySideEffects
+	- DataLocationChangeInInternalOverride
+	- NestedCalldataArrayAbiReencodingSizeValidation.
+It is used by:
+	- ^0.8.13 (src/Counter.sol#2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+
+Reentrancy in UniversityFactory.deployUniversityContract(string,address) (src/UniversityFactory.sol#95-138):
+	External calls:
+	- TranscriptRegistry(clone).initialize(universityName,registrar,address(this)) (src/UniversityFactory.sol#110)
+	State variables written after the call(s):
+	- contractToUniversityId[contractAddress] = universityId (src/UniversityFactory.sol#124)
+	- isUniversityContract[contractAddress] = true (src/UniversityFactory.sol#125)
+	- universities[universityId] = UniversityInfo({name:universityName,contractAddress:contractAddress,registrar:registrar,deployedAt:block.timestamp,isActive:true}) (src/UniversityFactory.sol#116-122)
+	- universityCount ++ (src/UniversityFactory.sol#127)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-2
+
+Reentrancy in UniversityFactory.deactivateUniversity(uint256,string) (src/UniversityFactory.sol#145-165):
+	External calls:
+	- registry.deactivateContract() (src/UniversityFactory.sol#158)
+	Event emitted after the call(s):
+	- UniversityDeactivated(universityId,universities[universityId].contractAddress,reason) (src/UniversityFactory.sol#160-164)
+Reentrancy in UniversityFactory.deployUniversityContract(string,address) (src/UniversityFactory.sol#95-138):
+	External calls:
+	- TranscriptRegistry(clone).initialize(universityName,registrar,address(this)) (src/UniversityFactory.sol#110)
+	Event emitted after the call(s):
+	- UniversityDeployed(universityId,contractAddress,universityName,registrar,block.timestamp) (src/UniversityFactory.sol#129-135)
+Reentrancy in UniversityFactory.reactivateUniversity(uint256) (src/UniversityFactory.sol#171-190):
+	External calls:
+	- registry.activateContract() (src/UniversityFactory.sol#184)
+	Event emitted after the call(s):
+	- UniversityReactivated(universityId,universities[universityId].contractAddress) (src/UniversityFactory.sol#186-189)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+
+Reentrancy in UniversityFactoryBeacon.upgradeImplementation(address) (src/UniversityFactoryBeacon.sol#138-145):
+	External calls:
+	- beacon.upgradeTo(newImplementation) (src/UniversityFactoryBeacon.sol#142)
+	Event emitted after the call(s):
+	- ImplementationUpgraded(oldImplementation,newImplementation) (src/UniversityFactoryBeacon.sol#144)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+
+UniversityFactoryBeacon.deactivateUniversity(uint256,string) (src/UniversityFactoryBeacon.sol#153-171) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(universities[universityId].isActive,Already deactivated) (src/UniversityFactoryBeacon.sol#158)
+UniversityFactoryBeacon.reactivateUniversity(uint256) (src/UniversityFactoryBeacon.sol#178-191) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(! universities[universityId].isActive,Already active) (src/UniversityFactoryBeacon.sol#180)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+
+UniversityFactoryBeacon.beacon (src/UniversityFactoryBeacon.sol#19) should be immutable 
+UniversityFactoryBeacon.implementation (src/UniversityFactoryBeacon.sol#20) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+src/ analyzed (65 contracts with 100 detectors), 10 result(s) found
+INFO:Slither:C:\Users\user\Desktop\TranscriptRegistry\docs\evidence\v1\slither.json exists already, the overwrite is prevented

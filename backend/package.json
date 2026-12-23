@@ -20,13 +20,12 @@
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "jose": "^6.3.0",
-    "nodemailer": "^8.0.10",
+    "nodemailer": "^10.6.11",
     "pg": "^8.23.1",
     "viem": "^2.58.10"
   },
   "devDependencies": {
     "@types/node": "^25.9.1",
-    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
     "typescript": "^6.0.3"

@@ -1,0 +1,22 @@
+{'operation': 'Implementation deployment', 'version': 'v1', 'n': 1, 'median': 1629271, 'min': 1629271, 'max': 1629271, 'per_record': '', 'calldata_bytes': 7389, 'note': ''}
+{'operation': 'Factory deployment (incl. implementation + beacon)', 'version': 'v1', 'n': 1, 'median': 3480463, 'min': 3480463, 'max': 3480463, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Institution registry (BeaconProxy) deployment', 'version': 'v1', 'n': 3, 'median': 429842, 'min': 427042, 'max': 429842, 'per_record': '', 'calldata_bytes': 132, 'note': ''}
+{'operation': 'Register one transcript (one tx)', 'version': 'v1', 'n': 19, 'median': 268403, 'min': 268391, 'max': 268403, 'per_record': '', 'calldata_bytes': 196, 'note': 'first registration excluded (cold counters)'}
+{'operation': 'Grant verifier access (on-chain)', 'version': 'v1', 'n': 1, 'median': 126022, 'min': 126022, 'max': 126022, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Grant verifier access (on-chain)', 'version': 'v1', 'n': 1, 'median': 126238, 'min': 126238, 'max': 126238, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Verify a transcript', 'version': 'v1', 'n': 1, 'median': 67574, 'min': 67574, 'max': 67574, 'per_record': '', 'calldata_bytes': '', 'note': 'state-changing transaction in v1'}
+{'operation': 'Revoke / change status', 'version': 'v1', 'n': 1, 'median': 41644, 'min': 41644, 'max': 41644, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Upgrade all registries', 'version': 'v1', 'n': 1, 'median': 42693, 'min': 42693, 'max': 42693, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Implementation deployment', 'version': 'v2', 'n': 1, 'median': 1820987, 'min': 1820987, 'max': 1820987, 'per_record': '', 'calldata_bytes': 8272, 'note': ''}
+{'operation': 'Factory deployment (incl. beacon)', 'version': 'v2', 'n': 1, 'median': 1500267, 'min': 1500267, 'max': 1500267, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Institution registry (BeaconProxy) deployment', 'version': 'v2', 'n': 3, 'median': 367404, 'min': 367404, 'max': 384504, 'per_record': '', 'calldata_bytes': 164, 'note': ''}
+{'operation': 'Register one transcript (one tx)', 'version': 'v2', 'n': 19, 'median': 112204, 'min': 112192, 'max': 112204, 'per_record': '', 'calldata_bytes': 196, 'note': 'first registration excluded (cold counters)'}
+{'operation': 'Register 10 transcripts (one tx, per-record storage)', 'version': 'v2', 'n': 1, 'median': 775210, 'min': 775210, 'max': 775210, 'per_record': 77521, 'calldata_bytes': 2116, 'note': ''}
+{'operation': 'Register 50 transcripts (one tx, per-record storage)', 'version': 'v2', 'n': 1, 'median': 3711845, 'min': 3711845, 'max': 3711845, 'per_record': 74237, 'calldata_bytes': 9796, 'note': ''}
+{'operation': 'Register 100 transcripts (one tx, per-record storage)', 'version': 'v2', 'n': 1, 'median': 7383287, 'min': 7383287, 'max': 7383287, 'per_record': 73833, 'calldata_bytes': 19396, 'note': ''}
+{'operation': 'Anchor one Merkle root (any batch size)', 'version': 'v2', 'n': 5, 'median': 66936, 'min': 66936, 'max': 84036, 'per_record': '', 'calldata_bytes': 196, 'note': 'per-record cost = this / batch size'}
+{'operation': 'Revoke / change status', 'version': 'v2', 'n': 1, 'median': 41293, 'min': 41293, 'max': 41293, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Supersede with corrected transcript', 'version': 'v2', 'n': 1, 'median': 143873, 'min': 143873, 'max': 143873, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Revoke one transcript inside a Merkle batch', 'version': 'v2', 'n': 1, 'median': 62316, 'min': 62316, 'max': 62316, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Upgrade all registries', 'version': 'v2', 'n': 1, 'median': 40412, 'min': 40412, 'max': 40412, 'per_record': '', 'calldata_bytes': '', 'note': ''}
+{'operation': 'Verify a transcript', 'version': 'v2', 'n': 1, 'median': 0, 'min': 0, 'max': 0, 'per_record': '', 'calldata_bytes': '', 'note': 'free read (eth_call); no transaction'}

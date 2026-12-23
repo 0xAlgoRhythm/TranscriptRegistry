@@ -9,6 +9,17 @@ Version 2 is a security and privacy rework of the version described in the autho
 (University of Education, Winneba). The changes are listed in `CHANGELOG.md`; the design in
 `docs/ARCHITECTURE.md`; the threat model in `docs/SECURITY.md`.
 
+## Versions
+
+| Version | Git tag | Status | Network | Description |
+| --- | --- | --- | --- | --- |
+| **v2** | [`v2.0.0`](https://github.com/0xAlgoRhythm/TranscriptRegistry/releases/tag/v2.0.0) | current (`main`) | to be deployed (see below) | Privacy and trust rework described in the manuscript |
+| **v1** | [`v1.0.0`](https://github.com/0xAlgoRhythm/TranscriptRegistry/releases/tag/v1.0.0) | archived | Ethereum Sepolia | Original system from the 2026 thesis (source commit `e7e1ebf`) |
+
+To browse or build v1: `git checkout v1.0.0 && git submodule update --init --recursive`. v1 documents are kept in
+`docs/archive/v1/`. Raw output of every test, coverage run, static analysis and gas measurement for both
+versions is in [`docs/evidence/`](docs/evidence/README.md).
+
 ## What is on-chain
 
 Nothing personal. Per transcript: a status, an issue time, a salted commitment to the holder's wallet, and the hash of
@@ -29,7 +40,7 @@ itself is the lookup key.
 
 ## Quick start (local)
 
-Requirements: Foundry (CI uses v1.7.1), Node.js 22, pnpm 10, PostgreSQL 16+.
+Requirements: Foundry (CI uses v1.7.1), Node.js 22.12 or later, pnpm 10, PostgreSQL 16+.
 
 ```bash
 git submodule update --init --recursive
@@ -84,15 +95,35 @@ for the frontend):
 4. **MCP server (optional):** `render.yaml`; it needs only `DATABASE_URL` (use a read-only database user).
 
 > The v1 contracts were deployed on **Ethereum Sepolia** (chain 11155111), factory
-> `0x3828Ddf3dC3bdB4f9F838e498e4B5536bb74230e`. v2 uses a new storage layout and must be deployed fresh; it is not
-> an upgrade of those contracts.
+> `0x3828Ddf3dC3bdB4f9F838e498e4B5536bb74230e` (source verified on Sourcify, exact match). v2 uses a new storage
+> layout and must be deployed fresh; it is not an upgrade of those contracts.
+
+### Deploy and verify v2 next to v1 (Ethereum Sepolia)
+
+Deploy from a clean checkout of the `v2.0.0` tag so the verified source matches the release. Keep the deployer
+key in a Foundry keystore instead of a plain `.env` file:
+
+```bash
+git checkout v2.0.0 && git submodule update --init --recursive
+cast wallet import btcvs-deployer --interactive          # paste the key once; stored encrypted
+export PILOT_REGISTRAR=0x<registrar wallet>               # optional: creates three "Institution A/B/C (pilot)" registries
+forge script script/DeployBeacon.s.sol:DeployBeacon \
+  --rpc-url https://ethereum-sepolia-rpc.publicnode.com \
+  --account btcvs-deployer --sender 0x<deployer address> \
+  --broadcast --slow --verify --verifier sourcify
+```
+
+The script prints the implementation, factory and beacon addresses. Record them in `docs/evidence/README.md`
+("v2 on-chain deployment"). Then confirm each one is verified:
+`curl https://sourcify.dev/server/v2/contract/11155111/<address>` should return `"match": "exact_match"`.
+Proxies (`BeaconProxy`) are verified the same way with `forge verify-contract`.
 
 ## Reproducing the evaluation
 
 ```bash
 forge test && forge coverage --ir-minimum                       # analysis/forge_test_summary.txt
-anvil & forge script script/Benchmark.s.sol:Benchmark --rpc-url http://127.0.0.1:8545 --broadcast \
-  --private-key <anvil key 0>
+anvil & forge script script/Benchmark.s.sol:Benchmark --rpc-url http://127.0.0.1:8545 --broadcast --slow \
+  --private-key <anvil key 0>                                   # --slow: one transaction per block, as published
 python3 analysis/gas_summary.py broadcast/Benchmark.s.sol/31337/run-latest.json \
   analysis/raw/benchmark_v1_receipts.json analysis/raw/benchmark_v1_lifecycle.txt analysis/gas_results.csv
 slither . --filter-paths "lib/|test/|script/"                    # 0 findings
