@@ -56,3 +56,8 @@ typechain-types/
 .claude/
 *.zip
 btcvs-v2.patch
+
+# Python test caches (scripts/test)
+.hypothesis/
+.pytest_cache/
+__pycache__/
