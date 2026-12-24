@@ -197,7 +197,45 @@ nothing. Live deployments therefore use Foundry 1.10.1. Its build of the release
 byte with the 1.7.1 build: the registry is identical, and the factory differs only in 96 bytes, all inside its
 three metadata digests (`scripts/compare-bytecode.py`). The published local measurements are unaffected.
 
-Not deployed yet. See the "Deploy and verify v2" section of the top-level README. When it is deployed, its
+**Deployed on 24 December 2026** to Ethereum Sepolia (chain 11155111). The deployment ran from `main` at `9a0692e`,
+whose `src/`, `lib/` and `foundry.toml` are identical to `v2.0.0`, with Foundry 1.10.1. It was signed by an encrypted
+keystore wallet, which owns the v2 factory and, since the same day, the v1 factory as well.
+
+| Contract | Address | Sourcify |
+| --- | --- | --- |
+| Implementation (`TranscriptRegistryUpgradeable`) | [`0x3b74D07ABF5A11EeC918CC06FF218119b29d28A6`](https://sepolia.etherscan.io/address/0x3b74D07ABF5A11EeC918CC06FF218119b29d28A6) | exact match |
+| Factory (`UniversityFactoryBeacon`) | [`0x813C9BDa504C3d8a47036F0eeb2A39b29CfEe4d9`](https://sepolia.etherscan.io/address/0x813C9BDa504C3d8a47036F0eeb2A39b29CfEe4d9) | exact match |
+| Beacon (`UpgradeableBeacon`) | [`0x199091Fa9B9A933fF7b35D8714AF90683b75A872`](https://sepolia.etherscan.io/address/0x199091Fa9B9A933fF7b35D8714AF90683b75A872) | match (see note) |
+| Registry "Institution A (pilot)" (`BeaconProxy`) | [`0xb24c29033B1033ef4892193D43AabAe8c64bee8b`](https://sepolia.etherscan.io/address/0xb24c29033B1033ef4892193D43AabAe8c64bee8b) | exact match |
+| Registry "Institution B (pilot)" (`BeaconProxy`) | [`0x7cf774b6D1eE009A6246E717b1b2E750Ee421Be6`](https://sepolia.etherscan.io/address/0x7cf774b6D1eE009A6246E717b1b2E750Ee421Be6) | exact match |
+| Registry "Institution C (pilot)" (`BeaconProxy`) | [`0xE6CAd37Ee4316ddbbA914523161eB7fc905EAE1e`](https://sepolia.etherscan.io/address/0xE6CAd37Ee4316ddbbA914523161eB7fc905EAE1e) | exact match |
+
+Factory owner: `0x2D2aca2010EbC4ADA2a1e58d443Ff686FaC2a5D4`.
+
+| Transaction | What | Gas used | Block |
+| --- | --- | --- | --- |
+| `0xf3baa1712a19fb7fdc6826a5c4acab3a1b5e2b16bd7cb9841c43dabe0bf24c09` | create implementation | 12,774,279 | 12402839 |
+| `0xf0729e03604a38bc0bdce81acfe66658acadd7f5754814aefcbc59027ea57e3f` | create factory (and beacon) | 10,254,499 | 12402841 |
+| `0x964c5adb81082575d57414e93b71e4c064cb723b8ab32f95dec3c9d1d50958c5` | deploy registry A | 1,887,720 | 12402842 |
+| `0x62b975c3cd54e8a26555077e23adea30708a9d0389ff93261e2f88dc7786255a` | deploy registry B | 1,789,800 | 12402843 |
+| `0x9c28229a7dd17705c988e54c8819252d5404e778d896d5f44a2ebda637e54d4d` | deploy registry C | 1,789,800 | 12402844 |
+
+All five succeeded. Together they used 28,496,098 gas and cost 0.0000255 ETH. `v2/sepolia-postcheck.txt` holds the
+checks run on-chain afterwards (all pass):
+
+- every address has code;
+- the factory's `owner()` and `beacon()` are as expected;
+- the beacon's `implementation()` is the deployed implementation, and its `owner()` is the factory;
+- each registry's ERC-1967 beacon slot points at the beacon;
+- every contract is verified on Sourcify.
+
+`v2/sepolia-deploy-broadcast.json` holds Foundry's broadcast record, which contains transactions and receipts only.
+
+**Beacon verification note.** Sourcify rate-limited the beacon (HTTP 429) during the deployment's own
+verification. It was then verified with a separate `forge verify-contract` call. That call compiled
+`UpgradeableBeacon` on its own instead of as part of the deployment build, so its metadata digest differs. Sourcify
+records the result as `match` (a partial match): the creation and runtime bytecode equal the compiled OpenZeppelin
+source, and only the 32-byte metadata digest differs. Sourcify does not upgrade an existing partial match. See the "Deploy and verify v2" section of the top-level README. When it is deployed, its
 addresses and Sourcify links belong in this section.
 
 ## Frontend audit

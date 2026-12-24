@@ -13,7 +13,7 @@ Version 2 is a security and privacy rework of the version described in the autho
 
 | Version | Git tag | Status | Network | Description |
 | --- | --- | --- | --- | --- |
-| **v2** | [`v2.0.0`](https://github.com/0xAlgoRhythm/TranscriptRegistry/releases/tag/v2.0.0) | current (`main`) | to be deployed (see below) | Privacy and trust rework described in the manuscript |
+| **v2** | [`v2.0.0`](https://github.com/0xAlgoRhythm/TranscriptRegistry/releases/tag/v2.0.0) | current (`main`) | Ethereum Sepolia, factory [`0x813C9BDa504C3d8a47036F0eeb2A39b29CfEe4d9`](https://sepolia.etherscan.io/address/0x813C9BDa504C3d8a47036F0eeb2A39b29CfEe4d9) | Privacy and trust rework described in the manuscript |
 | **v1** | [`v1.0.0`](https://github.com/0xAlgoRhythm/TranscriptRegistry/releases/tag/v1.0.0) | archived | Ethereum Sepolia | Original system from the 2026 thesis (source commit `e7e1ebf`) |
 
 Archived on Zenodo. Cite all versions with [10.5281/zenodo.25551513](https://doi.org/10.5281/zenodo.25551513),
@@ -134,8 +134,21 @@ forge script script/DeployBeacon.s.sol:DeployBeacon \
 `scripts/compare-bytecode.py` exits 0 when two bytecodes differ only inside Solidity metadata digests. Its tests
 run with `pip install -r scripts/requirements-dev.txt && python -m pytest scripts/test`.
 
-The script prints the implementation, factory and beacon addresses. Record them in `docs/evidence/README.md`
-("v2 on-chain deployment"). Then confirm each one is verified:
+**Current v2 deployment (Ethereum Sepolia, 24 December 2026):**
+
+- implementation `0x3b74D07ABF5A11EeC918CC06FF218119b29d28A6`
+- factory `0x813C9BDa504C3d8a47036F0eeb2A39b29CfEe4d9`
+- beacon `0x199091Fa9B9A933fF7b35D8714AF90683b75A872`
+- pilot registries `0xb24c29033B1033ef4892193D43AabAe8c64bee8b`, `0x7cf774b6D1eE009A6246E717b1b2E750Ee421Be6` and
+  `0xE6CAd37Ee4316ddbbA914523161eB7fc905EAE1e`
+
+All six are verified on Sourcify. The transactions and on-chain checks are in `docs/evidence/README.md`
+("v2 on-chain deployment"). For the frontend and backend, set `FACTORY_ADDRESS` /
+`NEXT_PUBLIC_REGISTRY_FACTORY_ADDRESS` to the factory, `CHAIN_ID` / `NEXT_PUBLIC_CHAIN_ID=11155111`, and
+`START_BLOCK=12402839`.
+
+After a new deployment, the script prints the implementation, factory and beacon addresses; record them in
+`docs/evidence/README.md`. Then confirm each one is verified:
 `curl https://sourcify.dev/server/v2/contract/11155111/<address>` should return `"match": "exact_match"`.
 Proxies (`BeaconProxy`) are verified the same way with `forge verify-contract`.
 
