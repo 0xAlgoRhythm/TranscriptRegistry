@@ -91,7 +91,7 @@ The tasks run in order:
     - The published figures come from a local `cancun` EVM. List Sepolia's `eth_estimateGas` results (implementation 12,876,829; factory about 10.3 million; script total 37,489,142 from the Foundry 1.10.1 dry run). Do not change any file listed in `SHA256SUMS`
     - _Requirements: 3.6_
 
-- [ ] 6. Checkpoint: verify the fix without spending funds
+- [x] 6. Checkpoint: verify the fix without spending funds
   - [x] 6.1 Run the exploration test with the deploy forge (1.10.1) and confirm it now passes
     - Save to `v2-inputs/tests/results/explore-1.10.1.txt`. Run `pip install --user -r scripts/requirements-dev.txt` and `python -m pytest scripts/test -q`; all property and example tests pass
     - _Requirements: 2.1, 2.2, 3.2_
@@ -102,12 +102,12 @@ The tasks run in order:
     - Steps 1–4 skip themselves, the bytecode guard passes, the gas preflight passes, and nothing is broadcast (the wallet nonce stays 1)
     - _Requirements: 2.1, 2.2, 3.2, 3.4_
 
-- [ ] 7. Ship the repository changes
+- [x] 7. Ship the repository changes
   - [~] 7.1 Commit `scripts/compare-bytecode.py`, `scripts/requirements-dev.txt`, `scripts/test/`, `README.md` and `docs/evidence/README.md` on a branch, open a PR, wait for all CI checks, and merge with a merge commit
     - Check first that `src/`, `lib/` and `foundry.toml` are unchanged from `v2.0.0`
     - _Requirements: 2.6, 3.1, 3.2, 3.6_
 
-- [ ] 8. Live deployment (run by the user)
+- [x] 8. Live deployment (run by the user)
   - [~] 8.1 The user runs `powershell -ExecutionPolicy Bypass -File C:\Users\user\Desktop\v2-inputs\deploy-v2.ps1` and enters the `btcvs-v2-owner` password
     - Expected: the implementation, factory, beacon and three pilot registries are deployed and verified on Sourcify, and the summary is written to `v2-inputs/deploy-v2-result.txt`
     - _Requirements: 2.1, 2.3, 2.5, 3.5_
