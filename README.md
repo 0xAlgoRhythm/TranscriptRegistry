@@ -22,7 +22,9 @@ v2.0.0 with [10.5281/zenodo.25551538](https://doi.org/10.5281/zenodo.25551538), 
 
 To browse or build v1: `git checkout v1.0.0 && git submodule update --init --recursive`. v1 documents are kept in
 `docs/archive/v1/`. Raw output of every test, coverage run, static analysis and gas measurement for both
-versions is in [`docs/evidence/`](docs/evidence/README.md).
+versions is in [`docs/evidence/`](docs/evidence/README.md). [`docs/REPORT.md`](docs/REPORT.md) summarises
+everything in one place: versions and DOIs, test results, gas, security, the Sepolia deployment, the pull requests
+and the open items.
 
 ## What is on-chain
 
