@@ -47,7 +47,7 @@ export function DocsInstitutionAPI() {
           { name: "email", type: "string", required: true, desc: "Primary contact email for the institution." },
           { name: "walletAddress", type: "string", required: true, desc: "EVM wallet address for the institution." },
         ]} />
-        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://credaxis.app/api/institutions/register \\
+        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://platformcredaxis.vercel.app/api/institutions/register \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "MIT Graduate Admissions",
@@ -69,7 +69,7 @@ export function DocsInstitutionAPI() {
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/institutions/profile/:wallet" />
         <p>Look up an institution&apos;s profile and approval status by wallet address.</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/institutions/profile/0xYourEthAddress`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://platformcredaxis.vercel.app/api/institutions/profile/0xYourEthAddress`} />
         <CodeBlock lang="json" label="Response" code={`{
   "id": 12,
   "name": "MIT Graduate Admissions",
@@ -93,7 +93,7 @@ export function DocsInstitutionAPI() {
           { name: "studentId", type: "string", required: true, desc: "Student's university ID." },
           { name: "studentEmail", type: "string", required: true, desc: "Student's email address for the consent notification." },
         ]} />
-        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://credaxis.app/api/institutions/requests \\
+        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://platformcredaxis.vercel.app/api/institutions/requests \\
   -H "Content-Type: application/json" \\
   -d '{
     "institutionId": 12,
@@ -119,7 +119,7 @@ export function DocsInstitutionAPI() {
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/institutions/requests/:wallet" />
         <p>Get all transcript requests made by an institution.</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/institutions/requests/0xYourEthAddress`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://platformcredaxis.vercel.app/api/institutions/requests/0xYourEthAddress`} />
       </div>
 
       <div className="api-endpoint-block">
@@ -139,7 +139,7 @@ export function DocsInstitutionAPI() {
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/universities" />
         <p>Returns all registered universities and their smart contract addresses.</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/universities`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://platformcredaxis.vercel.app/api/universities`} />
         <CodeBlock lang="json" label="Response (array)" code={`[
   {
     "universityId": 1,
@@ -157,7 +157,7 @@ export function DocsInstitutionAPI() {
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/universities/by-address/:addr" />
         <p>Resolve a university by its registry smart contract address.</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/universities/by-address/0x0487722E60f437F5588BC97501177d1384c84E19`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://platformcredaxis.vercel.app/api/universities/by-address/0x0487722E60f437F5588BC97501177d1384c84E19`} />
       </div>
 
       <h3 style={{ marginTop: "2.5rem" }}>Registrar Abstraction Endpoints (Hybrid State)</h3>

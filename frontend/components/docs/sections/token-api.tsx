@@ -26,7 +26,7 @@ export function DocsTokenAPI() {
           { name: "issuerAddress", type: "string", required: false, desc: "Wallet address of the issuer (registrar or admin)." },
           { name: "role", type: "string", required: false, desc: "Role of the issuer: 'registrar' or 'admin'." },
         ]} />
-        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://credaxis.app/api/tokens/issue \\
+        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://platformcredaxis.vercel.app/api/tokens/issue \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer <privy_jwt>" \\
   -d '{
@@ -59,7 +59,7 @@ export function DocsTokenAPI() {
           { name: "role", type: "string", required: false, desc: "Pass 'admin' to see all tokens." },
         ]} />
         <CodeBlock lang="bash" label="cURL" code={`curl -H "Authorization: Bearer <privy_jwt>" \\
-  "https://credaxis.app/api/tokens?role=admin"`} />
+  "https://platformcredaxis.vercel.app/api/tokens?role=admin"`} />
       </div>
 
       <div className="api-endpoint-block">
@@ -67,7 +67,7 @@ export function DocsTokenAPI() {
         <p>Revoke (deactivate) an institutional API token by its database ID.</p>
         <CodeBlock lang="bash" label="cURL" code={`curl -X DELETE \\
   -H "Authorization: Bearer <privy_jwt>" \\
-  "https://credaxis.app/api/tokens/15?operator=0xAdminAddress"`} />
+  "https://platformcredaxis.vercel.app/api/tokens/15?operator=0xAdminAddress"`} />
         <CodeBlock lang="json" label="Response" code={`{
   "success": true,
   "message": "Token revoked successfully"
@@ -79,7 +79,7 @@ export function DocsTokenAPI() {
         Once you have a <code>ct_</code> token, use it in the <code>token</code>{" "}
         query parameter of the Verify API:
       </p>
-      <CodeBlock lang="bash" label="Verify with token" code={`curl "https://credaxis.app/api/public/verify?studentId=UG/CS/2021/001&token=ct_x8k2m4n7p9r1j3w5l8q0v1641234567"`} />
+      <CodeBlock lang="bash" label="Verify with token" code={`curl "https://platformcredaxis.vercel.app/api/public/verify?studentId=UG/CS/2021/001&token=ct_x8k2m4n7p9r1j3w5l8q0v1641234567"`} />
       <p>
         This grants full access to the student&apos;s transcript details (name, GPA,
         major, etc.) without requiring individual student consent — the token
