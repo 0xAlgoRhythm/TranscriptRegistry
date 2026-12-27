@@ -55,6 +55,7 @@
   --color-ca-accent-hover: var(--ca-accent-hover);
   --color-ca-teal: var(--ca-teal);
   --color-ca-teal-dim: var(--ca-teal-dim);
+  --color-ca-gold: var(--ca-gold);
   --color-ca-success: var(--ca-success);
   --color-ca-success-dim: var(--ca-success-dim);
   --color-ca-warning: var(--ca-warning);
@@ -72,105 +73,107 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   CredAxis v2 — Dark Fintech Design System
-   Inspired by ZenithPay visual language
+   CredAxis v2: "Registrar's seal" design system
+   Seal green and gold on cool mineral paper (light), green-black (dark).
+   Green carries actions and verified states; gold is reserved for seals.
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
   /* ── Shadcn base (light mode) ── */
-  --background:           oklch(0.985 0.01 255); /* Clean cool soft white with slight blue tint */
-  --foreground:           oklch(0.12 0.01 260);  /* Soft premium dark slate black */
-  --card:                 oklch(1.0 0.0 0);       /* Pure white card faces */
-  --card-foreground:      oklch(0.12 0.01 260);
-  --popover:              oklch(1.0 0.0 0);
-  --popover-foreground:   oklch(0.12 0.01 260);
-  --primary:              oklch(0.45 0.24 280);   /* Rich vibrant purple/indigo */
-  --primary-foreground:   oklch(0.99 0.003 264);
-  --secondary:            oklch(0.95 0.01 260);  /* Defined neutral gray */
-  --secondary-foreground: oklch(0.12 0.01 260);
-  --muted:                oklch(0.94 0.01 260);  /* Soft background gray for badges */
-  --muted-foreground:     oklch(0.35 0.01 260);  /* Clearly readable secondary text */
-  --accent:               oklch(0.94 0.01 260);
-  --accent-foreground:    oklch(0.12 0.01 260);
-  --destructive:          oklch(0.55 0.20 27);
-  --border:               oklch(0.85 0.02 260);  /* Visually distinct component borders */
-  --input:                oklch(0.85 0.02 260);  /* Defined inputs */
-  --ring:                 oklch(0.45 0.24 280 / 0.40);
-  --radius:               0.5rem;                 /* Rounded borders */
+  --background:           #F5F8F6; /* mineral paper */
+  --foreground:           #10261F; /* registry ink */
+  --card:                 #FFFFFF;
+  --card-foreground:      #10261F;
+  --popover:              #FFFFFF;
+  --popover-foreground:   #10261F;
+  --primary:              #0E6B4E; /* seal green */
+  --primary-foreground:   #F5F8F6;
+  --secondary:            #E8EFEB;
+  --secondary-foreground: #10261F;
+  --muted:                #E8EFEB;
+  --muted-foreground:     #4A5F57;
+  --accent:               #E8EFEB;
+  --accent-foreground:    #10261F;
+  --destructive:          #B42318;
+  --border:               #D3DDD8;
+  --input:                #C4D1CA;
+  --ring:                 rgb(14 107 78 / 0.45);
+  --radius:               0.375rem;
 
   /* ── Sidebar ── */
-  --sidebar:                oklch(1.0 0.0 0);      /* Pure white sidebar */
-  --sidebar-foreground:     oklch(0.12 0.01 260);
-  --sidebar-primary:        oklch(0.45 0.24 280);
-  --sidebar-primary-foreground: oklch(0.99 0.003 264);
-  --sidebar-accent:         oklch(0.95 0.01 260);
-  --sidebar-accent-foreground: oklch(0.12 0.01 260);
-  --sidebar-border:         oklch(0.85 0.02 260);
-  --sidebar-ring:           oklch(0.45 0.24 280 / 0.30);
+  --sidebar:                #FFFFFF;
+  --sidebar-foreground:     #10261F;
+  --sidebar-primary:        #0E6B4E;
+  --sidebar-primary-foreground: #F5F8F6;
+  --sidebar-accent:         #E8EFEB;
+  --sidebar-accent-foreground: #10261F;
+  --sidebar-border:         #D3DDD8;
+  --sidebar-ring:           rgb(14 107 78 / 0.35);
 
   /* ── Charts ── */
-  --chart-1: oklch(0.45 0.24 280);
-  --chart-2: oklch(0.42 0.16 195);
-  --chart-3: oklch(0.45 0.16 155);
-  --chart-4: oklch(0.58 0.16 85);
-  --chart-5: oklch(0.55 0.20 27);
+  --chart-1: #0E6B4E;
+  --chart-2: #B8901F;
+  --chart-3: #2F7FA3;
+  --chart-4: #7A8F86;
+  --chart-5: #B42318;
 
   /* ═══ CredAxis Design Tokens ═══ */
 
   /* Base surfaces */
-  --ca-bg:         oklch(0.985 0.01 255);
-  --ca-surface:    oklch(1.0 0.0 0);
-  --ca-surface-2:  oklch(0.96 0.01 260);
-  --ca-surface-3:  oklch(0.92 0.01 260);
+  --ca-bg:         #F5F8F6;
+  --ca-surface:    #FFFFFF;
+  --ca-surface-2:  #EDF2EF;
+  --ca-surface-3:  #E1E9E4;
 
-  /* Accent — Electric Indigo */
-  --ca-accent:       oklch(0.45 0.24 280);
-  --ca-accent-dim:   oklch(0.45 0.24 280 / 0.08);
-  --ca-accent-glow:  oklch(0.45 0.24 280 / 0.20);
-  --ca-accent-hover: oklch(0.40 0.24 280);
+  /* Accent: seal green */
+  --ca-accent:       #0E6B4E;
+  --ca-accent-dim:   rgb(14 107 78 / 0.08);
+  --ca-accent-glow:  rgb(14 107 78 / 0.18);
+  --ca-accent-hover: #0A5A41;
 
-  /* Secondary accent — Teal */
-  --ca-teal:       oklch(0.42 0.16 195);
-  --ca-teal-dim:   oklch(0.42 0.16 195 / 0.08);
+  /* Secondary accent: seal gold */
+  --ca-teal:       #806210;
+  --ca-teal-dim:   rgb(184 144 31 / 0.12);
+  --ca-gold:       #B8901F;
 
   /* Status colours */
-  --ca-success:    oklch(0.45 0.16 155);
-  --ca-success-dim:oklch(0.45 0.16 155 / 0.08);
-  --ca-warning:    oklch(0.58 0.16 85);
-  --ca-warning-dim:oklch(0.58 0.16 85 / 0.08);
-  --ca-danger:     oklch(0.55 0.20 27);
-  --ca-danger-dim: oklch(0.55 0.20 27 / 0.06);
-  --ca-destructive:     oklch(0.55 0.20 27);
-  --ca-destructive-dim: oklch(0.55 0.20 27 / 0.06);
-  --ca-amended:    oklch(0.55 0.15 60);
-  --ca-amended-dim:oklch(0.55 0.15 60 / 0.06);
+  --ca-success:    #13795B;
+  --ca-success-dim:rgb(19 121 91 / 0.09);
+  --ca-warning:    #A15C07;
+  --ca-warning-dim:rgb(161 92 7 / 0.09);
+  --ca-danger:     #B42318;
+  --ca-danger-dim: rgb(180 35 24 / 0.07);
+  --ca-destructive:     #B42318;
+  --ca-destructive-dim: rgb(180 35 24 / 0.07);
+  --ca-amended:    #8A5A00;
+  --ca-amended-dim:rgb(138 90 0 / 0.08);
 
   /* Text hierarchy */
-  --ca-text:    oklch(0.15 0.012 260);
-  --ca-text-2:  oklch(0.38 0.015 260);
-  --ca-muted:   oklch(0.50 0.012 260);
+  --ca-text:    #10261F;
+  --ca-text-2:  #3B5048;
+  --ca-muted:   #5E726A;
 
   /* Borders */
-  --ca-border:        oklch(0.85 0.015 260);
-  --ca-border-dim:    oklch(0.92 0.01 260);
-  --ca-border-accent: oklch(0.52 0.22 280 / 0.25);
-  --ca-border-success:oklch(0.45 0.16 155 / 0.25);
-  --ca-border-danger: oklch(0.55 0.20 27 / 0.25);
+  --ca-border:        #D3DDD8;
+  --ca-border-dim:    #E3EAE6;
+  --ca-border-accent: rgb(14 107 78 / 0.30);
+  --ca-border-success:rgb(19 121 91 / 0.28);
+  --ca-border-danger: rgb(180 35 24 / 0.28);
 
-  /* Shadows */
-  --ca-shadow-card:    0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --ca-shadow-accent:  0 4px 12px -2px oklch(0.52 0.22 280 / 0.12), 0 0 0 1px oklch(0.52 0.22 280 / 0.15);
-  --ca-shadow-success: 0 4px 12px -2px oklch(0.45 0.16 155 / 0.12), 0 0 0 1px oklch(0.45 0.16 155 / 0.15);
-  --ca-shadow-danger:  0 4px 12px -2px oklch(0.55 0.20 27 / 0.12), 0 0 0 1px oklch(0.55 0.20 27 / 0.15);
-  --ca-shadow-elevated:0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  /* Shadows: low, ink-tinted */
+  --ca-shadow-card:    0 1px 2px rgb(16 38 31 / 0.06), 0 0 0 1px rgb(16 38 31 / 0.04);
+  --ca-shadow-accent:  0 0 0 1px var(--ca-border-accent), 0 6px 16px -6px rgb(14 107 78 / 0.25);
+  --ca-shadow-success: 0 0 0 1px var(--ca-border-success), 0 6px 16px -8px rgb(19 121 91 / 0.22);
+  --ca-shadow-danger:  0 0 0 1px var(--ca-border-danger), 0 6px 16px -8px rgb(180 35 24 / 0.22);
+  --ca-shadow-elevated:0 18px 40px -18px rgb(16 38 31 / 0.30), 0 2px 6px rgb(16 38 31 / 0.06);
 
-  /* Gradients */
-  --ca-gradient-hero:   radial-gradient(ellipse 120% 80% at 50% 0%, oklch(0.55 0.20 275 / 0.05) 0%, transparent 60%);
-  --ca-gradient-card:   linear-gradient(135deg, oklch(1.0 0.0 0) 0%, oklch(0.98 0.003 264) 100%);
-  --ca-gradient-accent: linear-gradient(135deg, var(--ca-accent) 0%, oklch(0.45 0.20 275) 100%);
-  --ca-gradient-teal:   linear-gradient(135deg, var(--ca-teal) 0%, oklch(0.35 0.14 190) 100%);
+  /* Gradients (kept quiet; used by existing app screens) */
+  --ca-gradient-hero:   radial-gradient(ellipse 120% 80% at 50% 0%, rgb(14 107 78 / 0.05) 0%, transparent 60%);
+  --ca-gradient-card:   linear-gradient(180deg, #FFFFFF 0%, #FAFCFB 100%);
+  --ca-gradient-accent: linear-gradient(135deg, #0E6B4E 0%, #0A5A41 100%);
+  --ca-gradient-teal:   linear-gradient(135deg, #B8901F 0%, #9A7614 100%);
 
-  /* Hatch texture (ZenithPay-style gutter texture) */
+  /* Guilloche-style line texture, as printed on certificates */
   --ca-hatch: repeating-linear-gradient(
     315deg,
     currentColor 0,
@@ -182,94 +185,104 @@
 
 .dark {
   /* ── Shadcn base (dark mode) ── */
-  --background:           oklch(0.07 0.005 264);
-  --foreground:           oklch(0.95 0.005 264);
-  --card:                 oklch(0.10 0.006 264);
-  --card-foreground:      oklch(0.95 0.005 264);
-  --popover:              oklch(0.10 0.006 264);
-  --popover-foreground:   oklch(0.95 0.005 264);
-  --primary:              oklch(0.68 0.22 275);
-  --primary-foreground:   oklch(0.98 0 0);
-  --secondary:            oklch(0.13 0.007 264);
-  --secondary-foreground: oklch(0.95 0.005 264);
-  --muted:                oklch(0.13 0.007 264);
-  --muted-foreground:     oklch(0.55 0.006 264);
-  --accent:               oklch(0.17 0.008 264);
-  --accent-foreground:    oklch(0.95 0.005 264);
-  --destructive:          oklch(0.62 0.22 27);
-  --border:               oklch(1 0 0 / 0.08);
-  --input:                oklch(1 0 0 / 0.10);
-  --ring:                 oklch(0.68 0.22 275 / 0.40);
+  --background:           #0B1411;
+  --foreground:           #E4EDE8;
+  --card:                 #111D18;
+  --card-foreground:      #E4EDE8;
+  --popover:              #111D18;
+  --popover-foreground:   #E4EDE8;
+  --primary:              #3DB488;
+  --primary-foreground:   #06110D;
+  --secondary:            #17251F;
+  --secondary-foreground: #E4EDE8;
+  --muted:                #17251F;
+  --muted-foreground:     #9AADA5;
+  --accent:               #1C2C25;
+  --accent-foreground:    #E4EDE8;
+  --destructive:          #F0675A;
+  --border:               rgb(228 237 232 / 0.10);
+  --input:                rgb(228 237 232 / 0.14);
+  --ring:                 rgb(61 180 136 / 0.45);
 
   /* ── Sidebar ── */
-  --sidebar:                oklch(0.09 0.006 264);
-  --sidebar-foreground:     oklch(0.95 0.005 264);
-  --sidebar-primary:        oklch(0.68 0.22 275);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent:         oklch(0.13 0.007 264);
-  --sidebar-accent-foreground: oklch(0.95 0.005 264);
-  --sidebar-border:         oklch(1 0 0 / 0.07);
-  --sidebar-ring:           oklch(0.68 0.22 275 / 0.30);
+  --sidebar:                #0E1915;
+  --sidebar-foreground:     #E4EDE8;
+  --sidebar-primary:        #3DB488;
+  --sidebar-primary-foreground: #06110D;
+  --sidebar-accent:         #17251F;
+  --sidebar-accent-foreground: #E4EDE8;
+  --sidebar-border:         rgb(228 237 232 / 0.08);
+  --sidebar-ring:           rgb(61 180 136 / 0.35);
 
   /* ── Charts ── */
-  --chart-1: oklch(0.68 0.22 275);
-  --chart-2: oklch(0.72 0.18 190);
-  --chart-3: oklch(0.72 0.18 155);
-  --chart-4: oklch(0.78 0.18 85);
-  --chart-5: oklch(0.62 0.22 27);
+  --chart-1: #3DB488;
+  --chart-2: #DDB64A;
+  --chart-3: #5FA8CC;
+  --chart-4: #8FA39A;
+  --chart-5: #F0675A;
 
   /* ═══ CredAxis Design Tokens ═══ */
 
   /* Base surfaces */
-  --ca-bg:         oklch(0.07 0.005 264);
-  --ca-surface:    oklch(0.10 0.006 264);
-  --ca-surface-2:  oklch(0.13 0.007 264);
-  --ca-surface-3:  oklch(0.17 0.008 264);
+  --ca-bg:         #0B1411;
+  --ca-surface:    #111D18;
+  --ca-surface-2:  #15231D;
+  --ca-surface-3:  #1C2C25;
 
-  /* Accent — Electric Indigo */
-  --ca-accent:       oklch(0.68 0.22 275);
-  --ca-accent-dim:   oklch(0.68 0.22 275 / 0.12);
-  --ca-accent-glow:  oklch(0.68 0.22 275 / 0.25);
-  --ca-accent-hover: oklch(0.72 0.22 275);
+  /* Accent: seal green */
+  --ca-accent:       #3DB488;
+  --ca-accent-dim:   rgb(61 180 136 / 0.12);
+  --ca-accent-glow:  rgb(61 180 136 / 0.22);
+  --ca-accent-hover: #55C79C;
 
-  /* Secondary accent — Teal */
-  --ca-teal:       oklch(0.72 0.18 190);
-  --ca-teal-dim:   oklch(0.72 0.18 190 / 0.12);
+  /* Secondary accent: seal gold */
+  --ca-teal:       #DDB64A;
+  --ca-teal-dim:   rgb(221 182 74 / 0.13);
+  --ca-gold:       #DDB64A;
 
   /* Status colours */
-  --ca-success:    oklch(0.72 0.18 155);
-  --ca-success-dim:oklch(0.72 0.18 155 / 0.12);
-  --ca-warning:    oklch(0.78 0.18 85);
-  --ca-warning-dim:oklch(0.78 0.18 85 / 0.12);
-  --ca-danger:     oklch(0.62 0.22 27);
-  --ca-danger-dim: oklch(0.62 0.22 27 / 0.12);
-  --ca-amended:    oklch(0.75 0.18 60);
-  --ca-amended-dim:oklch(0.75 0.18 60 / 0.12);
+  --ca-success:    #4CC293;
+  --ca-success-dim:rgb(76 194 147 / 0.13);
+  --ca-warning:    #E8A23B;
+  --ca-warning-dim:rgb(232 162 59 / 0.13);
+  --ca-danger:     #F0675A;
+  --ca-danger-dim: rgb(240 103 90 / 0.13);
+  --ca-destructive:     #F0675A;
+  --ca-destructive-dim: rgb(240 103 90 / 0.13);
+  --ca-amended:    #E3B04B;
+  --ca-amended-dim:rgb(227 176 75 / 0.13);
 
   /* Text hierarchy */
-  --ca-text:    oklch(0.95 0.005 264);
-  --ca-text-2:  oklch(0.75 0.008 264);
-  --ca-muted:   oklch(0.50 0.006 264);
+  --ca-text:    #E4EDE8;
+  --ca-text-2:  #B6C6BF;
+  --ca-muted:   #8A9D95;
 
   /* Borders */
-  --ca-border:        oklch(1 0 0 / 0.08);
-  --ca-border-dim:    oklch(1 0 0 / 0.05);
-  --ca-border-accent: oklch(0.68 0.22 275 / 0.30);
-  --ca-border-success:oklch(0.72 0.18 155 / 0.30);
-  --ca-border-danger: oklch(0.62 0.22 27 / 0.30);
+  --ca-border:        rgb(228 237 232 / 0.10);
+  --ca-border-dim:    rgb(228 237 232 / 0.06);
+  --ca-border-accent: rgb(61 180 136 / 0.35);
+  --ca-border-success:rgb(76 194 147 / 0.32);
+  --ca-border-danger: rgb(240 103 90 / 0.32);
 
   /* Shadows */
-  --ca-shadow-card:    0 0 0 1px var(--ca-border), 0 4px 24px -4px oklch(0 0 0 / 0.5);
-  --ca-shadow-accent:  0 0 0 1px var(--ca-border-accent), 0 0 32px -8px var(--ca-accent-glow);
-  --ca-shadow-success: 0 0 0 1px var(--ca-border-success), 0 4px 24px -4px oklch(0 0 0 / 0.4);
-  --ca-shadow-danger:  0 0 0 1px var(--ca-border-danger), 0 4px 24px -4px oklch(0 0 0 / 0.4);
-  --ca-shadow-elevated:0 8px 32px -8px oklch(0 0 0 / 0.6);
+  --ca-shadow-card:    0 0 0 1px var(--ca-border), 0 4px 20px -6px rgb(0 0 0 / 0.55);
+  --ca-shadow-accent:  0 0 0 1px var(--ca-border-accent), 0 8px 28px -10px var(--ca-accent-glow);
+  --ca-shadow-success: 0 0 0 1px var(--ca-border-success), 0 4px 20px -6px rgb(0 0 0 / 0.45);
+  --ca-shadow-danger:  0 0 0 1px var(--ca-border-danger), 0 4px 20px -6px rgb(0 0 0 / 0.45);
+  --ca-shadow-elevated:0 20px 44px -18px rgb(0 0 0 / 0.70);
 
   /* Gradients */
-  --ca-gradient-hero:   radial-gradient(ellipse 120% 80% at 50% 0%, oklch(0.68 0.22 275 / 0.10) 0%, transparent 60%);
-  --ca-gradient-card:   linear-gradient(135deg, oklch(0.12 0.01 264) 0%, oklch(0.09 0.006 264) 100%);
-  --ca-gradient-accent: linear-gradient(135deg, var(--ca-accent) 0%, oklch(0.60 0.22 255) 100%);
-  --ca-gradient-teal:   linear-gradient(135deg, var(--ca-teal) 0%, oklch(0.66 0.18 200) 100%);
+  --ca-gradient-hero:   radial-gradient(ellipse 120% 80% at 50% 0%, rgb(61 180 136 / 0.08) 0%, transparent 60%);
+  --ca-gradient-card:   linear-gradient(180deg, #13201A 0%, #101B16 100%);
+  --ca-gradient-accent: linear-gradient(135deg, #3DB488 0%, #2E9A72 100%);
+  --ca-gradient-teal:   linear-gradient(135deg, #DDB64A 0%, #C49A2C 100%);
+}
+
+/* In dark mode the accent green is light, so white text on it fails contrast (2.6:1).
+   Elements that are both filled with the accent and set to white text get the dark ink instead (7.4:1).
+   Unlayered on purpose, so it wins over Tailwind's utilities layer. */
+.dark :is(.bg-ca-accent, .hover\:bg-ca-accent-hover:hover).text-white {
+  color: var(--primary-foreground);
 }
 
 /* ── Base layer ─────────────────────────────────────────────── */
@@ -288,6 +301,8 @@
   }
 
   body {
+    /* Headings use the same family as body text (set by next/font on <body>). */
+    --font-display: var(--font-sans);
     background: var(--ca-bg);
     color: var(--ca-text);
     font-family: var(--font-sans, system-ui, sans-serif);
@@ -299,10 +314,10 @@
   ::-webkit-scrollbar { width: 6px; height: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: oklch(1 0 0 / 0.12);
+    background: color-mix(in srgb, var(--ca-text) 18%, transparent);
     border-radius: 3px;
   }
-  ::-webkit-scrollbar-thumb:hover { background: oklch(1 0 0 / 0.20); }
+  ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ca-text) 30%, transparent); }
 }
 
 /* ── Typography utilities ───────────────────────────────────── */

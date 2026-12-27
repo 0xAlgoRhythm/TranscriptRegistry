@@ -25,7 +25,7 @@ export function AuthGate({ children }: AuthGateProps) {
     return (
       <div className="flex min-h-screen w-full bg-background relative overflow-hidden">
         {/* Decorative Grid Backdrop */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,rgba(108,91,240,0.15),transparent_40%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_-20%,var(--ca-accent-dim),transparent_40%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
 
         {/* Left — Brand Panel */}

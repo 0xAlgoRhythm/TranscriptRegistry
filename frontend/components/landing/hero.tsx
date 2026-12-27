@@ -1,188 +1,132 @@
 "use client"
 
 import { Link } from "@/i18n/routing"
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 import { useTranslations } from "next-intl"
+import { Check } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-const STATS = [
-  { label: "Partner Universities", value: "3" },
-  { label: "Transcripts Issued", value: "1,200+" },
-  { label: "Avg. Verification", value: "< 5s" },
-]
-
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.05,
-    },
-  },
+/** Illustrative record shown on the slip. Labelled "Sample record" in the UI; not real student data. */
+const SAMPLE = {
+  university: "Kwame Nkrumah University of Science and Technology",
+  programme: "BSc Computer Science",
+  issued: "12 Jul 2026",
+  recordId: "0x7f3a…c41e",
 }
 
-const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] as const },
-  },
-}
-
-const itemSlow = {
-  hidden: { opacity: 0, y: 28 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const },
-  },
-}
-
+/**
+ * Landing hero. The memorable element is the verification slip on the right: the record as an
+ * employer sees it after checking it, with a seal that stamps down once on load.
+ */
 export function Hero() {
   const t = useTranslations("Hero")
 
   return (
-    <section className="relative flex min-h-screen flex-col justify-center overflow-hidden bg-background text-foreground pt-16">
-      {/* Visual background accents */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.5, ease: "easeOut" }}
-        className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(108,91,240,0.14),transparent_48%)]"
-      />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_80%,rgba(114,28,190,0.07),transparent_40%)]" />
-
-      {/* Hatch grid backdrop */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:36px_36px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
-
-      {/* Ambient floating orbs */}
-      <motion.div
-        className="pointer-events-none absolute left-[15%] top-[25%] h-48 w-48 rounded-full blur-3xl"
-        style={{ background: "oklch(0.68 0.22 275 / 0.08)" }}
-        animate={{
-          y: [0, -20, 0],
-          scale: [1, 1.05, 1],
-        }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="pointer-events-none absolute right-[20%] top-[40%] h-32 w-32 rounded-full blur-2xl"
-        style={{ background: "oklch(0.72 0.18 190 / 0.07)" }}
-        animate={{
-          y: [0, 14, 0],
-          scale: [1, 1.08, 1],
-        }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-      />
-
-      {/* Watermark */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 2, ease: "easeOut", delay: 0.5 }}
-        className="pointer-events-none absolute inset-y-0 right-0 flex select-none items-center overflow-hidden pr-4 md:pr-12"
-      >
-        <span
-          className="font-bold uppercase tracking-widest text-foreground opacity-[0.02] select-none"
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: "clamp(5rem, 14vw, 16rem)",
-            lineHeight: 1,
-          }}
-        >
-          {t("secured")}
-        </span>
-      </motion.div>
-
-      <motion.div
-        className="relative z-10 mx-auto max-w-6xl px-6 py-24 md:py-36 space-y-6"
-        variants={container}
-        initial="hidden"
-        animate="show"
-      >
-        {/* Badge */}
-        <motion.div variants={item} className="mb-8 inline-flex items-center gap-2 rounded-full border border-border/40 bg-card/25 backdrop-blur-md px-3 py-1.5">
-          <span className="size-1.5 animate-pulse rounded-full bg-ca-accent" />
-          <span className="font-mono text-[10px] tracking-wider uppercase text-muted-foreground">
-            {t("badge")}
-          </span>
-        </motion.div>
-
-        {/* Headline */}
-        <motion.h1
-          variants={itemSlow}
-          className="mb-6 text-5xl font-display font-light leading-[1.05] tracking-tight text-foreground md:text-7xl lg:text-[5.5rem]"
-        >
-          {t("titleLine1")}
-          <br />
-          <em className="not-italic font-semibold text-ca-accent">
-            {t("titleLine2")}
-          </em>
-        </motion.h1>
-
-        {/* Sub-copy */}
-        <motion.p
-          variants={item}
-          className="mb-10 max-w-lg text-sm leading-relaxed text-muted-foreground md:text-base"
-        >
-          {t("subtitle")}
-        </motion.p>
-
-        {/* CTA buttons */}
-        <motion.div variants={item} className="mb-16 flex flex-wrap gap-4">
-          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <Button
-              asChild
-              size="lg"
-              className="bg-ca-accent text-white hover:bg-ca-accent-hover font-mono tracking-wider text-xs px-6 py-5 rounded-lg border border-transparent shadow-lg shadow-ca-accent/20 transition-all duration-200"
-            >
-              <Link href="/dashboard">{t("launchApp")}</Link>
-            </Button>
-          </motion.div>
-          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-border hover:border-ca-accent/50 text-foreground bg-card font-mono tracking-wider text-xs px-6 py-5 rounded-lg transition-all duration-200 shadow-sm"
-            >
+    <section className="relative overflow-hidden bg-background pt-28 pb-20 md:pt-36 md:pb-28">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 md:grid-cols-[1.1fr_0.9fr] md:gap-10">
+        <div>
+          <h1 className="max-w-[14ch] text-[clamp(2.6rem,6.2vw,4.75rem)] font-bold leading-[1.02] tracking-[-0.035em] text-foreground">
+            {t("title")}
+          </h1>
+          <p className="mt-6 max-w-[52ch] text-base leading-relaxed text-muted-foreground md:text-lg">
+            {t("subtitle")}
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Button asChild size="lg" className="h-12 rounded-md bg-ca-accent px-6 text-sm font-semibold text-white hover:bg-ca-accent-hover">
               <Link href="/verify">{t("verifyRecord")}</Link>
             </Button>
-          </motion.div>
-        </motion.div>
+            <Button asChild size="lg" variant="outline" className="h-12 rounded-md border-border bg-card px-6 text-sm font-semibold text-foreground hover:border-ca-accent hover:bg-card">
+              <Link href="/dashboard">{t("launchApp")}</Link>
+            </Button>
+          </div>
+        </div>
 
-        {/* Stats */}
-        <motion.div
-          variants={item}
-          className="flex flex-wrap items-center gap-8 border-t border-border/40 pt-8"
-        >
-          {STATS.map((stat, i) => (
-            <div key={stat.label} className="flex items-center gap-8 font-mono">
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.6,
-                  ease: [0.16, 1, 0.3, 1] as const,
-                  delay: 0.6 + i * 0.1,
-                }}
-              >
-                <div className="mb-0.5 text-2xl font-bold text-foreground md:text-3xl">
-                  {stat.value}
-                </div>
-                <div className="text-[9px] uppercase tracking-wider text-muted-foreground">
-                  {stat.label}
-                </div>
-              </motion.div>
-              {i < STATS.length - 1 && (
-                <div className="h-8 w-px bg-border/40" />
-              )}
-            </div>
-          ))}
-        </motion.div>
-      </motion.div>
+        <VerificationSlip />
+      </div>
     </section>
+  )
+}
+
+function VerificationSlip() {
+  const t = useTranslations("Hero")
+  const reduceMotion = useReducedMotion()
+
+  return (
+    <figure className="relative mx-auto w-full max-w-md">
+      {/* Fine certificate linework behind the slip */}
+      <div
+        aria-hidden
+        className="absolute -inset-6 rounded-xl text-ca-accent opacity-[0.07] [background-image:repeating-linear-gradient(135deg,currentColor_0,currentColor_1px,transparent_1px,transparent_7px)]"
+      />
+
+      <div className="relative rounded-lg border border-border bg-card shadow-[var(--ca-shadow-elevated)]">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 pt-5 pb-4">
+          <div>
+            <p className="text-sm font-semibold text-foreground">{t("slipTitle")}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t("slipSample")}</p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ca-success-dim px-2.5 py-1 text-xs font-semibold text-ca-success">
+            <Check className="size-3.5" strokeWidth={3} aria-hidden />
+            {t("slipStatus")}
+          </span>
+        </div>
+
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-4 px-6 py-5 text-sm sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-muted-foreground">{t("slipIssuer")}</dt>
+            <dd className="mt-1 font-semibold leading-snug text-foreground">{SAMPLE.university}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">{t("slipProgramme")}</dt>
+            <dd className="mt-1 font-medium text-foreground">{SAMPLE.programme}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">{t("slipIssued")}</dt>
+            <dd className="mt-1 font-medium text-foreground">{SAMPLE.issued}</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-muted-foreground">{t("slipRecord")}</dt>
+            <dd className="mt-1 font-mono text-[13px] text-foreground">{SAMPLE.recordId}</dd>
+          </div>
+        </dl>
+
+        <p className="rounded-b-lg border-t border-border bg-ca-surface-2 px-6 py-3.5 pr-28 text-xs leading-relaxed text-muted-foreground">
+          {t("slipChain")}
+        </p>
+
+        <motion.div
+          aria-hidden
+          className="absolute -right-5 -bottom-7 md:-right-8"
+          initial={reduceMotion ? false : { opacity: 0, scale: 1.6, rotate: -24 }}
+          animate={{ opacity: 1, scale: 1, rotate: -12 }}
+          transition={{ delay: 0.55, duration: 0.45, ease: [0.2, 0.9, 0.25, 1.15] }}
+        >
+          <Seal />
+        </motion.div>
+      </div>
+    </figure>
+  )
+}
+
+/** Gold registrar's seal drawn in SVG. The ring text is part of the seal artwork. */
+function Seal() {
+  const t = useTranslations("Hero")
+  return (
+    <svg width="112" height="112" viewBox="0 0 120 120" className="text-ca-gold drop-shadow-sm">
+      <defs>
+        <path id="seal-ring" d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0" />
+      </defs>
+      <circle cx="60" cy="60" r="57" fill="var(--card)" />
+      <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      <circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="1.5 3" />
+      <circle cx="60" cy="60" r="31" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      {/* textLength stretches any translation to wrap the ring exactly (circumference ≈ 257) */}
+      <text fill="currentColor" fontSize="9.5" fontWeight="700">
+        <textPath href="#seal-ring" startOffset="0" textLength="250" lengthAdjust="spacing">
+          {t("sealText")}
+        </textPath>
+      </text>
+      <path d="M47 61l9 9 18-19" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }

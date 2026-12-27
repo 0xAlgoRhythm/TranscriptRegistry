@@ -197,7 +197,7 @@ function VerifyDetailPageContent() {
   };
   return <div className="flex min-h-screen flex-col items-center bg-background text-foreground p-6 relative overflow-hidden">
       {/* Backdrop decoration */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,rgba(108,91,240,0.07),transparent_40%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,var(--ca-accent-dim),transparent_40%)] pointer-events-none" />
       
       <div className="w-full max-w-3xl space-y-6 relative z-10 my-10 animate-fade-in">
         {/* Navigation / Header */}

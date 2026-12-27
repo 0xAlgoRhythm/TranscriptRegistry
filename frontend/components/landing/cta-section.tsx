@@ -1,56 +1,35 @@
 "use client"
 
 import { Link } from "@/i18n/routing"
-import { motion } from "framer-motion"
-import { Button } from "@/components/ui/button"
-import { GlowCard } from "@/components/ui/glow-card"
-import { SectionLabel } from "@/components/ui/section-label"
 import { useTranslations } from "next-intl"
+import { Button } from "@/components/ui/button"
 
+/**
+ * Closing invitation for universities: the one block on the page set in solid seal green.
+ * Uses primary / primary-foreground, which keep 6.5:1 (light) and 7.4:1 (dark) contrast.
+ */
 export function CTASection() {
   const t = useTranslations("CTA")
-  const n = useTranslations("Navbar")
 
   return (
-    <section className="bg-ca-surface-2 border-t border-border py-24 md:py-32">
+    <section aria-labelledby="cta-heading" className="bg-background py-24 md:py-28">
       <div className="mx-auto max-w-6xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 32 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="h-full"
-        >
-          <GlowCard className="p-10 md:p-16 relative overflow-hidden" glow>
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(108,91,240,0.12),transparent_45%)]" />
-            <div className="relative max-w-xl space-y-4">
-              <SectionLabel index={3} label={t("sectionLabel")} />
-              <h2 className="text-3xl font-mono font-bold uppercase tracking-tight text-foreground md:text-5xl">
-                {t("title")}
-              </h2>
-              <p className="text-xs text-muted-foreground leading-relaxed max-w-md">
-                {t("desc")}
-              </p>
-              <div className="flex flex-wrap gap-4 pt-4">
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-ca-accent text-white hover:bg-ca-accent-hover font-mono tracking-wider text-xs px-6 py-5 rounded-lg border border-transparent shadow-lg shadow-ca-accent/15 transition-all"
-                >
-                  <Link href="/dashboard">{n("launchApp")}</Link>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="border-border hover:border-ca-accent/50 text-foreground bg-card font-mono tracking-wider text-xs px-6 py-5 rounded-lg transition-all shadow-sm"
-                >
-                  <Link href="/verify">{n("verify")}</Link>
-                </Button>
-              </div>
-            </div>
-          </GlowCard>
-        </motion.div>
+        <div className="grid gap-8 rounded-lg bg-primary px-8 py-12 text-primary-foreground md:grid-cols-[1fr_auto] md:items-end md:px-14 md:py-16">
+          <div>
+            <h2 id="cta-heading" className="max-w-[22ch] text-3xl font-bold leading-tight tracking-[-0.025em] md:text-4xl">
+              {t("title")}
+            </h2>
+            <p className="mt-4 max-w-[56ch] text-base leading-relaxed opacity-90">{t("desc")}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild size="lg" className="h-12 rounded-md bg-background px-6 text-sm font-semibold text-foreground hover:bg-background/90">
+              <a href="#contact">{t("primary")}</a>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="h-12 rounded-md border-primary-foreground/40 bg-transparent px-6 text-sm font-semibold text-primary-foreground hover:bg-black/10 hover:text-primary-foreground">
+              <Link href="/dashboard">{t("secondary")}</Link>
+            </Button>
+          </div>
+        </div>
       </div>
     </section>
   )
