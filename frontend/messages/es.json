@@ -13,28 +13,24 @@
     "howItWorks": "Cómo Funciona",
     "features": "Características",
     "docs": "Documentación",
-    "launchApp": "INICIAR DAPP"
+    "launchApp": "Abrir la app"
   },
   "Hero": {
-    "badge": "PRESENTANDO CREDAXIS V2.0",
-    "titleLine1": "Expedientes Académicos,",
-    "titleLine2": "Forjados en la Blockchain.",
-    "subtitle": "Inmutable. Verificable. Controlado por el estudiante. Emita, administre y audite registros académicos directamente en la cadena. Completamente inmune a retrasos institucionales y estafas en tarifas de verificación.",
-    "launchApp": "INICIAR APLICACIÓN",
-    "verifyRecord": "VERIFICAR UN REGISTRO",
-    "secured": "ASEGURADO"
-  },
-  "TrustedUniversities": {
-    "title": "Confiado por las Principales Instituciones en Ghana"
-  },
-  "StatsBar": {
-    "gasSaved": "Gas Ahorrado / Despliegue",
-    "tamperProof": "Registro Inmutable",
-    "verificationDelay": "Retraso en Verificación",
-    "costCut": "Reducción de Costos"
+    "subtitle": "Las universidades emiten expedientes en Ethereum. Los estudiantes eligen quién puede verlos. Los empleadores confirman que un registro es auténtico sin esperar a la secretaría.",
+    "launchApp": "Abrir la app",
+    "verifyRecord": "Verificar un registro",
+    "title": "Expedientes que un empleador puede comprobar en segundos.",
+    "slipTitle": "Resultado de la verificación",
+    "slipSample": "Registro de ejemplo",
+    "slipStatus": "Auténtico",
+    "slipIssuer": "Emitido por",
+    "slipProgramme": "Programa",
+    "slipIssued": "Emitido",
+    "slipRecord": "ID del registro",
+    "slipChain": "La huella del archivo coincide con la que esta universidad registró en Ethereum.",
+    "sealText": "REGISTRO CREDAXIS ✦ VERIFICADO EN CADENA ✦"
   },
   "HowItWorks": {
-    "sectionLabel": "ARQUITECTURA DESCENTRALIZADA",
     "title": "Tres roles. Una capa de confianza.",
     "role1": "Universidades",
     "role1Step1": "Despliegue el registro aislado de su institución",
@@ -47,12 +43,10 @@
     "role3": "Verificadores",
     "role3Step1": "Solicita acceso al estudiante",
     "role3Step2": "Consulta el contrato inteligente en la cadena",
-    "role3Step3": "Obtén confirmación criptográfica instantánea"
+    "role3Step3": "Obtén confirmación criptográfica instantánea",
+    "intro": "Cada registro pasa por tres manos, y cada una puede actuar sin esperar a las demás."
   },
   "Features": {
-    "sectionLabel": "CARACTERÍSTICAS DEL PRODUCTO",
-    "titleLine1": "Diseñado para la confianza",
-    "titleLine2": "en cada capa.",
     "feature1Title": "Registros Inmutables",
     "feature1Desc": "Cada expediente tiene una huella criptográfica. Una vez emitido en Ethereum, no puede ser alterado ni falsificado.",
     "feature2Title": "Control de Acceso Estudiantil",
@@ -60,25 +54,12 @@
     "feature3Title": "Verificación Instantánea",
     "feature3Desc": "Empleadores e instituciones obtienen confirmación en cadena en menos de 5 segundos. Sin llamadas, sin papeleo.",
     "feature4Title": "Eficiencia de Gas",
-    "feature4Desc": "La arquitectura Beacon Proxy reduce el costo de despliegue por universidad en un 82%. Totalmente actualizable sin redespliegue."
-  },
-  "Roles": {
-    "sectionLabel": "ROLES DE USUARIO",
-    "titleLine1": "Diseñado para todo",
-    "titleLine2": "el ecosistema educativo.",
-    "role1Title": "Estudiantes",
-    "role1Desc": "Toma el control absoluto de tus expedientes académicos. Guarda tus credenciales de forma segura en tu propia billetera, otorga tokens de verificación temporales a posibles empleadores y revoca el acceso fácilmente cuando ya no sea necesario.",
-    "role2Title": "Universidades",
-    "role2Desc": "Moderniza la distribución de credenciales. Reduce los gastos operativos al implementar registros aislados en Ethereum, emitiendo expedientes en segundos y eliminando por completo los retrasos en los correos electrónicos de verificación.",
-    "role3Title": "Verificadores",
-    "role3Desc": "Comprueba las calificaciones al instante con total certeza criptográfica. Evita demoras institucionales y listas de espera administrativas, verifica los hashes de los registros en tiempo real y consulta pruebas verificadas en la cadena."
+    "feature4Desc": "La arquitectura Beacon Proxy reduce el costo de despliegue por universidad en un 82%. Totalmente actualizable sin redespliegue.",
+    "title": "Lo que garantiza cada registro"
   },
   "Contact": {
-    "label": "Ponte en Contacto",
-    "titleLine1": "¿Listo para",
-    "titleLine2": "Integrar?",
     "desc": "Ya sea que seas una institución que busca unirse o un empleador que busca acceso a nuestras API de verificación, estamos aquí para ayudarte a comenzar.",
-    "emailUs": "Escríbenos",
+    "emailUs": "O escribe a",
     "nameLabel": "Nombre / Organización",
     "namePlaceholder": "Universidad de Ejemplos",
     "emailLabel": "Correo de Trabajo",
@@ -87,12 +68,15 @@
     "msgPlaceholder": "Queremos empezar a emitir expedientes inmutables...",
     "btnSending": "Enviando...",
     "btnSent": "¡Mensaje Enviado!",
-    "btnSend": "Enviar Mensaje"
+    "btnSend": "Enviar Mensaje",
+    "title": "Suma tu universidad o empresa",
+    "sendFailed": "Tu mensaje no se envió. Revisa tu conexión e inténtalo de nuevo."
   },
   "CTA": {
-    "sectionLabel": "COMENZAR",
     "title": "¿Listo para llevar tu institución a la cadena?",
-    "desc": "Despliega el registro aislado y actualizable de tu institución en minutos y únete a las principales universidades en CredAxis."
+    "desc": "Despliega el registro aislado y actualizable de tu institución en minutos y únete a las principales universidades en CredAxis.",
+    "primary": "Habla con nosotros",
+    "secondary": "Abrir la app"
   },
   "Footer": {
     "builtOn": "© 2026 CredAxis. Construido en Ethereum."
@@ -710,5 +694,14 @@
     "rESOURCENOTFOUND404": "RESOURCE NOT FOUND (404)",
     "theresourceyourequested": "The resource you requested does not exist or has been relocated to another cryptographic path.",
     "rETURNTOINTERFACE": "RETURN TO INTERFACE"
+  },
+  "Network": {
+    "title": "En el registro hoy",
+    "universities": "universidades registradas",
+    "transcripts": "expedientes emitidos",
+    "verifications": "verificaciones registradas",
+    "source": "Contado en vivo desde Ethereum Sepolia.",
+    "unavailable": "Las cifras en vivo no están disponibles ahora. Inténtalo de nuevo en un minuto.",
+    "pilots": "Universidades piloto"
   }
 }

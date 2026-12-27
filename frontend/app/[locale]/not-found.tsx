@@ -7,7 +7,7 @@ export default function NotFound() {
   const t = useTranslations("Common");
   return <div className="flex min-h-screen flex-col items-center justify-center bg-background text-foreground p-6 relative overflow-hidden">
       {/* Decorative backdrop */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(108,91,240,0.08),transparent_35%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,var(--ca-accent-dim),transparent_35%)]" />
       
       <div className="w-full max-w-md text-center space-y-6 bg-card/25 backdrop-blur-md p-8 rounded-2xl border border-border/50 relative">
         {/* Corner Decorators */}

@@ -34,7 +34,7 @@ export function Navbar() {
       initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-x-0 top-0 z-50 h-16 border-b border-border/40 bg-background/80 backdrop-blur-md"
+      className="fixed inset-x-0 top-0 z-50 h-16 border-b border-border bg-background/90 backdrop-blur-md"
     >
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-6">
         <Logo size="sm" />
@@ -44,7 +44,7 @@ export function Navbar() {
             <Link
               key={link.label}
               href={link.href}
-              className="text-xs font-mono font-bold tracking-wider uppercase text-muted-foreground transition-colors hover:text-foreground"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
             >
               {link.label}
             </Link>
@@ -57,7 +57,8 @@ export function Navbar() {
             <button
               onClick={toggleTheme}
               className="p-1.5 rounded hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-              title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
+              title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+              aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
             >
               {theme === "light" ? (
                 <Moon className="h-5 w-5" />
@@ -70,7 +71,7 @@ export function Navbar() {
           {/* Language Switcher */}
           <LanguageSwitcher />
 
-          <Button asChild size="sm" className="bg-ca-accent text-white hover:bg-ca-accent-hover font-mono tracking-wider text-xs px-4">
+          <Button asChild size="sm" className="rounded-md bg-ca-accent px-4 text-sm font-semibold text-white hover:bg-ca-accent-hover">
             <Link href="/dashboard">{t("launchApp")}</Link>
           </Button>
         </div>

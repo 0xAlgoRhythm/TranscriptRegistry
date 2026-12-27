@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Cormorant_Garamond, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google"
+import { IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { Web3Provider } from "@/components/providers/web3-provider"
 import { SplashScreen } from "@/components/ui/splash-screen"
@@ -9,20 +9,17 @@ import { getMessages } from 'next-intl/server';
 import "../globals.css"
 import { SITE_URL } from "@/lib/site";
 
-const displayFont = Cormorant_Garamond({
-	variable: "--font-display",
-	subsets: ["latin"],
-	weight: ["300", "400", "500", "600", "700"],
-	display: "swap",
-})
-
-const sansFont = Plus_Jakarta_Sans({
+// One family for headings and body (Schibsted Grotesk: sturdy, institutional), plus a
+// mono used only for record ids, hashes and addresses. globals.css aliases --font-display
+// to it, because existing screens still reference the display font.
+const sansFont = Schibsted_Grotesk({
 	variable: "--font-sans",
 	subsets: ["latin"],
+	weight: ["400", "500", "600", "700", "800"],
 	display: "swap",
 })
 
-const monoFont = JetBrains_Mono({
+const monoFont = IBM_Plex_Mono({
 	variable: "--font-mono",
 	subsets: ["latin"],
 	weight: ["400", "500"],
@@ -125,7 +122,7 @@ export default async function RootLayout({
 				/>
 			</head>
 			<body
-				className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable} font-sans antialiased`}
+				className={`${sansFont.variable} ${monoFont.variable} font-sans antialiased`}
 			>
 				<NextIntlClientProvider messages={messages}>
 					<Web3Provider>

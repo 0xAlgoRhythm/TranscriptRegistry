@@ -13,28 +13,24 @@
     "howItWorks": "How it Works",
     "features": "Features",
     "docs": "Docs",
-    "launchApp": "LAUNCH DAPP"
+    "launchApp": "Open the app"
   },
   "Hero": {
-    "badge": "INTRODUCING CREDAXIS V2.0",
-    "titleLine1": "Academic Transcripts,",
-    "titleLine2": "Forged on Blockchain.",
-    "subtitle": "Immutable. Verifiable. Student-controlled. Issue, manage, and audit academic records directly on-chain. Completely immune to institutional delays and verification fee scams.",
-    "launchApp": "LAUNCH APPLICATION",
-    "verifyRecord": "VERIFY A RECORD",
-    "secured": "SECURED"
-  },
-  "TrustedUniversities": {
-    "title": "Trusted by Top Institutions in Ghana"
-  },
-  "StatsBar": {
-    "gasSaved": "Gas Saved / Deploy",
-    "tamperProof": "Tamper Proof Record",
-    "verificationDelay": "Verification Delay",
-    "costCut": "Deployment Cost Cut"
+    "subtitle": "Universities issue transcripts on Ethereum. Students choose who can see them. Employers confirm a record is genuine without waiting on the registrar.",
+    "launchApp": "Open the app",
+    "verifyRecord": "Verify a record",
+    "title": "Transcripts an employer can check in seconds.",
+    "slipTitle": "Verification result",
+    "slipSample": "Sample record",
+    "slipStatus": "Genuine",
+    "slipIssuer": "Issued by",
+    "slipProgramme": "Programme",
+    "slipIssued": "Issued",
+    "slipRecord": "Record ID",
+    "slipChain": "The file's fingerprint matches the one this university recorded on Ethereum.",
+    "sealText": "CREDAXIS REGISTRY ✦ VERIFIED ON-CHAIN ✦"
   },
   "HowItWorks": {
-    "sectionLabel": "DECENTRALIZED ARCHITECTURE",
     "title": "Three roles. One trust layer.",
     "role1": "Universities",
     "role1Step1": "Deploy your institution's isolated registry",
@@ -47,12 +43,10 @@
     "role3": "Verifiers",
     "role3Step1": "Request access from the student",
     "role3Step2": "Query the smart contract on-chain",
-    "role3Step3": "Get instant cryptographic confirmation"
+    "role3Step3": "Get instant cryptographic confirmation",
+    "intro": "Every record passes through three hands, and each one can act without waiting on the others."
   },
   "Features": {
-    "sectionLabel": "PRODUCT FEATURES",
-    "titleLine1": "Engineered for trust",
-    "titleLine2": "at every layer.",
     "feature1Title": "Immutable Records",
     "feature1Desc": "Every transcript is cryptographically fingerprinted. Once issued on Ethereum, it cannot be altered or forged.",
     "feature2Title": "Student Access Control",
@@ -60,25 +54,12 @@
     "feature3Title": "Instant Verification",
     "feature3Desc": "Employers and institutions get on-chain confirmation in under 5 seconds. No phone calls, no paperwork.",
     "feature4Title": "Gas-Efficient by Design",
-    "feature4Desc": "Beacon Proxy architecture reduces per-university deployment cost by 82%. Fully upgradeable without redeployment."
-  },
-  "Roles": {
-    "sectionLabel": "USER ROLES",
-    "titleLine1": "Designed for the entire",
-    "titleLine2": "educational ecosystem.",
-    "role1Title": "Students",
-    "role1Desc": "Take absolute ownership of your academic records. Keep your credentials safe in your own wallet, grant temporary verification tokens to potential employers, and easily revoke access when no longer required.",
-    "role2Title": "Universities",
-    "role2Desc": "Modernize credential distribution. Lower operations overhead by deploying isolated registries on Ethereum, issuing transcripts in seconds, and completely eliminating verification email backlogs.",
-    "role3Title": "Verifiers",
-    "role3Desc": "Instantly check qualifications with complete cryptographic certainty. Skip institutional delays and administrative waitlists, verify record hashes in real time, and query verified on-chain proof."
+    "feature4Desc": "Beacon Proxy architecture reduces per-university deployment cost by 82%. Fully upgradeable without redeployment.",
+    "title": "What every record guarantees"
   },
   "Contact": {
-    "label": "Get In Touch",
-    "titleLine1": "Ready to",
-    "titleLine2": "Integrate?",
     "desc": "Whether you are an institution looking to onboard, or an employer looking for API access to our verification endpoints, we are here to help you get started.",
-    "emailUs": "Email Us",
+    "emailUs": "Or email",
     "nameLabel": "Name / Organization",
     "namePlaceholder": "University of Examples",
     "emailLabel": "Work Email",
@@ -87,12 +68,15 @@
     "msgPlaceholder": "We want to start issuing immutable transcripts...",
     "btnSending": "Sending...",
     "btnSent": "Message Sent!",
-    "btnSend": "Send Message"
+    "btnSend": "Send Message",
+    "title": "Bring your university or company on board",
+    "sendFailed": "Your message wasn't sent. Check your connection and try again."
   },
   "CTA": {
-    "sectionLabel": "GET STARTED",
     "title": "Ready to bring your institution on-chain?",
-    "desc": "Deploy your institution's isolated, upgradeable registry in minutes and join leading universities on CredAxis."
+    "desc": "Deploy your institution's isolated, upgradeable registry in minutes and join leading universities on CredAxis.",
+    "primary": "Talk to us",
+    "secondary": "Open the app"
   },
   "Footer": {
     "builtOn": "© 2026 CredAxis. Built on Ethereum."
@@ -710,5 +694,14 @@
     "rESOURCENOTFOUND404": "RESOURCE NOT FOUND (404)",
     "theresourceyourequested": "The resource you requested does not exist or has been relocated to another cryptographic path.",
     "rETURNTOINTERFACE": "RETURN TO INTERFACE"
+  },
+  "Network": {
+    "title": "On the registry today",
+    "universities": "universities registered",
+    "transcripts": "transcripts issued",
+    "verifications": "verifications recorded",
+    "source": "Counted live from Ethereum Sepolia.",
+    "unavailable": "Live figures are unavailable right now. Try again in a minute.",
+    "pilots": "Pilot universities"
   }
 }
