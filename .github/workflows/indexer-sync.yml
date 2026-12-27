@@ -1,5 +1,6 @@
-# Keeps the serverless API's database in step with the chain. On Vercel there is no background indexer
-# loop, so this calls POST /api/indexer/sync on a schedule (see docs/DEPLOYMENT_VERCEL.md).
+# Keeps the serverless APIs' databases (v2 from main, v1 from release/v1) in step with the chain.
+# On Vercel there is no background indexer loop, so this calls each API's POST /api/indexer/sync
+# on a schedule (see docs/DEPLOYMENT_VERCEL.md).
 # The app also pokes the indexer right after each confirmed transaction, so this only covers
 # transactions made outside the app. GitHub runs schedules at most every 5 minutes, sometimes later.
 name: Indexer sync
@@ -24,6 +25,15 @@ jobs:
         env:
           SYNC_SECRET: ${{ secrets.INDEXER_SYNC_SECRET }}
           SYNC_URL: https://credaxis-api-v2.vercel.app/api/indexer/sync
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 90 \
+            -X POST -H "Authorization: Bearer ${SYNC_SECRET}" "${SYNC_URL}"
+
+      - name: Sync v1 API
+        if: ${{ !cancelled() }}
+        env:
+          SYNC_SECRET: ${{ secrets.INDEXER_SYNC_SECRET_V1 }}
+          SYNC_URL: https://credaxis-api-v1.vercel.app/api/indexer/sync
         run: |
           curl --fail-with-body --silent --show-error --max-time 90 \
             -X POST -H "Authorization: Bearer ${SYNC_SECRET}" "${SYNC_URL}"
