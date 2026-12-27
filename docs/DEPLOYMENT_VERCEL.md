@@ -18,8 +18,8 @@ The two schemas differ (v2 adds `drizzle/0004_v2_security.sql`), so the versions
 - **Indexer**: Vercel functions only run while handling a request, so there is no background loop there.
   The indexer runs on request instead:
   - `POST /api/indexer/sync`: protected by `Authorization: Bearer <INDEXER_SYNC_SECRET>`. Indexes up to
-    `INDEXER_SYNC_MAX_CHUNKS` (default 5) chunks of confirmed blocks. Call it every minute from a free external
-    scheduler. Vercel Hobby cron runs only once a day.
+    `INDEXER_SYNC_MAX_CHUNKS` (default 5) chunks of confirmed blocks. A scheduled GitHub Actions workflow calls
+    it (step 4). Vercel Hobby cron runs only once a day.
   - `POST /api/indexer/poke`: public and rate limited. Indexes at most one chunk. The frontend calls it
     automatically 5 s, 30 s and 75 s after each confirmed transaction, so changes made in the app appear quickly.
   - Each chunk runs in one database transaction that locks the checkpoint row (`FOR UPDATE SKIP LOCKED`).
@@ -77,13 +77,15 @@ that list includes `INDEXER_SYNC_SECRET`. The full v2 list with comments is in `
 - Deploy the API first: the frontend's `BACKEND_URL` and the API's `FRONTEND_URL`/`CORS_ORIGINS` point at each
   other. If the URLs are not known yet, deploy once and then set the variables and redeploy.
 
-## 4. Scheduler (cron-job.org, free)
+## 4. Scheduler
 
-Create one job per API:
+`.github/workflows/indexer-sync.yml` calls the v2 API's `/api/indexer/sync` every 5 minutes, using the
+repository secret `INDEXER_SYNC_SECRET`. That secret must equal the API project's `INDEXER_SYNC_SECRET`. To run
+it once by hand, use **Actions → Indexer sync → Run workflow**. GitHub pauses scheduled workflows after 60
+days with no repository activity; re-enable it from the Actions tab if that happens.
 
-- URL: `https://credaxis-api-v2.vercel.app/api/indexer/sync` (and the v1 equivalent)
-- Method: `POST`. Schedule: every minute.
-- Header: `Authorization: Bearer <that API's INDEXER_SYNC_SECRET>`
+For a 1-minute interval instead, create a free cron-job.org job that does the same thing: `POST` to the URL
+with the header `Authorization: Bearer <INDEXER_SYNC_SECRET>`.
 
 On a fresh database the first calls catch up from `START_BLOCK`. Responses report `caughtUp: true` once the
 indexer has reached the chain head.
@@ -101,6 +103,6 @@ indexer has reached the chain head.
 
 - Rate limits are in memory, per function instance, so they are weaker on serverless. Acceptable for a testnet
   demo. Upstash Redis has a free tier if a shared limiter is needed.
-- Indexing lag is up to about one minute for transactions made outside the app.
+- Indexing lag is up to about 5 minutes (or 1 with cron-job.org) for transactions made outside the app.
 - v1 is the archived release. Its known security issues (see `docs/SECURITY.md` and `docs/REPORT.md`) were fixed
   in v2, not in v1. Use testnet data only on the v1 deployment.
