@@ -145,7 +145,7 @@ export function DocsErrorCodes() {
       <ul className="support-list">
         <li>📧 <a href="mailto:support@credaxis.app">support@credaxis.app</a></li>
         <li>📧 <a href="mailto:info@credaxis.app">info@credaxis.app</a></li>
-        <li>🌐 <a href="https://credaxis.app">credaxis.app</a></li>
+        <li>🌐 <a href="https://credaxis-v1.vercel.app">credaxis-v1.vercel.app</a></li>
       </ul>
     </div>
   )

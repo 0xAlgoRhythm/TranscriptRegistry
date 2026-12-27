@@ -7,6 +7,7 @@ import { CookieBanner } from "@/components/app/cookie-banner"
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import "../globals.css"
+import { SITE_URL } from "@/lib/site";
 
 const displayFont = Cormorant_Garamond({
 	variable: "--font-display",
@@ -29,7 +30,7 @@ const monoFont = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-	metadataBase: new URL('https://credaxis.app'),
+	metadataBase: new URL(SITE_URL),
 	title: {
 		default: "CredAxis — Blockchain Academic Credentials",
 		template: "%s | CredAxis",

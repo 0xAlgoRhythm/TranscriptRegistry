@@ -42,7 +42,7 @@ export function DocsSDK() {
           <CodeBlock
             lang="typescript"
             label="Bulk Student Whitelist"
-            code={`const response = await fetch("https://credaxis.app/api/students/bulk", {
+            code={`const response = await fetch("https://credaxis-v1.vercel.app/api/students/bulk", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
@@ -87,7 +87,7 @@ async function verifyApplicantCredentials(
   apiToken: string
 ) {
   const res = await fetch(
-    \`https://credaxis.app/api/public/verify?studentId=\${encodeURIComponent(studentId)}&token=\${apiToken}\`
+    \`https://credaxis-v1.vercel.app/api/public/verify?studentId=\${encodeURIComponent(studentId)}&token=\${apiToken}\`
   )
 
   if (!res.ok) {
@@ -126,7 +126,7 @@ if (result.verified) {
         label="Python — Verify Transcript"
         code={`import requests
 
-BASE_URL = "https://credaxis.app/api"
+BASE_URL = "https://credaxis-v1.vercel.app/api"
 API_TOKEN = "ct_your_institutional_token"
 
 def verify_transcript(record_id=None, student_id=None):
@@ -170,7 +170,7 @@ const studentIds = [
 const results = await Promise.all(
   studentIds.map(async (id) => {
     const res = await fetch(
-      \`https://credaxis.app/api/public/verify?studentId=\${encodeURIComponent(id)}&token=\${API_TOKEN}\`
+      \`https://credaxis-v1.vercel.app/api/public/verify?studentId=\${encodeURIComponent(id)}&token=\${API_TOKEN}\`
     )
     const data = await res.json()
     return {

@@ -24,7 +24,7 @@ export function DocsStudentAPI() {
           { name: "universityId", type: "number", required: true, desc: "ID of the university (from /api/universities)." },
           { name: "email", type: "string", required: true, desc: "Student's email address." },
         ]} />
-        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://credaxis.app/api/students \\
+        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://credaxis-v1.vercel.app/api/students \\
   -H "Content-Type: application/json" \\
   -d '{
     "walletAddress": "0xC52A761304DE7DFEea1570361bf190803fF55b6c",
@@ -46,7 +46,7 @@ export function DocsStudentAPI() {
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/students/profile/:walletAddress" />
         <p>Get a student's full profile by their wallet address.</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/students/profile/0xC52A761304DE7DFEea1570361bf190803fF55b6c`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis-v1.vercel.app/api/students/profile/0xC52A761304DE7DFEea1570361bf190803fF55b6c`} />
         <CodeBlock lang="json" label="Response" code={`{
   "id": 5,
   "walletAddress": "0xC52A761...",
@@ -65,7 +65,7 @@ export function DocsStudentAPI() {
           Look up a student by email. Used primarily for the Privy email-auth
           embedded wallet auto-bind flow.
         </p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/students/profile/by-email/john.mensah%40student.ug.edu.gh`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis-v1.vercel.app/api/students/profile/by-email/john.mensah%40student.ug.edu.gh`} />
       </div>
 
       <div className="api-endpoint-block">
@@ -74,7 +74,7 @@ export function DocsStudentAPI() {
           Find a student by student ID, email, wallet address, or full name
           (case-insensitive search across all four fields).
         </p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/students/profile-by-id/UG%2FCS%2F2021%2F001`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis-v1.vercel.app/api/students/profile-by-id/UG%2FCS%2F2021%2F001`} />
       </div>
 
       <div className="api-endpoint-block">
@@ -83,7 +83,7 @@ export function DocsStudentAPI() {
           Full-text search across all student records (name, email, ID, wallet).
           Used by registrars in the dashboard search.
         </p>
-        <CodeBlock lang="bash" label="cURL" code={`curl "https://credaxis.app/api/students/search?q=john+mensah"`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl "https://credaxis-v1.vercel.app/api/students/search?q=john+mensah"`} />
       </div>
 
       <div className="api-endpoint-block">
@@ -105,7 +105,7 @@ export function DocsStudentAPI() {
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/student/institution-requests/:email" />
         <p>Returns all institution access requests for a student (by email).</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/student/institution-requests/john.mensah%40student.ug.edu.gh`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis-v1.vercel.app/api/student/institution-requests/john.mensah%40student.ug.edu.gh`} />
         <CodeBlock lang="json" label="Response" code={`[
   {
     "id": 88,

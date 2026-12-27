@@ -123,7 +123,7 @@ export default function DocsPage() {
           </Link>
 
           <nav className="docs-top-links">
-            <a href="https://credaxis.app" target="_blank" rel="noopener noreferrer">{t("platform")}</a>
+            <a href="https://credaxis-v1.vercel.app" target="_blank" rel="noopener noreferrer">{t("platform")}</a>
             <a href="/verify" target="_blank" rel="noopener noreferrer">{t("verifier")}</a>
             <a href="mailto:support@credaxis.app">{t("supportcredaxisapp")}</a>
           </nav>

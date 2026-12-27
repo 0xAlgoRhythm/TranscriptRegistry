@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
-const baseUrl = "https://credaxis.app";
+const baseUrl = SITE_URL;
 
 const locales = ["en", "es"];
 

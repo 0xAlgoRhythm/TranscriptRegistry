@@ -13,7 +13,7 @@ export function DocsTranscriptAPI() {
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/transcripts/:recordId" />
         <p>Fetch a single transcript by its on-chain record ID.</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/transcripts/0xaa877681f268a7a927036de034fd930a854f2aec555795b6b612edb479ae2987`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis-v1.vercel.app/api/transcripts/0xaa877681f268a7a927036de034fd930a854f2aec555795b6b612edb479ae2987`} />
         <CodeBlock lang="json" label="Response" code={`{
   "id": 1,
   "recordId": "0xaa877681...",
@@ -47,19 +47,19 @@ const studentHash = keccak256(
 )
 // → "0xdef456abc..."`}
         />
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/transcripts/by-student/0xdef456abc...`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis-v1.vercel.app/api/transcripts/by-student/0xdef456abc...`} />
       </div>
 
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/transcripts/by-registrar/:address" />
         <p>Returns all transcripts issued by a registrar address.</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/transcripts/by-registrar/0x6912bC40f1446Dd8A2201F797f2c09dca3CeB88c`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis-v1.vercel.app/api/transcripts/by-registrar/0x6912bC40f1446Dd8A2201F797f2c09dca3CeB88c`} />
       </div>
 
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/transcripts/by-registry/:addr" />
         <p>Returns all transcripts issued through a specific registry contract address.</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/transcripts/by-registry/0x0487722E60f437F5588BC97501177d1384c84E19`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis-v1.vercel.app/api/transcripts/by-registry/0x0487722E60f437F5588BC97501177d1384c84E19`} />
       </div>
 
       <div className="api-endpoint-block">
@@ -73,7 +73,7 @@ const studentHash = keccak256(
           { name: "studentWallet", type: "string", required: true, desc: "The student's EVM wallet address." },
           { name: "email", type: "string", required: false, desc: "Student email (optional override)." },
         ]} />
-        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://credaxis.app/api/transcripts/request \\
+        <CodeBlock lang="bash" label="cURL" code={`curl -X POST https://credaxis-v1.vercel.app/api/transcripts/request \\
   -H "Content-Type: application/json" \\
   -d '{
     "studentWallet": "0xC52A761304DE7DFEea1570361bf190803fF55b6c"
@@ -94,7 +94,7 @@ const studentHash = keccak256(
       <div className="api-endpoint-block">
         <EndpointBadge method="GET" path="/api/ipfs/metadata/:cid" />
         <p>Returns the full IPFS metadata JSON pinned to Pinata for a given CID.</p>
-        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis.app/api/ipfs/metadata/bafybeig...`} />
+        <CodeBlock lang="bash" label="cURL" code={`curl https://credaxis-v1.vercel.app/api/ipfs/metadata/bafybeig...`} />
       </div>
 
       <div className="api-endpoint-block">

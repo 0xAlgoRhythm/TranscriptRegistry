@@ -15,7 +15,7 @@ export function DocsIntro() {
 
       <Callout type="info">
         <strong>Base URL:</strong> All API calls go through{" "}
-        <code>https://credaxis.app/api</code> — the Render backend is proxied
+        <code>https://credaxis-v1.vercel.app/api</code> — the backend is proxied
         and never exposed publicly.
       </Callout>
 
@@ -70,7 +70,7 @@ export function DocsIntro() {
           <div className="arch-arrow">→</div>
           <div className="arch-box">IPFS (Pinata)<br /><span className="arch-sub">Metadata + PDF Hash</span></div>
           <div className="arch-arrow">→</div>
-          <div className="arch-box accent">CredAxis REST API<br /><span className="arch-sub">credaxis.app/api</span></div>
+          <div className="arch-box accent">CredAxis REST API<br /><span className="arch-sub">credaxis-v1.vercel.app/api</span></div>
         </div>
         <div className="arch-row">
           <div className="arch-box">External Verifier</div>
