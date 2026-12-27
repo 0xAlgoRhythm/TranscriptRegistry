@@ -3,12 +3,18 @@
 # on a schedule (see docs/DEPLOYMENT_VERCEL.md).
 # The app also pokes the indexer right after each confirmed transaction, so this only covers
 # transactions made outside the app. GitHub runs schedules at most every 5 minutes, sometimes later.
+# Run it by hand with "catch_up" ticked to keep syncing until each API reports caughtUp (backfills).
 name: Indexer sync
 
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      catch_up:
+        description: "Keep syncing until each API reports caughtUp (up to ~100 minutes per API)"
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -19,15 +25,37 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: ${{ inputs.catch_up && 220 || 5 }}
+    env:
+      CATCH_UP: ${{ inputs.catch_up }}
+      MAX_SECONDS: "6000"
     steps:
       - name: Sync v2 API
         env:
           SYNC_SECRET: ${{ secrets.INDEXER_SYNC_SECRET }}
           SYNC_URL: https://credaxis-api-v2.vercel.app/api/indexer/sync
         run: |
-          curl --fail-with-body --silent --show-error --max-time 90 \
-            -X POST -H "Authorization: Bearer ${SYNC_SECRET}" "${SYNC_URL}"
+          deadline=$(( $(date +%s) + MAX_SECONDS ))
+          failures=0
+          while :; do
+            if body=$(curl --fail-with-body --silent --show-error --max-time 90 \
+                -X POST -H "Authorization: Bearer ${SYNC_SECRET}" "${SYNC_URL}"); then
+              failures=0
+              echo "${body}"
+            else
+              failures=$((failures + 1))
+              echo "attempt failed (${failures}): ${body}"
+              if [ "${CATCH_UP}" != "true" ] || [ "${failures}" -ge 5 ]; then exit 1; fi
+              sleep $((failures * 10))
+              continue
+            fi
+            [ "${CATCH_UP}" = "true" ] || break
+            case "${body}" in
+              *'"caughtUp":true'*) echo "caught up"; break ;;
+              *'"status":"busy"'*) sleep 10 ;;
+            esac
+            if [ "$(date +%s)" -ge "${deadline}" ]; then echo "time budget reached; run again to continue"; break; fi
+          done
 
       - name: Sync v1 API
         if: ${{ !cancelled() }}
@@ -35,5 +63,24 @@ jobs:
           SYNC_SECRET: ${{ secrets.INDEXER_SYNC_SECRET_V1 }}
           SYNC_URL: https://credaxis-api-v1.vercel.app/api/indexer/sync
         run: |
-          curl --fail-with-body --silent --show-error --max-time 90 \
-            -X POST -H "Authorization: Bearer ${SYNC_SECRET}" "${SYNC_URL}"
+          deadline=$(( $(date +%s) + MAX_SECONDS ))
+          failures=0
+          while :; do
+            if body=$(curl --fail-with-body --silent --show-error --max-time 90 \
+                -X POST -H "Authorization: Bearer ${SYNC_SECRET}" "${SYNC_URL}"); then
+              failures=0
+              echo "${body}"
+            else
+              failures=$((failures + 1))
+              echo "attempt failed (${failures}): ${body}"
+              if [ "${CATCH_UP}" != "true" ] || [ "${failures}" -ge 5 ]; then exit 1; fi
+              sleep $((failures * 10))
+              continue
+            fi
+            [ "${CATCH_UP}" = "true" ] || break
+            case "${body}" in
+              *'"caughtUp":true'*) echo "caught up"; break ;;
+              *'"status":"busy"'*) sleep 10 ;;
+            esac
+            if [ "$(date +%s)" -ge "${deadline}" ]; then echo "time budget reached; run again to continue"; break; fi
+          done
