@@ -74,7 +74,7 @@ export default function VerifyPage() {
   const [batchInput, setBatchInput] = useState("");
   const [batchResults, setBatchResults] = useState<BatchResult[]>([]);
   const [isBatchVerifying, setIsBatchVerifying] = useState(false);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
 
   // Fetch universities for suggestions dropdown
   useEffect(() => {

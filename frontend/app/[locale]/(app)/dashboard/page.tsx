@@ -131,7 +131,7 @@ function RegistrarDashboardView({
   const [isCohortModalOpen, setIsCohortModalOpen] = useState(false);
 
   const [isPending, startTransition] = useTransition();
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const fetchStudents = async () => {
     setLoading(true);
     await loadStudents();
@@ -975,7 +975,7 @@ export default function DashboardPage() {
     try {
       setRequestLoading(true);
       setRequestResult(null);
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+      const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
       const res = await fetch(`${API_URL}/api/transcripts/request`, {
         method: "POST",
         headers: {
@@ -1019,7 +1019,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const fetchDbStats = async () => {
       try {
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+        const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
         const res = await fetch(`${API_URL}/api/stats/platform`);
         if (res.ok) {
           const data = await res.json();
@@ -1032,7 +1032,7 @@ export default function DashboardPage() {
     const fetchLogs = async () => {
       try {
         setLogsLoading(true);
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+        const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
         const res = await fetch(`${API_URL}/api/logs`);
         if (res.ok) {
           const data = await res.json();

@@ -103,7 +103,7 @@ export default function TranscriptsPage() {
   const [transcriptsLoading, setTranscriptsLoading] = useState(false);
   const [selectedTranscriptId, setSelectedTranscriptId] = useState("");
   const [releaseLoading, setReleaseLoading] = useState(false);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
 
   // Load universities
   useEffect(() => {
@@ -230,7 +230,7 @@ export default function TranscriptsPage() {
     try {
       setRequestLoading(true);
       setRequestResult(null);
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+      const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
       const res = await fetch(`${API_URL}/api/transcripts/request`, {
         method: "POST",
         headers: {

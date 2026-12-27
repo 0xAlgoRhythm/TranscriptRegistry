@@ -165,7 +165,7 @@ export default function IssuePage() {
     return totalCredits > 0 ? weightedPoints / totalCredits : 0;
   };
   const gpa = calculateGPA(courses).toFixed(2);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const {
     register,
     hash: txHash,

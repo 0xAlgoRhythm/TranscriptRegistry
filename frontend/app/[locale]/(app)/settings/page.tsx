@@ -48,7 +48,7 @@ export default function SettingsPage() {
     text: "",
     type: ""
   });
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const loadProfile = async () => {
     if (!address) return;
     await requestStudentProfile(API_URL, address, getPrivyEmail(user)).then(found => {

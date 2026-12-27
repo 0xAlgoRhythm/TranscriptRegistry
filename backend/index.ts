@@ -4,7 +4,7 @@ import { cors } from "hono/cors"
 import { db } from "./db/connection.js"
 import { universities, transcripts, accessGrants, ipfsUploads, students, transcriptStatusHistory, verifications, systemAuditLogs, registrarEmails, governanceRequests, publicAccessRequests, issuedTokens, transcriptRequests, institutions, institutionRequests, cohortCodes, registrarOtps } from "./db/schema.js"
 import { eq, and, sql, inArray } from "drizzle-orm"
-import { startIndexer } from "./indexer/sync.js"
+import { startIndexer, syncOnce } from "./indexer/sync.js"
 import { serve } from "@hono/node-server"
 import dotenv from "dotenv"
 import path from "path"
@@ -2415,18 +2415,46 @@ app.delete("/api/access/share/:id", async (c) => {
   }
 })
 
+// ─── Indexer sync (serverless) ───
+// On Vercel nothing runs between requests, so the chain is indexed on demand: an external scheduler calls
+// /sync every minute with INDEXER_SYNC_SECRET, and the frontend calls /poke after each confirmed transaction.
+const SYNC_MAX_CHUNKS = Math.max(1, Number(process.env.INDEXER_SYNC_MAX_CHUNKS || 5))
+
+app.post("/api/indexer/sync", async (c) => {
+  try {
+    return c.json(await syncOnce(SYNC_MAX_CHUNKS))
+  } catch (err: any) {
+    console.error("[INDEXER] sync failed:", err)
+    return c.json({ error: err.message }, 500)
+  }
+})
+
+app.post("/api/indexer/poke", async (c) => {
+  try {
+    const r = await syncOnce(1)
+    return c.json(r.status === "synced" ? { status: r.status, caughtUp: r.caughtUp } : { status: r.status })
+  } catch (err: any) {
+    console.error("[INDEXER] poke failed:", err)
+    return c.json({ error: "Indexer sync failed" }, 500)
+  }
+})
+
 // Refuse to start if any route lacks an explicit access policy.
 assertEveryRouteHasPolicy(app)
 
-// Start server and launch micro-indexer listener
-const port = Number(process.env.PORT || 3001)
-serve({
-  fetch: app.fetch,
-  port,
-})
-console.log(`BTCVS API v${VERSION} on http://localhost:${port} (chain ${CHAIN_ID})`)
+// Vercel imports this module and serves the default export as a function (VERCEL=1 is set there).
+// Everywhere else (local dev, a VM) run a persistent server with the background indexer loop.
+export default app
 
-// Launch real-time background blockchain listener
-startIndexer().catch((err: any) => {
-  console.error("Failed to start indexing agent service on start:", err)
-})
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT || 3001)
+  serve({
+    fetch: app.fetch,
+    port,
+  })
+  console.log(`BTCVS API v${VERSION} on http://localhost:${port} (chain ${CHAIN_ID})`)
+
+  startIndexer().catch((err: any) => {
+    console.error("Failed to start indexing agent service on start:", err)
+  })
+}

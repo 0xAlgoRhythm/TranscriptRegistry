@@ -6,6 +6,7 @@
 const HEX_32_BYTES = /^[0-9a-fA-F]{64}$/
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/
 const MIN_PEPPER_LENGTH = 32
+const MIN_SYNC_SECRET_LENGTH = 32
 
 type Env = Record<string, string | undefined>
 
@@ -22,6 +23,10 @@ export function productionConfigErrors(env: Env): string[] {
   if (!has("PRIVY_APP_ID")) errors.push("PRIVY_APP_ID must be set")
   if (!has("DATABASE_URL")) errors.push("DATABASE_URL must be set")
   if (!ADDRESS.test(env.FACTORY_ADDRESS ?? "")) errors.push("FACTORY_ADDRESS must be a 0x-prefixed 20-byte address")
+  // On Vercel there is no background indexer loop: an external scheduler calls POST /api/indexer/sync with this secret.
+  if (env.VERCEL && (env.INDEXER_SYNC_SECRET ?? "").length < MIN_SYNC_SECRET_LENGTH) {
+    errors.push(`INDEXER_SYNC_SECRET must be at least ${MIN_SYNC_SECRET_LENGTH} characters on Vercel`)
+  }
 
   const origins = (env.CORS_ORIGINS || env.FRONTEND_URL || "")
     .split(",")

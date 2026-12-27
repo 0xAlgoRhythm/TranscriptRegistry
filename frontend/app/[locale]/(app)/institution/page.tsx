@@ -30,7 +30,7 @@ export default function InstitutionPage() {
   const {
     address
   } = useAccount();
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<InstitutionProfile | null>(null);
 
