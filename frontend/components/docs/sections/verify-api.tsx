@@ -121,7 +121,7 @@ export function DocsVerifyAPI() {
         <CodeBlock
           lang="bash"
           label="cURL"
-          code={`curl -X POST https://credaxis.app/api/public/request-access \\
+          code={`curl -X POST https://platformcredaxis.vercel.app/api/public/request-access \\
   -H "Content-Type: application/json" \\
   -d '{
     "recordId": "0xaa877681f268...",
@@ -154,7 +154,7 @@ export function DocsVerifyAPI() {
         <CodeBlock
           lang="bash"
           label="cURL"
-          code={`curl -X POST https://credaxis.app/api/public/email-transcript \\
+          code={`curl -X POST https://platformcredaxis.vercel.app/api/public/email-transcript \\
   -H "Content-Type: application/json" \\
   -d '{
     "to": "employer@company.com",

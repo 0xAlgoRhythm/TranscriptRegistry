@@ -41,7 +41,7 @@ export function DocsQuickstart() {
               lang="bash"
               label="cURL — Verify by Record ID"
               code={`curl -X GET \\
-  "https://credaxis.app/api/public/verify?recordId=0xaa877681f268a7a927036de034fd930a854f2aec555795b6b612edb479ae2987"`}
+  "https://platformcredaxis.vercel.app/api/public/verify?recordId=0xaa877681f268a7a927036de034fd930a854f2aec555795b6b612edb479ae2987"`}
             />
             <CodeBlock
               lang="json"
@@ -83,7 +83,7 @@ export function DocsQuickstart() {
               lang="bash"
               label="cURL — Verify by Student ID"
               code={`curl -X GET \\
-  "https://credaxis.app/api/public/verify?studentId=UG/CS/2021/001&token=ct_your_token_here"`}
+  "https://platformcredaxis.vercel.app/api/public/verify?studentId=UG/CS/2021/001&token=ct_your_token_here"`}
             />
           </div>
         </div>
@@ -95,7 +95,7 @@ export function DocsQuickstart() {
             <CodeBlock
               lang="typescript"
               label="TypeScript — Verify Transcript"
-              code={`const BASE_URL = "https://credaxis.app/api"
+              code={`const BASE_URL = "https://platformcredaxis.vercel.app/api"
 
 async function verifyTranscript(recordId: string) {
   const res = await fetch(
@@ -137,7 +137,7 @@ console.log(result.student)    // { fullName: "John Doe", ... }`}
             <CodeBlock
               lang="bash"
               label="cURL — Register Institution"
-              code={`curl -X POST https://credaxis.app/api/institutions/register \\
+              code={`curl -X POST https://platformcredaxis.vercel.app/api/institutions/register \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "Acme Graduate School",
