@@ -83,7 +83,7 @@ export default function IssuedDetailPage() {
   }
   useEffect(() => {
     if (metadataCID) {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+      const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
 
       // The pinned IPFS object is ciphertext; readable metadata comes from the access-controlled API.
       fetch(`${API_URL}/api/ipfs/metadata/${metadataCID}`).then(async res => {

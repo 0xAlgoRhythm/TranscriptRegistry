@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import { isAddress, type Address } from "viem"
 import { universityFactoryAbi, CONTRACT_ADDRESSES, CHAIN } from "@/lib/contracts"
 import { API_URL } from "@/lib/api"
+import { useIndexAfterTx } from "@/hooks/use-index-after-tx"
 
 const factoryAddress = CONTRACT_ADDRESSES.universityFactory
 
@@ -79,6 +80,7 @@ export function useIsUniversityContract(address: Address) {
 export function useDeployUniversity() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
 
   function deploy(universityName: string, registrar: Address, universityAdmin?: Address) {
     writeContract({
@@ -96,6 +98,7 @@ export function useDeployUniversity() {
 function useSetUniversityActive() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
   function set(universityId: bigint, isActive: boolean, reason: string) {
     writeContract({
       address: factoryAddress,

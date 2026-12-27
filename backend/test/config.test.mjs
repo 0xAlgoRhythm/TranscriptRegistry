@@ -49,6 +49,15 @@ test("all problems are listed together and startup is refused", () => {
   })
 })
 
+test("INDEXER_SYNC_SECRET is required only on Vercel", () => {
+  assert.deepEqual(productionConfigErrors({ ...safe, INDEXER_SYNC_SECRET: undefined }), [])
+  const missing = productionConfigErrors({ ...safe, VERCEL: "1" })
+  assert.equal(missing.length, 1)
+  assert.match(missing[0], /INDEXER_SYNC_SECRET/)
+  assert.match(productionConfigErrors({ ...safe, VERCEL: "1", INDEXER_SYNC_SECRET: "short" })[0], /INDEXER_SYNC_SECRET/)
+  assert.deepEqual(productionConfigErrors({ ...safe, VERCEL: "1", INDEXER_SYNC_SECRET: "s".repeat(32) }), [])
+})
+
 test("non-production environments are not checked", () => {
   assert.doesNotThrow(() => assertProductionConfig({ NODE_ENV: "test" }))
   assert.doesNotThrow(() => assertProductionConfig({}))

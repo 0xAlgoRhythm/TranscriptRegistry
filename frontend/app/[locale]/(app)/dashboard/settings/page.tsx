@@ -52,7 +52,7 @@ export default function RegistrarSettingsPage() {
   const [newWallet, setNewWallet] = useState("");
   const [submittingEmail, setSubmittingEmail] = useState(false);
   const [submittingWallet, setSubmittingWallet] = useState(false);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const [loadedAddress, setLoadedAddress] = useState(address);
   if (address !== loadedAddress) {
     setLoadedAddress(address);

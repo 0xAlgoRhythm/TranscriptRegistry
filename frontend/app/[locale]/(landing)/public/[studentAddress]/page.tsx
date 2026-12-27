@@ -18,7 +18,7 @@ export default function PublicProfilePage() {
   const studentAddress = params.studentAddress as string;
   const [transcripts, setTranscripts] = useState<TranscriptRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   useEffect(() => {
     if (studentAddress) {
       fetch(`${API_URL}/api/transcripts/by-student/${studentAddress}`).then(res => res.json()).then(data => {

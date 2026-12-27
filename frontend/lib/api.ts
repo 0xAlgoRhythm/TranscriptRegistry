@@ -1,5 +1,5 @@
 // In production, NEXT_PUBLIC_API_URL is intentionally empty ("").
-// All /api/* requests are relative and get proxied by Vercel → Render backend.
+// All /api/* requests are relative and get proxied to BACKEND_URL by the Next.js rewrite (next.config.ts).
 // In local dev, falls back to localhost:3001.
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL !== undefined
@@ -16,6 +16,25 @@ export function isBackendUrl(url: string): boolean {
     return sameOrigin || u.origin === apiOrigin || u.origin === "http://localhost:3001"
   } catch {
     return false
+  }
+}
+
+// The backend indexes blocks only after INDEXER_CONFIRMATIONS (default 3) confirmations, so a single poke right
+// after the receipt is usually too early: poke a few times, covering ~2 s (Base) to ~12 s (Ethereum) block times.
+const INDEXER_POKE_DELAYS_MS = [5_000, 30_000, 75_000]
+const pokedTxs = new Set<string>()
+
+/**
+ * Asks the backend to index new blocks after a confirmed transaction, so its database reflects the change without
+ * waiting for the scheduled sync. Fire-and-forget; runs at most once per transaction hash.
+ */
+export function pokeIndexer(txHash: string): void {
+  if (pokedTxs.has(txHash)) return
+  pokedTxs.add(txHash)
+  for (const delay of INDEXER_POKE_DELAYS_MS) {
+    setTimeout(() => {
+      fetch(`${API_URL}/api/indexer/poke`, { method: "POST" }).catch((err) => console.warn("[indexer] poke failed:", err))
+    }, delay)
   }
 }
 

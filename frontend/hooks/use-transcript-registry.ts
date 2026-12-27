@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query"
 import { isAddress, keccak256, encodeAbiParameters, type Address, type Hex } from "viem"
 import { transcriptRegistryAbi, CHAIN } from "@/lib/contracts"
 import { API_URL } from "@/lib/api"
+import { useIndexAfterTx } from "@/hooks/use-index-after-tx"
 
 export const REGISTRAR_ROLE = "0xedcc084d3dcd65a1f7f23c65c46722faca6953d28e43150a467cf43e5c309238" as const
 export const STATUS_NAMES = ["None", "Active", "Revoked", "Superseded"] as const
@@ -111,6 +112,7 @@ export function useStudentTranscripts(wallet?: Address) {
 function useTx() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
   return { writeContract, hash, isPending, isConfirming, isSuccess, error }
 }
 

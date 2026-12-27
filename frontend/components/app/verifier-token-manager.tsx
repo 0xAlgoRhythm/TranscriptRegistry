@@ -33,7 +33,7 @@ export function VerifierTokenManager({ role }: VerifierTokenManagerProps) {
   const [copiedToken, setCopiedToken] = useState<string | null>(null)
   const [message, setMessage] = useState({ text: "", type: "" })
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "")
 
   const [tokensFetchedAt, setTokensFetchedAt] = useState(0)
   const [tokenQuery, setTokenQuery] = useState({ address, role })

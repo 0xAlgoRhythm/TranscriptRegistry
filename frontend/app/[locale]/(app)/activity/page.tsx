@@ -93,7 +93,7 @@ export default function ActivityFeedPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const loadLogs = useCallback(() => requestLogs(API_URL).then(data => {
     if (Array.isArray(data)) {
       setEvents(data);

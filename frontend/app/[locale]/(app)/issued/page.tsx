@@ -75,7 +75,7 @@ export default function IssuedPage() {
 
   // Fetch universities
   useEffect(() => {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
     fetch(`${API_URL}/api/universities`).then(res => res.json()).then(data => {
       if (Array.isArray(data)) {
         setUniversities(data);
@@ -108,7 +108,7 @@ export default function IssuedPage() {
   }
   useEffect(() => {
     if (!registryAddress || !isRegistryAddress(registryAddress)) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/transcripts/by-registry/${registryAddress}`).then(async res => {
+    fetch(`${(process.env.NEXT_PUBLIC_API_URL ?? "")}/api/transcripts/by-registry/${registryAddress}`).then(async res => {
       if (res.ok) {
         const data = await res.json();
         setTranscripts(data);

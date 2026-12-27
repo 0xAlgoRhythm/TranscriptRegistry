@@ -12,10 +12,12 @@
  *   admin     - PLATFORM_ADMINS env list, or the on-chain owner of the factory
  *   registrar - holds REGISTRAR_ROLE on at least one registry (DB mirror of on-chain roles, see indexer)
  *   student   - wallet bound to a student record
+ *   cron      - a scheduler presenting INDEXER_SYNC_SECRET (Authorization: Bearer <secret>); no user identity
  *
  * Development: AUTH_DEV_MODE=true (refused when NODE_ENV=production) accepts X-Dev-Wallet / X-Dev-Email headers.
  */
 import "./env.js"
+import { createHash, timingSafeEqual } from "node:crypto"
 import type { Context, Next, Hono } from "hono"
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose"
 import { getAddress, isAddress, type Address } from "viem"
@@ -141,6 +143,7 @@ export function isRegistrarForRegistry(user: AuthUser | undefined, registry: str
 
 export type Policy =
   | "public"
+  | "cron" // machine-to-machine: Authorization: Bearer <INDEXER_SYNC_SECRET>
   | "auth"
   | "registrar"
   | "admin"
@@ -155,9 +158,23 @@ const unauthorized = (c: Context) =>
     ? c.json({ error: "Authentication is not configured on this server (PRIVY_APP_ID missing)" }, 503)
     : c.json({ error: "Authentication required" }, 401)
 
+const SYNC_SECRET = process.env.INDEXER_SYNC_SECRET || ""
+const sha256 = (v: string) => createHash("sha256").update(v).digest()
+
+/** Constant-time check of the scheduler's bearer secret. Fails closed when no secret is configured. */
+function isCronCaller(c: Context): boolean {
+  if (!SYNC_SECRET) return false
+  const h = c.req.header("authorization") || ""
+  return h.startsWith("Bearer ") && timingSafeEqual(sha256(h.slice(7)), sha256(SYNC_SECRET))
+}
+
 export function enforce(policy: Policy) {
   return async (c: Context, next: Next) => {
     if (policy === "public") return next()
+    if (policy === "cron") {
+      if (!SYNC_SECRET) return c.json({ error: "INDEXER_SYNC_SECRET is not configured on this server" }, 503)
+      return isCronCaller(c) ? next() : c.json({ error: "Unauthorized" }, 401)
+    }
     const u = currentUser(c)
     if (!u) return unauthorized(c)
     const p = (name: string) => decodeURIComponent(c.req.param(name) || "").toLowerCase()
@@ -212,6 +229,9 @@ export const ROUTE_POLICIES: Entry[] = [
   ["GET", "/", "public"],
   ["GET", "/api", "public"],
   ["GET", "/api/me", "auth"],
+  // indexer (serverless: there is no background loop, so the chain is synced on request)
+  ["POST", "/api/indexer/sync", "cron"],
+  ["POST", "/api/indexer/poke", "public", rateLimit("indexer-poke", 12, 60_000)],
   // platform administration
   ["GET", "/api/audit-logs", "admin"],
   ["POST", "/api/audit-logs", "auth"],
