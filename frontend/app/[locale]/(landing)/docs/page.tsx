@@ -125,7 +125,7 @@ export default function DocsPage() {
           <nav className="docs-top-links">
             <a href="https://platformcredaxis.vercel.app" target="_blank" rel="noopener noreferrer">{t("platform")}</a>
             <a href="/verify" target="_blank" rel="noopener noreferrer">{t("verifier")}</a>
-            <a href="mailto:support@credaxis.app">{t("supportcredaxisapp")}</a>
+            <a href="mailto:hello@okyerejayconsult.tech">{t("supportcredaxisapp")}</a>
           </nav>
 
           <button id="docs-mobile-menu-btn" className="docs-mobile-toggle" onClick={() => setMobileNavOpen(!mobileNavOpen)} aria-label="Toggle navigation">
@@ -194,8 +194,7 @@ export default function DocsPage() {
               <div className="docs-footer-links">
                 <Link href="/">{t("home")}</Link>
                 <Link href="/verify">{t("verify")}</Link>
-                <a href="mailto:support@credaxis.app">{t("support")}</a>
-                <a href="mailto:info@credaxis.app">{t("contact")}</a>
+                <a href="mailto:hello@okyerejayconsult.tech">{t("support")}</a>
               </div>
             </div>
           </footer>

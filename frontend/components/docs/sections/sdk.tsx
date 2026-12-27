@@ -24,7 +24,7 @@ export function DocsSDK() {
             <h4>Contact CredAxis Admin</h4>
           </div>
           <p>
-            Email <a href="mailto:support@credaxis.app">support@credaxis.app</a>{" "}
+            Email <a href="mailto:hello@okyerejayconsult.tech">hello@okyerejayconsult.tech</a>{" "}
             to request a university registry deployment. We&apos;ll deploy a smart
             contract specifically for your institution.
           </p>
