@@ -255,6 +255,7 @@ export const ROUTE_POLICIES: Entry[] = [
   ["GET", "/api/transcripts/:recordId", "public"],
   ["GET", "/api/public/verify", "public", rateLimit("verify", 120, 60_000)],
   ["POST", "/api/public/request-access", "public", rateLimit("access", 10, 60 * 60_000)],
+  ["POST", "/api/contact", "public", rateLimit("contact", 5, 10 * 60_000)],
   ["GET", "/api/public/access-requests/approve", "public", strict],
   ["GET", "/api/public/access-requests/reject", "public", strict],
   ["GET", "/api/students/approve-via-token", "public", strict],

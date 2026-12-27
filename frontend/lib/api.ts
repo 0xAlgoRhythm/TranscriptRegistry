@@ -38,6 +38,23 @@ export function pokeIndexer(txHash: string): void {
   }
 }
 
+/**
+ * Sends the landing-page contact form to the API, which emails the team inbox.
+ * `website` is the hidden honeypot field; real visitors leave it empty.
+ * Resolves on success; rejects with a message that is safe to show the visitor.
+ */
+export async function sendContactMessage(fields: { name: string; email: string; message: string; website: string }): Promise<void> {
+  const res = await fetch(`${API_URL}/api/contact`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(fields),
+  })
+  if (res.ok) return
+  const data: unknown = await res.json().catch(() => null)
+  const message = data && typeof data === "object" && "error" in data && typeof data.error === "string" ? data.error : null
+  throw new Error(res.status === 429 ? "Too many messages from this connection. Try again in a few minutes." : message ?? "Your message wasn't sent. Try again in a minute.")
+}
+
 export async function fetchPlatformStats() {
   const res = await fetch(`${API_URL}/api/stats/platform`)
   if (!res.ok) throw new Error("Failed to fetch platform stats")

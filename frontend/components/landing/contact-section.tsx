@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { CheckCircle2, Mail } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { sendContactMessage } from "@/lib/api"
 
 type SendState = "idle" | "sending" | "sent" | "failed"
 
@@ -13,29 +14,24 @@ const fieldClass =
 export function ContactSection() {
   const t = useTranslations("Contact")
   const [state, setState] = useState<SendState>("idle")
+  const [error, setError] = useState("")
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     // Keep the form element: React clears e.currentTarget once the handler awaits.
     const form = e.currentTarget
+    const data = new FormData(form)
+    const field = (name: string) => String(data.get(name) ?? "")
     setState("sending")
-
-    const formData = new FormData(form)
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "YOUR_WEB3FORMS_ACCESS_KEY"
-    formData.append("access_key", accessKey)
+    setError("")
 
     try {
-      const res = await fetch("https://api.web3forms.com/submit", { method: "POST", body: formData })
-      const data = await res.json()
-      if (data.success) {
-        setState("sent")
-        form.reset()
-        setTimeout(() => setState("idle"), 5000)
-      } else {
-        setState("failed")
-      }
-    } catch (error) {
-      console.error("Contact form submission failed:", error)
+      await sendContactMessage({ name: field("name"), email: field("email"), message: field("message"), website: field("website") })
+      setState("sent")
+      form.reset()
+      setTimeout(() => setState("idle"), 6000)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("sendFailed"))
       setState("failed")
     }
   }
@@ -59,22 +55,25 @@ export function ContactSection() {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 rounded-lg border border-border bg-card p-6 md:p-8">
+        <form onSubmit={handleSubmit} className="relative space-y-5 rounded-lg border border-border bg-card p-6 md:p-8">
           <div className="space-y-2">
             <label htmlFor="name" className="text-sm font-medium text-foreground">{t("nameLabel")}</label>
-            <input type="text" name="name" id="name" required autoComplete="organization" className={fieldClass} placeholder={t("namePlaceholder")} />
+            <input type="text" name="name" id="name" required maxLength={200} autoComplete="organization" className={fieldClass} placeholder={t("namePlaceholder")} />
           </div>
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium text-foreground">{t("emailLabel")}</label>
-            <input type="email" name="email" id="email" required autoComplete="email" className={fieldClass} placeholder={t("emailPlaceholder")} />
+            <input type="email" name="email" id="email" required maxLength={254} autoComplete="email" className={fieldClass} placeholder={t("emailPlaceholder")} />
           </div>
           <div className="space-y-2">
             <label htmlFor="message" className="text-sm font-medium text-foreground">{t("msgLabel")}</label>
-            <textarea name="message" id="message" required rows={4} className={`${fieldClass} resize-none`} placeholder={t("msgPlaceholder")} />
+            <textarea name="message" id="message" required maxLength={5000} rows={5} className={`${fieldClass} resize-none`} placeholder={t("msgPlaceholder")} />
           </div>
 
-          <input type="hidden" name="subject" value="New CredAxis Partnership Inquiry" />
-          <input type="hidden" name="from_name" value="CredAxis Web3Forms" />
+          {/* Honeypot: hidden from people and screen readers; bots that fill it are ignored by the API. */}
+          <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label htmlFor="website">Website</label>
+            <input type="text" name="website" id="website" tabIndex={-1} autoComplete="off" />
+          </div>
 
           <Button
             type="submit"
@@ -89,8 +88,9 @@ export function ContactSection() {
               t("btnSend")
             )}
           </Button>
-          <p role="status" className="min-h-5 text-sm text-ca-danger">
-            {state === "failed" ? t("sendFailed") : ""}
+          <p role="status" className="min-h-5 text-sm">
+            {state === "failed" && <span className="text-ca-danger">{error || t("sendFailed")}</span>}
+            {state === "sent" && <span className="text-ca-success">{t("sentNote")}</span>}
           </p>
         </form>
       </div>
