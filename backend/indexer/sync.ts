@@ -51,7 +51,9 @@ const FACTORY_ADDRESS = (process.env.FACTORY_ADDRESS || "0x3828Ddf3dC3bdB4f9F838
 // Safe Sepolia start block for the deployed contract; override with START_BLOCK (the factory's deployment block)
 // so a fresh database does not have to scan millions of empty blocks.
 const START_BLOCK = BigInt(process.env.START_BLOCK || "6200000")
-const CHUNK = 5000n // blocks per getLogs request, to stay within RPC limits
+// Blocks per getLogs request. Public RPCs cap the range (e.g. Tenderly: 1400 without a key), so set
+// INDEXER_CHUNK to fit the RPC in use.
+const CHUNK = BigInt(process.env.INDEXER_CHUNK || "5000")
 const CONFIRMATIONS = 3n
 
 /** A database handle inside `db.transaction`: one range is indexed atomically together with its checkpoint. */
@@ -298,7 +300,7 @@ async function syncChunk(safeHead: bigint): Promise<{ from: bigint; to: bigint; 
     if (!row) return "busy"
     const from = row.lastBlock + 1n
     if (from > safeHead) return "idle"
-    const to = from + CHUNK > safeHead ? safeHead : from + CHUNK
+    const to = from + CHUNK - 1n > safeHead ? safeHead : from + CHUNK - 1n
     console.log(`Indexing logs from block ${from} to ${to}...`)
     const notices = await processRange(tx, from, to)
     await tx.update(indexerState).set({ lastBlock: to, updatedAt: new Date() }).where(eq(indexerState.chainId, sepolia.id))
