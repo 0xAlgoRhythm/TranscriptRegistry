@@ -13,6 +13,7 @@ import { fileURLToPath } from "url"
 import nodemailer from "nodemailer"
 import { keccak256, encodePacked, isAddress } from "viem"
 import { generateEmailTemplate } from "./utils/email.js"
+import { buildContactEmail, contactMailerConfig, createContactTransport, isSpam, parseContact } from "./utils/contact.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -2419,6 +2420,44 @@ app.post("/api/indexer/sync", async (c) => {
   } catch (err: any) {
     console.error("[INDEXER] sync failed:", err)
     return c.json({ error: err.message }, 500)
+  }
+})
+
+// ─── Landing-page contact form ───
+// Sends from the team's mailbox (CONTACT_SMTP_*) to CONTACT_TO with Reply-To set to the visitor.
+// Separate from the transactional mailer above. Limited to 5 messages per IP per 10 minutes.
+const contactConfig = contactMailerConfig(process.env)
+const contactTransport = contactConfig ? createContactTransport(contactConfig) : null
+const contactHits = new Map<string, number[]>()
+app.post("/api/contact", async (c) => {
+  if (!contactTransport || !contactConfig) {
+    return c.json({ error: "The contact form is not available right now. Email us instead." }, 503)
+  }
+  const ip = c.req.header("x-forwarded-for")?.split(",")[0].trim() || "local"
+  const now = Date.now()
+  const hits = (contactHits.get(ip) || []).filter((t) => now - t < 10 * 60_000)
+  if (hits.length >= 5) return c.json({ error: "Too many messages from this connection. Try again in a few minutes." }, 429)
+  contactHits.set(ip, [...hits, now])
+
+  let body: unknown
+  try {
+    body = await c.req.json()
+  } catch {
+    return c.json({ error: "Send the form fields as JSON." }, 400)
+  }
+  // Bots fill the hidden field. Answer as if it worked so they learn nothing, and send nothing.
+  if (isSpam(body)) return c.json({ ok: true })
+
+  const parsed = parseContact(body)
+  if (!parsed.ok) return c.json({ error: parsed.error }, 400)
+
+  try {
+    const site = process.env.FRONTEND_URL || c.req.header("origin") || "unknown"
+    await contactTransport.sendMail(buildContactEmail(parsed.value, contactConfig, site))
+    return c.json({ ok: true })
+  } catch (err) {
+    console.error("[CONTACT] Sending failed:", err instanceof Error ? err.message : err)
+    return c.json({ error: "Your message wasn't sent. Try again in a minute, or email us." }, 502)
   }
 })
 

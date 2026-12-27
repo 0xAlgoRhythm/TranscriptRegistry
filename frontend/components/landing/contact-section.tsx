@@ -10,32 +10,38 @@ export function ContactSection() {
   const t = useTranslations("Contact")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [error, setError] = useState("")
 
-  // A basic handler to give UI feedback before standard HTML form submission
-  // Or handle it asynchronously
+  // Posts to the API's /api/contact, which emails the team inbox with Reply-To set to the visitor.
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    // Keep the form element: React clears e.currentTarget once the handler awaits.
+    const form = e.currentTarget
+    const data = new FormData(form)
+    const field = (name: string) => String(data.get(name) ?? "")
     setIsSubmitting(true)
+    setError("")
 
-    const formData = new FormData(e.currentTarget)
-    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "YOUR_WEB3FORMS_ACCESS_KEY"
-    formData.append("access_key", accessKey)
-    
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/contact`, {
         method: "POST",
-        body: formData
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: field("name"), email: field("email"), message: field("message"), website: field("website") }),
       })
-      const data = await res.json()
-      if (data.success) {
+      if (res.ok) {
         setIsSuccess(true)
-        e.currentTarget.reset()
+        form.reset()
+        setTimeout(() => setIsSuccess(false), 6000)
+      } else {
+        const body: unknown = await res.json().catch(() => null)
+        const msg = body && typeof body === "object" && "error" in body && typeof body.error === "string" ? body.error : null
+        setError(res.status === 429 ? "Too many messages from this connection. Try again in a few minutes." : msg ?? "Your message wasn't sent. Try again in a minute.")
       }
-    } catch (error) {
-      console.error(error)
+    } catch (err) {
+      console.error("Contact form submission failed:", err)
+      setError("Your message wasn't sent. Check your connection and try again.")
     } finally {
       setIsSubmitting(false)
-      setTimeout(() => setIsSuccess(false), 5000)
     }
   }
 
@@ -76,7 +82,7 @@ export function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("emailUs")}</p>
-                  <p className="text-sm font-medium">info@credaxis.app</p>
+                  <p className="text-sm font-medium">hello@okyerejayconsult.tech</p>
                 </div>
               </div>
             </div>
@@ -100,6 +106,7 @@ export function ContactSection() {
                     name="name"
                     id="name"
                     required
+                    maxLength={200}
                     className="w-full rounded-lg border border-border bg-ca-surface-2 px-4 py-3 text-sm outline-none transition-colors focus:border-ca-accent focus:bg-ca-surface text-foreground"
                     placeholder={t("namePlaceholder")}
                   />
@@ -112,6 +119,7 @@ export function ContactSection() {
                     name="email"
                     id="email"
                     required
+                    maxLength={254}
                     className="w-full rounded-lg border border-border bg-ca-surface-2 px-4 py-3 text-sm outline-none transition-colors focus:border-ca-accent focus:bg-ca-surface text-foreground"
                     placeholder={t("emailPlaceholder")}
                   />
@@ -123,14 +131,18 @@ export function ContactSection() {
                     name="message"
                     id="message"
                     required
+                    maxLength={5000}
                     rows={4}
                     className="w-full resize-none rounded-lg border border-border bg-ca-surface-2 px-4 py-3 text-sm outline-none transition-colors focus:border-ca-accent focus:bg-ca-surface text-foreground"
                     placeholder={t("msgPlaceholder")}
                   ></textarea>
                 </div>
 
-                <input type="hidden" name="subject" value="New CredAxis Partnership Inquiry" />
-                <input type="hidden" name="from_name" value="CredAxis Web3Forms" />
+                {/* Honeypot: hidden from people and screen readers; bots that fill it are ignored by the API. */}
+                <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input type="text" name="website" id="website" tabIndex={-1} autoComplete="off" />
+                </div>
 
                 <Button
                   type="submit"
@@ -145,6 +157,7 @@ export function ContactSection() {
                     <span className="flex items-center gap-2">{t("btnSend")} <ArrowRight className="h-4 w-4" /></span>
                   )}
                 </Button>
+                <p role="status" className="min-h-5 text-sm text-ca-danger">{error}</p>
               </form>
             </div>
           </motion.div>

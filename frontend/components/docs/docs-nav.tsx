@@ -29,7 +29,7 @@ export function DocsNav({ sections, activeSection, onSelect }: DocsNavProps) {
 
       <div className="docs-nav-footer">
         <p className="docs-nav-version">API v1.0 · Base Sepolia</p>
-        <a href="mailto:support@credaxis.app" className="docs-nav-support">
+        <a href="mailto:hello@okyerejayconsult.tech" className="docs-nav-support">
           💬 Get Support
         </a>
       </div>
