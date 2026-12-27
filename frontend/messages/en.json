@@ -70,7 +70,8 @@
     "btnSent": "Message Sent!",
     "btnSend": "Send Message",
     "title": "Bring your university or company on board",
-    "sendFailed": "Your message wasn't sent. Check your connection and try again."
+    "sendFailed": "Your message wasn't sent. Check your connection and try again.",
+    "sentNote": "Thanks. Your message is on its way, and we will reply by email."
   },
   "CTA": {
     "title": "Ready to bring your institution on-chain?",

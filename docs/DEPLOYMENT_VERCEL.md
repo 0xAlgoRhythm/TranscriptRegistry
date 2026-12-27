@@ -64,6 +64,7 @@ Import the GitHub repo as a new project, once per version:
 | URLs | `FRONTEND_URL` and `CORS_ORIGINS` = the v2 frontend URL | `FRONTEND_URL` = the v1 frontend URL |
 | IPFS | `PINATA_JWT` | `PINATA_JWT` (or `PINATA_API_KEY` + `PINATA_SECRET_KEY`) |
 | Email (optional) | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | same |
+| Contact form (optional) | `CONTACT_SMTP_HOST`, `CONTACT_SMTP_PORT`, `CONTACT_SMTP_USER`, `CONTACT_SMTP_PASS`, `CONTACT_TO` | same; mark the user and password **Sensitive** |
 
 v2 refuses to start in production if a required value is missing or unsafe (`backend/lib/config.ts`). On Vercel
 that list includes `INDEXER_SYNC_SECRET`. The full v2 list with comments is in `backend/.env.example`.

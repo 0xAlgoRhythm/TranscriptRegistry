@@ -14,6 +14,7 @@ import { isAddress, getAddress, keccak256, toBytes, type Address, type Hex } fro
 import { applyPolicies, assertEveryRouteHasPolicy, currentUser, isRegistrarForUniversity, isRegistrarForRegistry, studentForUser } from "./lib/auth.js"
 import { encryptMetadata, randomHex32, randomToken, generateOtp, hashOtp, otpMatches } from "./lib/crypto.js"
 import { computeRecordId, holderCommitment, isBytes32, readRecordOnChain, CHAIN_ID } from "./lib/chain.js"
+import { buildContactEmail, contactMailerConfig, createContactTransport, isSpam, parseContact } from "./lib/contact.js"
 import { generateEmailTemplate } from "./utils/email.js"
 
 const __filename = fileURLToPath(import.meta.url)
@@ -56,6 +57,11 @@ if (smtpHost && smtpUser && smtpPass) {
 } else {
   console.log(`[EMAIL] Nodemailer not initialized. Missing SMTP or GMAIL configuration in .env`);
 }
+
+// Contact-form mailer: the team's own mailbox (CONTACT_SMTP_*), separate from the transactional one above.
+const contactConfig = contactMailerConfig(process.env)
+const contactTransport = contactConfig ? createContactTransport(contactConfig) : null
+console.log(contactConfig ? `[EMAIL] Contact form sends via ${contactConfig.host} to the team inbox` : "[EMAIL] Contact form disabled: CONTACT_SMTP_* not set")
 
 // ─── Global BigInt JSON patch ───
 // Drizzle ORM returns bigint for block_number columns. Native JSON.stringify
@@ -1887,6 +1893,33 @@ app.get("/api/public/verify", async (c) => {
 })
 
 // Request access API (verifier submits request)
+// Landing-page contact form. Forwards the message to the team inbox with Reply-To set to the visitor.
+app.post("/api/contact", async (c) => {
+  if (!contactTransport || !contactConfig) {
+    return c.json({ error: "The contact form is not available right now. Email us instead." }, 503)
+  }
+  let body: unknown
+  try {
+    body = await c.req.json()
+  } catch {
+    return c.json({ error: "Send the form fields as JSON." }, 400)
+  }
+  // Bots fill the hidden field. Answer as if it worked so they learn nothing, and send nothing.
+  if (isSpam(body)) return c.json({ ok: true })
+
+  const parsed = parseContact(body)
+  if (!parsed.ok) return c.json({ error: parsed.error }, 400)
+
+  try {
+    const site = process.env.FRONTEND_URL || c.req.header("origin") || "unknown"
+    await contactTransport.sendMail(buildContactEmail(parsed.value, contactConfig, site))
+    return c.json({ ok: true })
+  } catch (err) {
+    console.error("[CONTACT] Sending failed:", err instanceof Error ? err.message : err)
+    return c.json({ error: "Your message wasn't sent. Try again in a minute, or email us." }, 502)
+  }
+})
+
 app.post("/api/public/request-access", async (c) => {
   try {
     const { recordId, requesterName, requesterOrg, requesterEmail } = await c.req.json()

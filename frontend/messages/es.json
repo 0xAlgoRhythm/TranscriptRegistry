@@ -70,7 +70,8 @@
     "btnSent": "¡Mensaje Enviado!",
     "btnSend": "Enviar Mensaje",
     "title": "Suma tu universidad o empresa",
-    "sendFailed": "Tu mensaje no se envió. Revisa tu conexión e inténtalo de nuevo."
+    "sendFailed": "Tu mensaje no se envió. Revisa tu conexión e inténtalo de nuevo.",
+    "sentNote": "Gracias. Tu mensaje está en camino y te responderemos por correo."
   },
   "CTA": {
     "title": "¿Listo para llevar tu institución a la cadena?",
