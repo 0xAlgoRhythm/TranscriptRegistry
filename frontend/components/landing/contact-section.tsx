@@ -52,8 +52,8 @@ export function ContactSection() {
             <Mail className="size-5 text-ca-accent" aria-hidden />
             <span>
               {t("emailUs")}{" "}
-              <a href="mailto:info@credaxis.app" className="font-semibold underline decoration-ca-accent/40 underline-offset-4 hover:decoration-ca-accent">
-                info@credaxis.app
+              <a href="mailto:hello@okyerejayconsult.tech" className="font-semibold underline decoration-ca-accent/40 underline-offset-4 hover:decoration-ca-accent">
+                hello@okyerejayconsult.tech
               </a>
             </span>
           </p>

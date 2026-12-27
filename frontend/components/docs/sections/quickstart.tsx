@@ -19,7 +19,7 @@ export function DocsQuickstart() {
               Public transcript verification by record ID requires no token.
               For private student ID lookups, request an institutional API token
               from your CredAxis admin or via{" "}
-              <a href="mailto:support@credaxis.app">support@credaxis.app</a>.
+              <a href="mailto:hello@okyerejayconsult.tech">hello@okyerejayconsult.tech</a>.
             </p>
             <Callout type="info">
               Tokens are prefixed <code>ct_</code> and passed as a Bearer token
