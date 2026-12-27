@@ -148,7 +148,8 @@ async function processRange(tx: Tx, fromBlock: bigint, toBlock: bigint): Promise
         set: {
           contractAddr: contractAddress.toLowerCase(),
           registrar: registrar.toLowerCase(),
-          registrarEmail: registrarEmail || sql`registrar_email`,
+          // Qualified with the table: a bare registrar_email is ambiguous with EXCLUDED in ON CONFLICT.
+          registrarEmail: registrarEmail || sql`${universities.registrarEmail}`,
           isActive: true,
         }
       })
