@@ -39,7 +39,7 @@ function VerifyDetailPageContent() {
   const [shareEmail, setShareEmail] = useState("");
   const [sharing, setSharing] = useState(false);
   const [shareSuccess, setShareSuccess] = useState(false);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const verifyRecord = async () => {
     if (!recordId) return;
     setLoading(true);

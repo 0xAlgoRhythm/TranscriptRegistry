@@ -26,7 +26,7 @@ export function OtpApprovalModal({
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/registrar/otp/request`, {
+      const res = await fetch(`${(process.env.NEXT_PUBLIC_API_URL ?? "")}/api/registrar/otp/request`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email })
@@ -48,7 +48,7 @@ export function OtpApprovalModal({
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"}/api/registrar/otp/verify-and-approve`, {
+      const res = await fetch(`${(process.env.NEXT_PUBLIC_API_URL ?? "")}/api/registrar/otp/verify-and-approve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, otp, targetWalletAddresses: pendingWallets })

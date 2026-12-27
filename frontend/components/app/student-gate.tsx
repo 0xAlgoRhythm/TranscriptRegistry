@@ -49,7 +49,7 @@ export function StudentGate({ children }: { children: React.ReactNode }) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState("")
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001"
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "")
 
   const fetchProfile = async (walletAddr: string) => {
     try {

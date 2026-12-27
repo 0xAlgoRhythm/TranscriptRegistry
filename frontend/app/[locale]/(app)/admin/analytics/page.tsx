@@ -16,7 +16,7 @@ export default function AdminAnalyticsPage() {
     const fetchAnalytics = async () => {
       try {
         setLoading(true);
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+        const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
 
         // Fetch stats
         const resStats = await fetch(`${API_URL}/api/stats/platform`);

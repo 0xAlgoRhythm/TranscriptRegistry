@@ -17,6 +17,7 @@ import { HashDisplay } from "@/components/ui/hash-display";
 import { TxPanel } from "@/components/ui/tx-panel";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { pokeIndexer } from "@/lib/api";
 import { Shield, Sparkles, Building2, Plus, AlertTriangle, Play, Pause, RefreshCw } from "lucide-react";
 import { VerifierTokenManager } from "@/components/app/verifier-token-manager";
 interface LogItem {
@@ -31,7 +32,7 @@ function ActivityLogs() {
   const [logs, setLogs] = useState<LogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const fetchLogs = async () => {
     try {
       setLoading(true);
@@ -211,7 +212,7 @@ function DeployUniversityForm() {
 
     try {
       setIsChecking(true);
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+      const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
       const res = await fetch(`${API_URL}/api/universities/check-registrar/${registrar}`);
       if (res.ok) {
         const data = await res.json();
@@ -235,7 +236,7 @@ function DeployUniversityForm() {
     if (hash && email) {
       const registerEmail = async () => {
         try {
-          const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+          const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
           await fetch(`${API_URL}/api/universities/register-email`, {
             method: "POST",
             headers: {
@@ -310,7 +311,7 @@ function PendingGovernanceApprovals() {
   const {
     writeContractAsync
   } = useWriteContract();
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const fetchRequests = async () => {
     try {
       setLoading(true);
@@ -344,6 +345,7 @@ function PendingGovernanceApprovals() {
           args: [req.newValue as Address],
           chainId: CHAIN.id
         });
+        pokeIndexer(hash);
         console.log("On-chain update registrar txn submitted:", hash);
       }
 

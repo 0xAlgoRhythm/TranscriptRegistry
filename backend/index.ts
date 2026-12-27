@@ -4,7 +4,8 @@ import { db } from "./db/connection.js"
 import { universities, transcripts, accessGrants, ipfsUploads, students, transcriptStatusHistory, verifications, systemAuditLogs, registrarEmails, governanceRequests, publicAccessRequests, issuedTokens, transcriptRequests, institutions, institutionRequests, cohortCodes, registrarOtps } from "./db/schema.js"
 import { createRemoteJWKSet, jwtVerify } from "jose"
 import { eq, and, sql, inArray } from "drizzle-orm"
-import { startIndexer } from "./indexer/sync.js"
+import { startIndexer, syncOnce } from "./indexer/sync.js"
+import { createHash, timingSafeEqual } from "node:crypto"
 import { serve } from "@hono/node-server"
 import dotenv from "dotenv"
 import path from "path"
@@ -2400,15 +2401,59 @@ app.post("/api/registrar/otp/verify-and-approve", async (c) => {
   }
 })
 
-// Start server and launch micro-indexer listener
-const port = 3001
-serve({
-  fetch: app.fetch,
-  port,
-})
-console.log(`CredAxis Database-Backed API Server running on http://localhost:${port}`)
+// ─── Indexer sync (serverless) ───
+// On Vercel nothing runs between requests, so the chain is indexed on demand: an external scheduler calls
+// /sync every minute with INDEXER_SYNC_SECRET, and the frontend calls /poke after each confirmed transaction.
+const SYNC_SECRET = process.env.INDEXER_SYNC_SECRET || ""
+const SYNC_MAX_CHUNKS = Math.max(1, Number(process.env.INDEXER_SYNC_MAX_CHUNKS || 5))
+const sha256 = (v: string) => createHash("sha256").update(v).digest()
 
-// Launch real-time background blockchain listener
-startIndexer().catch((err: any) => {
-  console.error("Failed to start indexing agent service on start:", err)
+app.post("/api/indexer/sync", async (c) => {
+  if (!SYNC_SECRET) return c.json({ error: "INDEXER_SYNC_SECRET is not configured on this server" }, 503)
+  const h = c.req.header("authorization") || ""
+  if (!h.startsWith("Bearer ") || !timingSafeEqual(sha256(h.slice(7)), sha256(SYNC_SECRET))) {
+    return c.json({ error: "Unauthorized" }, 401)
+  }
+  try {
+    return c.json(await syncOnce(SYNC_MAX_CHUNKS))
+  } catch (err: any) {
+    console.error("[INDEXER] sync failed:", err)
+    return c.json({ error: err.message }, 500)
+  }
 })
+
+// Public, so it is rate limited per client IP (in memory, per function instance).
+const pokeHits = new Map<string, number[]>()
+app.post("/api/indexer/poke", async (c) => {
+  const ip = c.req.header("x-forwarded-for")?.split(",")[0].trim() || "local"
+  const now = Date.now()
+  const hits = (pokeHits.get(ip) || []).filter((t) => now - t < 60_000)
+  if (hits.length >= 12) return c.json({ error: "Too many requests. Please wait and try again." }, 429)
+  pokeHits.set(ip, [...hits, now])
+  try {
+    const r = await syncOnce(1)
+    return c.json(r.status === "synced" ? { status: r.status, caughtUp: r.caughtUp } : { status: r.status })
+  } catch (err: any) {
+    console.error("[INDEXER] poke failed:", err)
+    return c.json({ error: "Indexer sync failed" }, 500)
+  }
+})
+
+// Vercel imports this module and serves the default export as a function (VERCEL=1 is set there).
+// Everywhere else (local dev, a VM) run a persistent server with the background indexer loop.
+export default app
+
+if (!process.env.VERCEL) {
+  // Start server and launch micro-indexer listener
+  const port = Number(process.env.PORT || 3001)
+  serve({
+    fetch: app.fetch,
+    port,
+  })
+  console.log(`CredAxis Database-Backed API Server running on http://localhost:${port}`)
+
+  // Launch real-time background blockchain listener
+  startIndexer().catch((err: any) => {
+    console.error("Failed to start indexing agent service on start:", err)
+  })
+}

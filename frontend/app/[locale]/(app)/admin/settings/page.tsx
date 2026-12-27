@@ -13,7 +13,7 @@ export default function AdminSettingsPage() {
   } = useAccount();
   const [loading, setLoading] = useState(true);
   const [logs, setLogs] = useState<any[]>([]);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const fetchData = async () => {
     try {
       setLoading(true);

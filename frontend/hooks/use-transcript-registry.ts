@@ -3,6 +3,7 @@
 import { useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi"
 import { isAddress, type Address } from "viem"
 import { transcriptRegistryAbi, CHAIN } from "@/lib/contracts"
+import { useIndexAfterTx } from "@/hooks/use-index-after-tx"
 
 export function useRegistryStats(registryAddress: Address) {
   return useReadContract({
@@ -92,6 +93,7 @@ export function useAccessControl(
 export function useRegisterTranscript() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
 
   function register(
     registryAddress: Address,
@@ -115,6 +117,7 @@ export function useRegisterTranscript() {
 export function useGrantAccess() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
 
   function grant(
     registryAddress: Address,
@@ -137,6 +140,7 @@ export function useGrantAccess() {
 export function useRevokeAccess() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
 
   function revoke(
     registryAddress: Address,
@@ -158,6 +162,7 @@ export function useRevokeAccess() {
 export function useVerifyTranscript() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
 
   function verify(
     registryAddress: Address,
@@ -179,6 +184,7 @@ export function useVerifyTranscript() {
 export function useUpdateTranscriptStatus() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
 
   function updateStatus(
     registryAddress: Address,

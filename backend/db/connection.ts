@@ -21,10 +21,16 @@ const isRemote = connectionString.includes("render.com") ||
   connectionString.includes("neon.tech") ||
   connectionString.includes("amazonaws.com")
 
+// On Vercel each function instance gets its own pool and may be suspended between requests: keep it small and
+// close idle clients quickly so suspended instances do not hold connections. Use the provider's *pooled*
+// connection string there (e.g. Neon's "-pooler" host).
+const serverless = !!process.env.VERCEL
+
 export const pool = new Pool({
   connectionString,
   // SSL required for Render, Supabase, and other hosted Postgres
   ssl: isRemote ? { rejectUnauthorized: false } : false,
+  ...(serverless ? { max: 5, idleTimeoutMillis: 5_000, connectionTimeoutMillis: 10_000 } : {}),
 })
 
 export const db = drizzle(pool, { schema })

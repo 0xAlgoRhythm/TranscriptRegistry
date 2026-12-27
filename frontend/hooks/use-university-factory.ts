@@ -3,6 +3,7 @@
 import { useReadContract, useWriteContract, useWaitForTransactionReceipt } from "wagmi"
 import { isAddress, type Address } from "viem"
 import { universityFactoryAbi, CONTRACT_ADDRESSES, CHAIN } from "@/lib/contracts"
+import { useIndexAfterTx } from "@/hooks/use-index-after-tx"
 
 const factoryAddress = CONTRACT_ADDRESSES.universityFactory
 
@@ -72,6 +73,7 @@ export function useIsUniversityContract(address: Address) {
 export function useDeployUniversity() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
 
   function deploy(universityName: string, registrar: Address) {
     writeContract({
@@ -89,6 +91,7 @@ export function useDeployUniversity() {
 export function useDeactivateUniversity() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
 
   function deactivate(universityId: bigint, reason: string) {
     writeContract({
@@ -106,6 +109,7 @@ export function useDeactivateUniversity() {
 export function useReactivateUniversity() {
   const { writeContract, data: hash, isPending, error } = useWriteContract()
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash })
+  useIndexAfterTx(hash, isSuccess)
 
   function reactivate(universityId: bigint) {
     writeContract({

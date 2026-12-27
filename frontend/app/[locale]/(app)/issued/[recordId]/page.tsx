@@ -75,7 +75,7 @@ export default function IssuedDetailPage() {
   useEffect(() => {
     if (metadataCID) {
       setMetadataLoading(true);
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+      const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
 
       // Try Pinata gateway first
       fetch(`https://gateway.pinata.cloud/ipfs/${metadataCID}`).then(async res => {

@@ -144,7 +144,7 @@ export default function IssuePage() {
     const computed = calculateGPA(courses);
     setGpa(computed.toFixed(2));
   }, [courses]);
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+  const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "");
   const {
     register,
     hash: txHash,
