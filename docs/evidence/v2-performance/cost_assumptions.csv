@@ -1,0 +1,9 @@
+input,value,date,source
+ETH price (USD),1562.39,2026-12-28,etherscan.io/gastracker
+GHS per USD,12.00,2026-12-21,Bank of Ghana interbank average as reported by pulse.com.gh
+Base gas price (gwei),0.006,2026-11 and 2026-12,docs.base.org (minimum 0.005); chaingate.dev
+Ethereum gas price (gwei),0.8,2026-12-26,ycharts.com daily average 0.7917
+Vercel Pro (USD/month),20,2026-12,published plan price
+Neon Launch (USD/month),15,2026-08,typical spend reported by designrevision.com; usage-based
+Pinata Picnic (USD/month),20,2026-11,published plan price
+Transcripts per year,5000,,assumption for illustration
